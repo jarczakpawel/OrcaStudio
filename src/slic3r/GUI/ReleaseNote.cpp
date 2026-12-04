@@ -1801,6 +1801,7 @@ void InputIpAddressDialog::switch_input_panel(int index)
 
 void InputIpAddressDialog::on_cancel()
 {
+    token_.reset();
     if (m_thread) {
         m_thread->interrupt();
         m_thread->detach();
@@ -1942,7 +1943,9 @@ void InputIpAddressDialog::on_ok(wxMouseEvent& evt)
     std::string str_ca_file = is_bbl_agent() ? into_u8(m_input_cafile->GetValue().Strip(wxString::both)) : std::string();
 
     token_.reset(this, nop_deleter);
-    m_thread = new boost::thread(boost::bind(&InputIpAddressDialog::workerThreadFunc, this, str_ip, str_access_code, str_sn, str_model_id, str_name, str_ca_file));
+    m_thread = new boost::thread(&InputIpAddressDialog::workerThreadFunc,
+        std::weak_ptr<InputIpAddressDialog>(token_), str_ip, str_access_code,
+        str_sn, str_model_id, str_name, str_ca_file, current_input_index);
 }
 
 // Bambu printers check certificates in the network plug-in and keep their CA per device; other
@@ -2083,107 +2086,86 @@ void InputIpAddressDialog::update_test_msg_event(wxCommandEvent& evt)
     Fit();
 }
 
-void InputIpAddressDialog::post_update_test_msg(std::weak_ptr<InputIpAddressDialog> w,wxString text, bool beconnect)
+void InputIpAddressDialog::workerThreadFunc(std::weak_ptr<InputIpAddressDialog> w, std::string str_ip,
+    std::string str_access_code, std::string sn, std::string model_id, std::string name,
+    std::string ca_file, int input_index)
 {
-    if (w.expired()) return;
-
-    wxCommandEvent event(EVT_UPDATE_TEXT_MSG);
-    event.SetEventObject(this);
-    event.SetString(text);
-    event.SetInt(beconnect);
-    wxPostEvent(this, event);
-}
-
-void InputIpAddressDialog::workerThreadFunc(std::string str_ip, std::string str_access_code, std::string sn, std::string model_id, std::string name, std::string ca_file)
-{
-    std::weak_ptr<InputIpAddressDialog> w = std::weak_ptr<InputIpAddressDialog>(token_);
-
-    post_update_test_msg(w, _L("connecting..."), true);
-
     detectResult detectData;
-    auto result = -1;
-    if (current_input_index == 0) {
-
-#ifdef __APPLE__
+    int result = -1;
+    if (input_index == 0) {
+#if defined(__APPLE__) && !defined(ORCASTUDIO_LINUX_RUNTIME)
         result = -3;
 #else
-        result = wxGetApp().getAgent()->bind_detect(str_ip, "secure", detectData);
+        if (auto* agent = wxGetApp().getAgent())
+            result = agent->bind_detect(str_ip, "secure", detectData);
 #endif
-
     } else {
         result = 0;
         detectData.model_id = model_id;
         detectData.dev_name = name;
         detectData.dev_id = sn;
         detectData.connect_type = "lan";
-        detectData.bind_state   = "free";
+        detectData.bind_state = "free";
     }
 
-    if (w.expired()) return;
-  
-    if (result < 0) {
-        post_update_test_msg(w, wxEmptyString, true);
-        if (result == -1) {
-            post_update_test_msg(w, _L("Failed to connect to printer."), false);
+    if (w.expired() || !wxTheApp) return;
+    wxTheApp->CallAfter([w, result, detectData = std::move(detectData),
+        str_ip = std::move(str_ip), str_access_code = std::move(str_access_code),
+        ca_file = std::move(ca_file)]() mutable {
+        auto dialog = w.lock();
+        if (!dialog) return;
+        if (dialog->m_thread) {
+            dialog->m_thread->join();
+            delete dialog->m_thread;
+            dialog->m_thread = nullptr;
         }
-        else if (result == -2) {
-            post_update_test_msg(w, _L("Failed to publish login request."), false);
+        if (result < 0) {
+            dialog->update_test_msg(wxEmptyString, true);
+            if (result == -3) {
+                dialog->switch_input_panel(1);
+                dialog->Layout();
+                dialog->Fit();
+            } else {
+                dialog->update_test_msg(result == -2 ? _L("Failed to publish login request.") :
+                    _L("Failed to connect to printer."), false);
+            }
+            return;
         }
-        else if (result == -3) {
-            wxCommandEvent event(EVT_CHECK_IP_ADDRESS_LAYOUT);
-            event.SetEventObject(this);
-            event.SetInt(1);
-            wxPostEvent(this, event);
+        if (detectData.connect_type != "farm" && detectData.bind_state == "occupied") {
+            dialog->update_test_msg(_L("The printer has already been bound."), false);
+            return;
         }
-        return;
-    }
-
-    if (detectData.connect_type != "farm" && detectData.bind_state == "occupied") {
-        post_update_test_msg(w, wxEmptyString, true);
-        post_update_test_msg(w, _L("The printer has already been bound."), false);
-        return;
-    }
-
-    if (detectData.connect_type == "cloud") {
-        post_update_test_msg(w, wxEmptyString, true);
-        post_update_test_msg(w, _L("The printer mode is incorrect, please switch to LAN Only."), false);
-        return;
-    }
-    if (w.expired()) return;
-
-    CallAfter([this, detectData, str_ip, str_access_code, ca_file, w]() {
-        DeviceManager* dev = wxGetApp().getDeviceManager();
+        if (detectData.connect_type == "cloud") {
+            dialog->update_test_msg(_L("The printer mode is incorrect, please switch to LAN Only."), false);
+            return;
+        }
+        auto* dev = wxGetApp().getDeviceManager();
+        if (!dev) {
+            dialog->update_test_msg(_L("Failed to connect to printer."), false);
+            return;
+        }
         BBLocalMachine machine;
         machine.dev_name = detectData.dev_name;
         machine.dev_ip = str_ip;
         machine.dev_id = detectData.dev_id;
         machine.printer_type = detectData.model_id;
-        m_obj = dev->insert_local_device(machine,
-            detectData.connect_type, detectData.bind_state, detectData.version,
-            str_access_code);
-
-
-        if (w.expired()) return;
-
-        if (m_obj) {
-            m_obj->set_ca_file(ca_file, false); // saved together with the access code below
-            m_obj->set_access_code(str_access_code);
-            wxGetApp().getDeviceManager()->set_selected_machine(m_obj->get_dev_id());
+        dialog->m_obj = dev->insert_local_device(machine,
+            detectData.connect_type, detectData.bind_state, detectData.version, str_access_code);
+        if (!dialog->m_obj) {
+            dialog->update_test_msg(_L("Failed to connect to printer."), false);
+            return;
         }
-
-
-        closeCount = 1;
-
-        post_update_test_msg(w, wxEmptyString, true);
-        post_update_test_msg(w, wxString::Format(_L("Connecting to printer... The dialog will close later"), closeCount), true);
-
-        if (w.expired()) return;
-
+        dialog->m_obj->set_ca_file(ca_file, false); // saved together with the access code below
+        dialog->m_obj->set_access_code(str_access_code);
+        dev->set_selected_machine(dialog->m_obj->get_dev_id());
+        dialog->closeCount = 1;
+        dialog->update_test_msg(wxEmptyString, true);
+        dialog->update_test_msg(wxString::Format(_L("Connecting to printer... The dialog will close later"), dialog->closeCount), true);
 #ifdef __APPLE__
-        wxCommandEvent event(EVT_CLOSE_IPADDRESS_DLG);
-        wxPostEvent(this, event);
+        dialog->m_status_bar->reset();
+        dialog->EndModal(wxID_YES);
 #else
-        closeTimer->Start(1000);
+        dialog->closeTimer->Start(1000);
 #endif
     });
 }
@@ -2260,6 +2242,12 @@ void InputIpAddressDialog::on_text(wxCommandEvent &evt)
 
 InputIpAddressDialog::~InputIpAddressDialog()
 {
+    token_.reset();
+    if (m_thread) {
+        m_thread->detach();
+        delete m_thread;
+        m_thread = nullptr;
+    }
 }
 
 void InputIpAddressDialog::on_dpi_changed(const wxRect& suggested_rect)
