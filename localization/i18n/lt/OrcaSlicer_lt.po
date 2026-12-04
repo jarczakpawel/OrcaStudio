@@ -39223,8 +39223,8 @@ msgstr "Nepavyko atsisiųsti makrokomandos."
 msgid "Prepared"
 msgstr "Paruošta"
 
-msgid "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
-msgstr "Šiam spausdintuvui nėra numatytųjų makrokomandų. Pridėkite savo LOAD ir UNLOAD išplėstiniuose nustatymuose."
+msgid "Macros not available - to be developed."
+msgstr "Makrokomandų nėra - dar kuriama."
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
 msgstr "LOAD, pjovimas ir UNLOAD apibrėžti A1/A1 mini ir P1/X1. Išbandyta aparatinėje įrangoje: A1 mini. BMCU naudoja F2/F3."

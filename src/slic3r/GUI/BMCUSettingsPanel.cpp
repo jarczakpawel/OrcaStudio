@@ -227,13 +227,6 @@ int bmcu_json_int(const nlohmann::json& object, const char* field)
     return item != object.end() && item->is_number_integer() ? item->get<int>() : 0;
 }
 
-bool bmcu_json_bool(const nlohmann::json& object, const char* field)
-{
-    if (!object.is_object()) return false;
-    const auto item = object.find(field);
-    return item != object.end() && item->is_boolean() && item->get<bool>();
-}
-
 nlohmann::json bmcu_model_profile(const std::string& model_id)
 {
     const auto manifest = bmcu_read_json("manifest.json");
@@ -612,22 +605,13 @@ public:
                 const std::string name = bmcu_json_string(entry, "model").empty() ? id : bmcu_json_string(entry, "model");
                 const long row = m_list->InsertItem(m_list->GetItemCount(), wxString::FromUTF8(name));
                 m_ids.push_back(id);
-                auto phase = [&](const char* key) -> wxString {
-                    if (!present || !profile.contains("phases") || !profile["phases"].is_object())
-                        return _L("Missing");
-                    const std::string state = bmcu_json_string(profile["phases"], key);
-                    if (state == "verified" || state == "hardware_tested") return _L("Hardware tested");
-                    if (state == "prepared") return _L("Prepared");
-                    if (state == "community_verified") return _L("Community confirmed");
-                    if (state == "experimental") return _L("Experimental");
-                    if (state == "manual") return _L("Manual");
-                    if (state == "feeder_only") return _L("Feeder only");
-                    return _L("Unavailable");
-                };
-                m_list->SetItem(row, 1, phase("load"));
-                m_list->SetItem(row, 2, phase("cut"));
-                m_list->SetItem(row, 3, phase("unload"));
-                m_list->SetItem(row, 4, present && bmcu_json_bool(profile, "verified") ? _L("Verified") : _L("Unverified"));
+                const std::string state = bmcu_json_string(entry, "status");
+                const wxString phase = !present ? _L("Missing") :
+                    state == "hardware_tested" ? _L("Hardware tested") : _L("Prepared");
+                m_list->SetItem(row, 1, phase);
+                m_list->SetItem(row, 2, phase);
+                m_list->SetItem(row, 3, phase);
+                m_list->SetItem(row, 4, present && state == "hardware_tested" ? _L("Verified") : _L("Unverified"));
                 const int revision = present ? bmcu_json_int(profile, "revision") : 0;
                 const std::string local_hash = bmcu_file_sha256(bmcu_json_string(entry, "file"));
                 m_list->SetItem(row, 5, revision > 0 ? wxString::Format("%d", revision) : _L("Missing"));
@@ -640,17 +624,11 @@ public:
                         const int online_revision = bmcu_json_int(remote, "revision");
                         remote_version = online_revision > 0 ? wxString::Format("%d", online_revision) : "-";
                         const std::string state = bmcu_json_string(remote, "status");
-                        remote_status = bmcu_json_bool(remote, "verified") ? _L("Verified") :
-                            state == "prepared" ? _L("Prepared") :
-                            state == "pending" ? _L("Unavailable") :
-                            state == "experimental" ? _L("Experimental") :
-                            state == "manual_cut" ? _L("Manual cut") :
-                            state == "feeder_only" ? _L("Feeder only") : _L("Unavailable");
+                        remote_status = state == "hardware_tested" ? _L("Verified") :
+                            state == "prepared" ? _L("Prepared") : _L("Unavailable");
                         comparison = !present ? _L("Missing") :
                             online_revision > revision ? _L("Update available") :
-                            online_revision == revision && state == bmcu_json_string(profile, "status") &&
-                            bmcu_json_bool(remote, "verified") == bmcu_json_bool(profile, "verified") &&
-                            remote.contains("phases") && remote["phases"] == profile.value("phases", nlohmann::json()) &&
+                            online_revision == revision && state == bmcu_json_string(entry, "status") &&
                             bmcu_json_string(remote, "sha256") == local_hash
                             ? _L("Up to date") : _L("Different");
                         break;
@@ -665,6 +643,9 @@ public:
                     m_list->EnsureVisible(row);
                 }
             }
+            if (!selected_model.empty() &&
+                std::find(m_ids.begin(), m_ids.end(), selected_model) == m_ids.end())
+                m_status->SetLabel(_L("Macros not available - to be developed."));
         };
         refresh();
         auto update_label = [this]() {
@@ -763,21 +744,15 @@ public:
                     update_label();
                     break;
                 }
-                const wxString name = wxString::FromUTF8(bmcu_json_string(profile, "model"));
+                const wxString name = wxString::FromUTF8(bmcu_json_string(m_online_model, "model"));
                 const wxString load_text = wxString::FromUTF8(bmcu_macro_lines(profile["load"]));
                 const wxString unload_text = wxString::FromUTF8(bmcu_macro_lines(profile["unload"]));
                 wxDialog preview(this, wxID_ANY, _L("GitHub macros") + " - " + name,
                     wxDefaultPosition, FromDIP(wxSize(900, 690)), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
                 auto* content = new wxBoxSizer(wxVERTICAL);
-                const std::string cut = profile.contains("phases") && profile["phases"].is_object()
-                    ? bmcu_json_string(profile["phases"], "cut") : std::string();
-                const wxString cut_status = cut == "hardware_tested" ? _L("Hardware tested") :
-                    cut == "community_verified" ? _L("Community confirmed") :
-                    cut == "experimental" ? _L("Experimental") :
-                    cut == "manual" ? _L("Manual") : _L("Unavailable");
                 auto* status = new wxStaticText(&preview, wxID_ANY,
-                    _L("Verification") + ": " + (bmcu_json_bool(profile, "verified") ? _L("Hardware tested") : _L("Unverified")) +
-                    " | CUT: " + cut_status +
+                    _L("Verification") + ": " +
+                    (bmcu_json_string(m_online_model, "status") == "hardware_tested" ? _L("Hardware tested") : _L("Prepared")) +
                     " | " + _L("Online revision") + ": " + wxString::Format("%d", bmcu_json_int(profile, "revision")));
                 content->Add(status, 0, wxEXPAND | wxBOTTOM, FromDIP(8));
                 content->Add(new wxStaticText(&preview, wxID_ANY, _L("LOAD macro")), 0, wxBOTTOM, FromDIP(4));
@@ -1567,7 +1542,7 @@ void BMCUSettingsPanel::UpdateTestControls()
     const wxString scope = custom
         ? _L("Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified.")
         : device && bmcu_test_feeder_only(device->printer_type)
-        ? _L("No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced.")
+        ? _L("Macros not available - to be developed.")
         : _L("LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3.");
     if (m_test_scope->GetLabel() != scope) {
         m_test_scope->SetLabel(scope);
@@ -1617,7 +1592,7 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     }
     if (bmcu_saved_macro(m_serial, device->printer_type, unit, true).empty() ||
         bmcu_saved_macro(m_serial, device->printer_type, unit, false).empty()) {
-        m_status->SetLabel(_L("No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."));
+        m_status->SetLabel(_L("Macros not available - to be developed."));
         return;
     }
     const int first = stage == 1 ? m_stage1_channel->GetSelection() : m_stage2_first->GetSelection();

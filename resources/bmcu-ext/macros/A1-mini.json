@@ -1,18 +1,7 @@
 {
   "schema": 1,
   "model_id": "N1",
-  "model": "A1 mini",
   "revision": 3,
-  "status": "hardware_tested",
-  "verified": true,
-  "phases": {
-    "load": "hardware_tested",
-    "cut": "hardware_tested",
-    "unload": "hardware_tested"
-  },
-  "source_urls": [
-    "https://github.com/Dennis-Q/bambu/blob/main/bambu_lab_a1_mini_change_filament_no_ams.gcode"
-  ],
   "load": [
     "G1 X-13.5 F3000",
     "M104 S{{temperature}}",
@@ -44,10 +33,5 @@
     "{{bmcu_pull_back}}",
     "M400 S{{retract_wait_s}}",
     "{{bmcu_stop}}"
-  ],
-  "verification": {
-    "cutter": "hardware_tested",
-    "full_bmcu_cycle": "hardware_tested",
-    "evidence": "Owner-confirmed physical Bambu A1 mini LOAD/CUT/UNLOAD run"
-  }
+  ]
 }

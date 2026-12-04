@@ -1,19 +1,7 @@
 {
   "schema": 1,
   "model_id": "C13",
-  "model": "X1E",
   "revision": 3,
-  "status": "prepared",
-  "verified": false,
-  "phases": {
-    "load": "prepared",
-    "cut": "prepared",
-    "unload": "prepared"
-  },
-  "source_urls": [
-    "https://github.com/bambulab/BambuStudio/blob/master/resources/profiles/BBL/machine/fdm_bbl_3dp_001_common.json",
-    "https://forum.bambulab.com/t/bambu-lab-x1-specific-g-code/666/18"
-  ],
   "load": [
     "G1 X65 Y265 F12000",
     "M104 S{{temperature}}",
@@ -47,10 +35,5 @@
     "{{bmcu_pull_back}}",
     "M400 S{{retract_wait_s}}",
     "{{bmcu_stop}}"
-  ],
-  "verification": {
-    "cutter": "derived_unverified",
-    "full_bmcu_cycle": "untested",
-    "evidence": "Derived from X1/P1-family cutter coordinates; no X1E-specific community report or BMCU full-cycle test"
-  }
+  ]
 }

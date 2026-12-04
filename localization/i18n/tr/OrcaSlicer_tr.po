@@ -39284,8 +39284,8 @@ msgstr "Makro indirilemedi."
 msgid "Prepared"
 msgstr "Hazırlandı"
 
-msgid "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
-msgstr "Bu yazıcı için varsayılan makro yok. Gelişmiş bölümünden kendi LOAD ve UNLOAD makrolarınızı ekleyin."
+msgid "Macros not available - to be developed."
+msgstr "Makrolar mevcut değil - geliştirilecek."
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
 msgstr "LOAD, kesim ve UNLOAD A1/A1 mini ve P1/X1 için tanımlandı. Donanımda test edilen: A1 mini. BMCU F2/F3 kullanır."

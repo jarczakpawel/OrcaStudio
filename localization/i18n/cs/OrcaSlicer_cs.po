@@ -39662,8 +39662,8 @@ msgstr "Stažení makra selhalo."
 msgid "Prepared"
 msgstr "Připraveno"
 
-msgid "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
-msgstr "Pro tuto tiskárnu nejsou výchozí makra. Přidejte vlastní LOAD a UNLOAD v Pokročilém nastavení."
+msgid "Macros not available - to be developed."
+msgstr "Makra nejsou dostupná - čekají na vývoj."
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
 msgstr "LOAD, řezání a UNLOAD jsou připraveny pro A1/A1 mini a P1/X1. Otestováno na hardwaru: A1 mini. BMCU používá F2/F3."

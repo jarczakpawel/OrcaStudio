@@ -39183,8 +39183,8 @@ msgstr "ดาวน์โหลดมาโครไม่สำเร็จ"
 msgid "Prepared"
 msgstr "เตรียมแล้ว"
 
-msgid "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
-msgstr "ไม่มีมาโครเริ่มต้นสำหรับเครื่องพิมพ์นี้ เพิ่มมาโคร LOAD และ UNLOAD ของคุณในขั้นสูง"
+msgid "Macros not available - to be developed."
+msgstr "ยังไม่มีมาโคร - รอการพัฒนา"
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
 msgstr "กำหนด LOAD การตัด และ UNLOAD สำหรับ A1/A1 mini และ P1/X1 แล้ว ทดสอบกับฮาร์ดแวร์จริง: A1 mini โดย BMCU ใช้ F2/F3"

@@ -39220,8 +39220,8 @@ msgstr "Download della macro non riuscito."
 msgid "Prepared"
 msgstr "Preparato"
 
-msgid "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
-msgstr "Nessuna macro predefinita per questa stampante. Aggiungi le tue macro LOAD e UNLOAD in Avanzate."
+msgid "Macros not available - to be developed."
+msgstr "Macro non disponibili - da sviluppare."
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
 msgstr "LOAD, taglio e UNLOAD sono definiti per A1/A1 mini e P1/X1. Test hardware: A1 mini. BMCU usa F2/F3."

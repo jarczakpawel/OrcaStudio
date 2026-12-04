@@ -7,13 +7,7 @@
       "file": "A1-mini.json",
       "revision": 3,
       "status": "hardware_tested",
-      "verified": true,
-      "phases": {
-        "load": "hardware_tested",
-        "cut": "hardware_tested",
-        "unload": "hardware_tested"
-      },
-      "sha256": "20f397622e63dd653376dcfc853bb44888f28ddf993d0a79dece1112e2c63d72"
+      "sha256": "42a0d2f39b9d2d5678b05d1ab10b2ad448044fa9fc4509ca5c997f1557614a3c"
     },
     {
       "model_id": "N2S",
@@ -21,13 +15,7 @@
       "file": "A1.json",
       "revision": 3,
       "status": "prepared",
-      "verified": false,
-      "phases": {
-        "load": "prepared",
-        "cut": "community_verified",
-        "unload": "prepared"
-      },
-      "sha256": "6a0272c838bc010686cd902a447785c6fc59f618e9ee373017ef4579b33243e8"
+      "sha256": "b4552c0873fb7abafae996170a30a8382a4e78817a7ec1f6878b34eed3da6bae"
     },
     {
       "model_id": "C11",
@@ -35,13 +23,7 @@
       "file": "P1P.json",
       "revision": 3,
       "status": "prepared",
-      "verified": false,
-      "phases": {
-        "load": "prepared",
-        "cut": "community_verified",
-        "unload": "prepared"
-      },
-      "sha256": "9cf51b2922c224c234c72d89bdf31b4094c0dd1e4a0b891fb818559a6db213be"
+      "sha256": "b5272e77ed74f4b4e8d9800e6056fef2e45dd4247fe069fba02b91aeba1f4306"
     },
     {
       "model_id": "C12",
@@ -49,13 +31,7 @@
       "file": "P1S.json",
       "revision": 3,
       "status": "prepared",
-      "verified": false,
-      "phases": {
-        "load": "prepared",
-        "cut": "community_verified",
-        "unload": "prepared"
-      },
-      "sha256": "4cfa4799f815b57eda0fe2bc7e5a2d5727735ca3a9665382517ff46ceef13852"
+      "sha256": "f7fc19c695fd65d02db50bc8f4b77dde5d6e69b3dd2bdd48181828a1d8399a5d"
     },
     {
       "model_id": "BL-P002",
@@ -63,13 +39,7 @@
       "file": "X1.json",
       "revision": 3,
       "status": "prepared",
-      "verified": false,
-      "phases": {
-        "load": "prepared",
-        "cut": "prepared",
-        "unload": "prepared"
-      },
-      "sha256": "3ea068b9864dbb2e1361cb625e868605ec45cc5e75a3867c6601876af638ff1c"
+      "sha256": "66fdc048073a9ba8734aedb38fb55c22f4bfde20094396d42ae6382492033dd9"
     },
     {
       "model_id": "BL-P001",
@@ -77,13 +47,7 @@
       "file": "X1-Carbon.json",
       "revision": 3,
       "status": "prepared",
-      "verified": false,
-      "phases": {
-        "load": "prepared",
-        "cut": "prepared",
-        "unload": "prepared"
-      },
-      "sha256": "45bf625dc517eb03d8c494f8c65fb6b83af26bdc57012e19aa4b900ec3d7a509"
+      "sha256": "bfc6c50646b84dd611741f48c8fdc047b6aca05748dab94e98189af05d534019"
     },
     {
       "model_id": "C13",
@@ -91,111 +55,7 @@
       "file": "X1E.json",
       "revision": 3,
       "status": "prepared",
-      "verified": false,
-      "phases": {
-        "load": "prepared",
-        "cut": "prepared",
-        "unload": "prepared"
-      },
-      "sha256": "550cdeb8e6e1f7e71cea86b5756cd219bed99d8f93e52e1726fc4fc69b774038"
-    },
-    {
-      "model_id": "N7",
-      "model": "P2S",
-      "file": "P2S.json",
-      "revision": 3,
-      "status": "pending",
-      "verified": false,
-      "phases": {
-        "load": "unavailable",
-        "cut": "unavailable",
-        "unload": "unavailable"
-      },
-      "sha256": "c31741e6d6170d734b6eac52571352396cab4f6cbcc6572518ae01dfa2cbf373"
-    },
-    {
-      "model_id": "N9",
-      "model": "A2L",
-      "file": "A2L.json",
-      "revision": 2,
-      "status": "pending",
-      "verified": false,
-      "phases": {
-        "load": "unavailable",
-        "cut": "unavailable",
-        "unload": "unavailable"
-      },
-      "sha256": "43a7da1278752db05c58e9d78ee1a853f2e3bd9ed350cd9edd6d635d193cc1c5"
-    },
-    {
-      "model_id": "O1S",
-      "model": "H2S",
-      "file": "H2S.json",
-      "revision": 2,
-      "status": "pending",
-      "verified": false,
-      "phases": {
-        "load": "unavailable",
-        "cut": "unavailable",
-        "unload": "unavailable"
-      },
-      "sha256": "2ae1a42c78db771d0653a485f91211ffeda2a0e0d57ca6cde2b2c6bd3b23117d"
-    },
-    {
-      "model_id": "O1D",
-      "model": "H2D",
-      "file": "H2D.json",
-      "revision": 2,
-      "status": "pending",
-      "verified": false,
-      "phases": {
-        "load": "unavailable",
-        "cut": "unavailable",
-        "unload": "unavailable"
-      },
-      "sha256": "1152a3ce2992abad6e5ae2fcdf1bd9e659d3b79758f3bb3e206d4f7d22b68be5"
-    },
-    {
-      "model_id": "O1E",
-      "model": "H2D Pro",
-      "file": "H2D-Pro.json",
-      "revision": 2,
-      "status": "pending",
-      "verified": false,
-      "phases": {
-        "load": "unavailable",
-        "cut": "unavailable",
-        "unload": "unavailable"
-      },
-      "sha256": "6b76fba67078b0347a47fa650bda5e3fc81789c3ad2681ab690e4da54e8fc29d"
-    },
-    {
-      "model_id": "O1C2",
-      "model": "H2C",
-      "file": "H2C.json",
-      "revision": 2,
-      "status": "pending",
-      "verified": false,
-      "phases": {
-        "load": "unavailable",
-        "cut": "unavailable",
-        "unload": "unavailable"
-      },
-      "sha256": "81d05c697d1cb170970585ac6256e9b020b2d162f213bf858ebc4582c7474b1b"
-    },
-    {
-      "model_id": "N6",
-      "model": "X2D",
-      "file": "X2D.json",
-      "revision": 2,
-      "status": "pending",
-      "verified": false,
-      "phases": {
-        "load": "unavailable",
-        "cut": "unavailable",
-        "unload": "unavailable"
-      },
-      "sha256": "4241b23cc48c80eef61a03e2ac98fc1cbc590da8eb46b211dca3e49680a1334d"
+      "sha256": "a24f8d0d70fc6206a5e9d398b2bc7f6abb046fe9b659aa9039a2245f4ece49ee"
     }
   ]
 }

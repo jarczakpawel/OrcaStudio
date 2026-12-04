@@ -39386,8 +39386,8 @@ msgstr "A makró letöltése sikertelen."
 msgid "Prepared"
 msgstr "Előkészítve"
 
-msgid "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
-msgstr "Nincs alapértelmezett makró ehhez a nyomtatóhoz. Adjon meg saját LOAD és UNLOAD makrókat a Speciális menüben."
+msgid "Macros not available - to be developed."
+msgstr "Makrók nem érhetők el - fejlesztésre várnak."
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
 msgstr "LOAD, vágás és UNLOAD rendelkezésre áll A1/A1 mini és P1/X1 esetén. Hardveren tesztelve: A1 mini. A BMCU F2/F3-at használ."

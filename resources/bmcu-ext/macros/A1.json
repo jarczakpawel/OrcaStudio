@@ -1,18 +1,7 @@
 {
   "schema": 1,
   "model_id": "N2S",
-  "model": "A1",
   "revision": 3,
-  "status": "prepared",
-  "verified": false,
-  "phases": {
-    "load": "prepared",
-    "cut": "community_verified",
-    "unload": "prepared"
-  },
-  "source_urls": [
-    "https://github.com/avatorl/bambu-a1-g-code/blob/main/change-filament/a1-manual-filament-change-v3.gcode"
-  ],
   "load": [
     "G1 X-48.2 F3000",
     "M104 S{{temperature}}",
@@ -46,9 +35,5 @@
     "{{bmcu_pull_back}}",
     "M400 S{{retract_wait_s}}",
     "{{bmcu_stop}}"
-  ],
-  "verification": {
-    "cutter": "community_verified",
-    "full_bmcu_cycle": "untested"
-  }
+  ]
 }
