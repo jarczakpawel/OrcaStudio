@@ -1276,8 +1276,15 @@ std::vector<NetworkLibraryVersionInfo> get_all_available_versions(const std::str
 {
     std::vector<NetworkLibraryVersionInfo> result;
     std::set<std::string> all_known_versions;
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
+    const bool current_abi_only = SlicerLinuxRuntime::enabled() && SlicerLinuxRuntime::use_linux_runtime();
+#else
+    const bool current_abi_only = false;
+#endif
 
     for (size_t i = 0; i < AVAILABLE_NETWORK_VERSIONS_COUNT; ++i) {
+        if (current_abi_only && AVAILABLE_NETWORK_VERSIONS[i].abi != NetworkAbi::Current)
+            continue;
         result.push_back(NetworkLibraryVersionInfo::from_static(AVAILABLE_NETWORK_VERSIONS[i]));
         if (!result.back().warning.empty())
             result.back().warning = GUI::I18N::translate_utf8(result.back().warning);
@@ -1297,6 +1304,8 @@ std::vector<NetworkLibraryVersionInfo> get_all_available_versions(const std::str
         if (is_series_managed_version(version))
             continue;
         if (!is_supported_network_version(version))
+            continue;
+        if (current_abi_only && network_plugin_abi(version) != NetworkAbi::Current)
             continue;
         const std::string series = network_plugin_series(version);
         const std::string sfx    = version.size() > series.size() ? version.substr(series.size()) : version;
