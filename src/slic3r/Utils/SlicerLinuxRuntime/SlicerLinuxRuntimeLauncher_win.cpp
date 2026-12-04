@@ -371,16 +371,7 @@ std::filesystem::path configured_component_cache_dir(const std::filesystem::path
     if (!env_value.empty())
         return std::filesystem::path(env_value);
 
-    const auto appdata = required_env("APPDATA");
-    if (appdata.empty())
-        return {};
-
-    const auto subdir_file = component_dir / windows_component_cache_subdir_file_name();
-    const auto configured_subdir = read_text_file_trimmed(subdir_file);
-    if (!configured_subdir.empty())
-        return std::filesystem::path(appdata) / std::filesystem::path(configured_subdir);
-
-    return std::filesystem::path(appdata) / "OrcaStudio" / "ota" / "plugins";
+    return component_dir.parent_path() / "ota" / "plugins";
 }
 
 std::string wsl_exe_path()
