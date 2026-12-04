@@ -591,13 +591,26 @@ public:
         SetSizer(layout);
         layout->SetSizeHints(this);
         auto refresh = [this, selected_model]() {
+            const long selected = m_list->GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
+            const std::string requested = !m_requested_model.empty() ? m_requested_model :
+                selected >= 0 && static_cast<size_t>(selected) < m_ids.size() ? m_ids[selected] : selected_model;
             m_list->DeleteAllItems();
             m_ids.clear();
             if (!m_local.is_object() || !m_local.contains("models") || !m_local["models"].is_array()) {
                 m_status->SetLabel(_L("Local macro catalog is missing or invalid."));
                 return;
             }
-            for (const auto& entry : m_local["models"]) {
+            auto entries = m_local["models"];
+            if (m_checked && m_online.is_object() && m_online.contains("models") && m_online["models"].is_array()) {
+                for (const auto& remote : m_online["models"]) {
+                    const std::string id = bmcu_json_string(remote, "model_id");
+                    if (id.empty() || !remote.is_object()) continue;
+                    if (std::none_of(entries.begin(), entries.end(), [&id](const auto& entry) {
+                        return bmcu_json_string(entry, "model_id") == id;
+                    })) entries.push_back(remote);
+                }
+            }
+            for (const auto& entry : entries) {
                 if (!entry.is_object()) continue;
                 const std::string id = bmcu_json_string(entry, "model_id");
                 const auto profile = bmcu_model_profile(id);
@@ -637,7 +650,7 @@ public:
                 m_list->SetItem(row, 6, remote_version);
                 m_list->SetItem(row, 7, remote_status);
                 m_list->SetItem(row, 8, comparison);
-                if (id == (m_requested_model.empty() ? selected_model : m_requested_model)) {
+                if (id == requested) {
                     m_list->SetItemState(row, wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED,
                         wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED);
                     m_list->EnsureVisible(row);
@@ -648,19 +661,20 @@ public:
                 m_status->SetLabel(_L("Macros not available - to be developed."));
         };
         refresh();
-        auto update_label = [this]() {
+        auto update_label = [this, selected_model]() {
             const long row = m_list->GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
             m_check->SetLabel(_L("Download GitHub macros") +
                 (row < 0 ? wxString() : " - " + m_list->GetItemText(row)));
-            m_check->Enable(row >= 0 && !m_loading);
+            m_check->Enable((row >= 0 || !selected_model.empty()) && !m_loading);
         };
         update_label();
         m_list->Bind(wxEVT_LIST_ITEM_SELECTED, [update_label](wxListEvent&) { update_label(); });
         m_list->Bind(wxEVT_LIST_ITEM_DESELECTED, [update_label](wxListEvent&) { update_label(); });
-        m_check->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        m_check->Bind(wxEVT_BUTTON, [this, selected_model](wxCommandEvent&) {
             const long row = m_list->GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
-            if (m_loading || row < 0 || static_cast<size_t>(row) >= m_ids.size()) return;
-            m_requested_model = m_ids[row];
+            if (m_loading || (row < 0 && selected_model.empty()) ||
+                (row >= 0 && static_cast<size_t>(row) >= m_ids.size())) return;
+            m_requested_model = row >= 0 ? m_ids[row] : selected_model;
             m_loading = true;
             m_fetching_profile = false;
             m_check->Disable();
@@ -843,11 +857,11 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
         _L("Independent filament units for Bambu Lab printers. Each enabled unit has four channels.")),
         0, wxLEFT | wxRIGHT | wxTOP | wxBOTTOM, FromDIP(18));
 
-    auto* unload_help = new wxStaticText(this, wxID_ANY,
+    m_unload_help = new wxStaticText(this, wxID_ANY,
         _L("BMCU-EXT communication is one-way (printer to BMCU). The printer cannot detect when filament retraction finishes. "
            "Set the retraction distance and a sufficient waiting time for each BMCU unit."));
-    unload_help->Wrap(FromDIP(900));
-    layout->Add(unload_help, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(18));
+    m_unload_help->Wrap(FromDIP(900));
+    layout->Add(m_unload_help, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(18));
 
     for (int unit = 0; unit < 4; ++unit) {
         auto* group = new wxPanel(this, wxID_ANY);
@@ -859,8 +873,8 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
         label_font.SetWeight(wxFONTWEIGHT_BOLD);
         m_units[unit]->SetFont(label_font);
         heading_row->Add(m_units[unit], 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(16));
-        heading_row->Add(new wxStaticText(group, wxID_ANY, "F0 - F3"),
-            0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(16));
+        m_unit_range[unit] = new wxStaticText(group, wxID_ANY, "F0 - F3");
+        heading_row->Add(m_unit_range[unit], 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(16));
         m_split[unit] = new wxCheckBox(group, wxID_ANY, _L("Split Filament (experimental)"));
         heading_row->Add(m_split[unit], 0, wxALIGN_CENTER_VERTICAL);
         m_split[unit]->Bind(wxEVT_CHECKBOX, [this, unit](wxCommandEvent&) {
@@ -910,6 +924,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
         m_load_wait[unit]->SetRange(1, 300);
         retract_row->Add(m_load_wait[unit], 0, wxALIGN_CENTER_VERTICAL);
         section->Add(retract_row, 0, wxBOTTOM, FromDIP(10));
+        m_retract_rows[unit] = retract_row;
         const auto save_retract = [this, unit](wxCommandEvent&) {
             if (m_loading || !m_supported || m_serial.empty()) return;
             if (m_test_unit && m_test_unit->GetSelection() == unit) {
@@ -1028,6 +1043,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     second_row->Add(m_save, 0, wxALIGN_CENTER_VERTICAL | wxBOTTOM, FromDIP(12));
     editor->Add(second_row, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
     layout->Add(editor, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
+    m_editor_section = editor;
 
     auto* test = new wxStaticBoxSizer(wxVERTICAL, this, _L("BMCU-EXT loading and unloading test"));
     auto* intro = new wxStaticText(this, wxID_ANY,
@@ -1110,6 +1126,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     motion_limit->Wrap(FromDIP(860));
     test->Add(motion_limit, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
     layout->Add(test, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
+    m_test_section = test;
     m_advanced_toggle = new wxButton(this, wxID_ANY, _L("Advanced"));
     layout->Add(m_advanced_toggle, 0, wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
     m_advanced_panel = new wxPanel(this, wxID_ANY);
@@ -1272,18 +1289,18 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     m_stage1_confirm->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { ConfirmStage1(); });
     m_stage2_test->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { RunMotionTest(2); });
 
-    auto* split_help = new wxStaticText(this, wxID_ANY,
+    m_split_help = new wxStaticText(this, wxID_ANY,
         _L("Split Filament is currently unavailable. M1004 S4 F0-F3 is used by expansion fans, "
            "so it cannot be used as an independent Split control channel. "
            "A separate verified command and compatible BMCU firmware are required. "
            "Keep Split OFF when printing."));
-    split_help->Wrap(FromDIP(900));
-    layout->Add(split_help, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
+    m_split_help->Wrap(FromDIP(900));
+    layout->Add(m_split_help, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
     m_status = new wxStaticText(this, wxID_ANY, _L("Select a Bambu Lab printer to configure BMCU-EXT."));
     layout->Add(m_status, 0, wxALL, FromDIP(18));
-    layout->Add(new wxStaticText(this, wxID_ANY,
-        _L("BMCU-EXT uses M1004 and does not emulate AMS. Sending a profile does not confirm filament loading.")),
-        0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(18));
+    m_footer_help = new wxStaticText(this, wxID_ANY,
+        _L("BMCU-EXT uses M1004 and does not emulate AMS. Sending a profile does not confirm filament loading."));
+    layout->Add(m_footer_help, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(18));
     SetSizer(layout);
     m_save->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { SaveSlot(); });
     Load();
@@ -1433,6 +1450,13 @@ void BMCUSettingsPanel::UpdateControls()
     for (int unit = 0; unit < 4; ++unit) {
         const bool active = m_supported && !m_serial.empty() && m_units[unit]->GetValue();
         m_units[unit]->Enable(!m_sending && m_supported && !m_serial.empty());
+        if (m_unit_range[unit]->IsShown() != active) {
+            m_unit_range[unit]->Show(active);
+            m_split[unit]->Show(active);
+            m_units[unit]->GetParent()->GetSizer()->Show(m_retract_rows[unit], active, true);
+            m_units[unit]->GetParent()->Layout();
+            layout_changed = true;
+        }
         m_split[unit]->Enable(!m_sending && active);
         m_retract_mm[unit]->Enable(!m_sending && active);
         m_unit_nozzle[unit]->Enable(!m_sending && active);
@@ -1452,11 +1476,35 @@ void BMCUSettingsPanel::UpdateControls()
         }
     }
     for (int unit = 0; unit < 4; ++unit) {
-        if (m_unit_nozzle[unit]->IsShown() != dual_nozzle) {
-            m_unit_nozzle[unit]->Show(dual_nozzle);
-            m_unit_nozzle_label[unit]->Show(dual_nozzle);
+        const bool show_nozzle = dual_nozzle && m_supported && !m_serial.empty() && m_units[unit]->GetValue();
+        if (m_unit_nozzle[unit]->IsShown() != show_nozzle) {
+            m_unit_nozzle[unit]->Show(show_nozzle);
+            m_unit_nozzle_label[unit]->Show(show_nozzle);
             m_unit_nozzle[unit]->GetParent()->Layout();
             layout_changed = true;
+        }
+    }
+    const bool any_enabled = m_supported && !m_serial.empty() &&
+        std::any_of(m_units.begin(), m_units.end(), [](const wxCheckBox* unit) { return unit->GetValue(); });
+    if (m_unload_help->IsShown() != any_enabled) {
+        m_unload_help->Show(any_enabled);
+        GetSizer()->Show(m_editor_section, any_enabled, true);
+        GetSizer()->Show(m_test_section, any_enabled, true);
+        m_advanced_toggle->Show(any_enabled);
+        if (!any_enabled) m_advanced_panel->Hide();
+        m_split_help->Show(any_enabled);
+        m_footer_help->Show(any_enabled);
+        layout_changed = true;
+    }
+    if (m_test_unit && any_enabled) {
+        const int unit = m_test_unit->GetSelection();
+        if (unit < 0 || unit > 3 || !m_units[unit]->GetValue()) {
+            for (int i = 0; i < 4; ++i)
+                if (m_units[i]->GetValue()) {
+                    m_test_unit->SetSelection(i);
+                    LoadTestUnit();
+                    break;
+                }
         }
     }
     if (layout_changed) {
@@ -1767,6 +1815,12 @@ void BMCUSettingsPanel::SaveSlot()
     cfg->save();
     m_profiles[index] = profile;
     SendSlot(index / 4, index % 4, profile);
+}
+
+bool BMCUSettingsPanel::HasEnabledUnit()
+{
+    BMCUExtPrinter printer;
+    return active_bmcu_ext_printer(printer) && !printer.enabled.empty();
 }
 
 std::vector<BMCUSettingsPanel::Channel> BMCUSettingsPanel::AvailableChannels()

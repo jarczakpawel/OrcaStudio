@@ -3766,11 +3766,13 @@ void Sidebar::init_filament_combo(PlaterPresetComboBox **combo, const int filame
     auto* ext_btn = new wxButton(p->m_panel_filament_content, wxID_ANY, "EXT", wxDefaultPosition,
         wxSize(FromDIP(42), FromDIP(26)));
     ext_btn->SetToolTip(_L("Assign this project filament to a BMCU-EXT channel"));
-    ext_btn->Bind(wxEVT_UPDATE_UI, [ext_btn, filament_idx](wxUpdateUIEvent& evt) {
+    ext_btn->Hide();
+    edit_btn->Bind(wxEVT_UPDATE_UI, [ext_btn, filament_idx](wxUpdateUIEvent& evt) {
         auto* manager = wxGetApp().getDeviceManager();
         const auto* device = manager ? manager->get_selected_machine() : nullptr;
         const bool show = device && device->printer_agent_id == "bbl" &&
-            wxGetApp().preset_bundle && wxGetApp().preset_bundle->is_bbl_vendor();
+            wxGetApp().preset_bundle && wxGetApp().preset_bundle->is_bbl_vendor() &&
+            BMCUSettingsPanel::HasEnabledUnit();
         if (ext_btn->IsShown() != show) {
             ext_btn->Show(show);
             ext_btn->GetParent()->Layout();
@@ -3787,7 +3789,8 @@ void Sidebar::init_filament_combo(PlaterPresetComboBox **combo, const int filame
             ext_btn->SetToolTip(wxString::Format("BMCU-EXT-%c / F%d", 'A' + current->unit, current->slot) +
                 (current->nozzle == 1 ? " - " + _L("Left nozzle") :
                  current->nozzle == 2 ? " - " + _L("Right nozzle") : wxString()));
-        evt.Enable(!channels.empty());
+        ext_btn->Enable(!channels.empty());
+        evt.Skip();
     });
     ext_btn->Bind(wxEVT_BUTTON, [this, filament_idx](wxCommandEvent&) {
         const auto channels = BMCUSettingsPanel::AvailableChannels();

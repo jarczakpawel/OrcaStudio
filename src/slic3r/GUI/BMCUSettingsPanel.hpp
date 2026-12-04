@@ -13,6 +13,7 @@ class wxSpinCtrl;
 class wxStaticText;
 class wxTextCtrl;
 class wxButton;
+class wxSizer;
 
 namespace Slic3r::GUI {
 
@@ -34,6 +35,7 @@ public:
         std::string color;
     };
     static std::vector<Channel> AvailableChannels();
+    static bool HasEnabledUnit();
     static bool PreparePrint(int unit, int slot, std::string& error);
     struct UnloadSettings {
         int distance_mm = 115;
@@ -71,6 +73,8 @@ private:
     bool m_sending = false;
     std::array<Profile, 16> m_profiles;
     std::array<wxCheckBox*, 4> m_units{};
+    std::array<wxStaticText*, 4> m_unit_range{};
+    std::array<wxSizer*, 4> m_retract_rows{};
     std::array<wxCheckBox*, 4> m_split{};
     std::array<wxChoice*, 4> m_unit_nozzle{};
     std::array<wxStaticText*, 4> m_unit_nozzle_label{};
@@ -88,6 +92,11 @@ private:
     wxButton* m_stage1_confirm = nullptr;
     wxButton* m_stage2_test = nullptr;
     wxStaticText* m_test_scope = nullptr;
+    wxStaticText* m_unload_help = nullptr;
+    wxStaticText* m_split_help = nullptr;
+    wxStaticText* m_footer_help = nullptr;
+    wxSizer* m_editor_section = nullptr;
+    wxSizer* m_test_section = nullptr;
     wxButton* m_advanced_toggle = nullptr;
     wxWindow* m_advanced_panel = nullptr;
     wxTextCtrl* m_macro_load = nullptr;
