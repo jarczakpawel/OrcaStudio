@@ -753,6 +753,7 @@ SLICER_LINUX_RUNTIME_EXPORT std::string bambu_network_get_version() { return run
 
 SLICER_LINUX_RUNTIME_EXPORT void* bambu_network_create_agent(std::string log_dir)
 {
+    g_forwarder_shutting_down.store(false, std::memory_order_release);
     log_dir = normalize_windows_runtime_path(std::move(log_dir));
     auto* a = as_agent(new_agent(log_dir));
     auto& rpc = RpcClient::instance();
