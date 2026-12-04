@@ -79,6 +79,7 @@ void PrintQueuePanel::SetDeviceId(std::string device_id)
     if (m_device_id == device_id)
         return;
     m_device_id = std::move(device_id);
+    ++m_generation;
     m_status->Show(m_device_id.empty());
     Layout();
     m_items.clear();
@@ -131,8 +132,9 @@ void PrintQueuePanel::refresh(std::function<int(std::string&)> task)
     update_actions();
 
     const std::string device_id = m_device_id;
+    const uint64_t generation = m_generation;
     std::weak_ptr<int> alive = m_alive;
-    std::thread([this, alive, device_id, task = std::move(task)]() mutable {
+    std::thread([this, alive, device_id, generation, task = std::move(task)]() mutable {
         std::string response;
         int result = BAMBU_NETWORK_SUCCESS;
         std::string projects;
@@ -147,11 +149,11 @@ void PrintQueuePanel::refresh(std::function<int(std::string&)> task)
         }
         if (!wxTheApp)
             return;
-        wxTheApp->CallAfter([this, alive, device_id, result, projects = std::move(projects)]() {
+        wxTheApp->CallAfter([this, alive, device_id, generation, result, projects = std::move(projects)]() {
             if (alive.expired())
                 return;
             m_busy = false;
-            if (device_id != m_device_id) {
+            if (generation != m_generation || device_id != m_device_id) {
                 update_actions();
                 if (!m_device_id.empty())
                     refresh();
@@ -280,18 +282,19 @@ void PrintQueuePanel::print_selected()
     m_preparing_print = true;
     update_actions();
     const std::weak_ptr<int> alive = m_alive;
+    const uint64_t generation = m_generation;
     QueuePrintController::Get().PrepareAndShow({
         std::to_string(item.id), item.model_id, item.profile_id, item.plate_index,
         item.title, item.device_id, item.cover
-    }, [this, alive, device_id = item.device_id](int result, const std::string& message) {
+    }, [this, alive, device_id = item.device_id, generation](int result, const std::string& message) {
         if (alive.expired()) return;
         m_preparing_print = false;
         update_actions();
-        if (m_device_id != device_id && !m_device_id.empty()) refresh();
+        if ((generation != m_generation || m_device_id != device_id) && !m_device_id.empty()) refresh();
         if (result != BAMBU_NETWORK_SUCCESS && result != BAMBU_NETWORK_ERR_CANCELED)
             wxMessageBox(wxString::FromUTF8(message), _L("Print queue"), wxOK | wxICON_ERROR, this);
-    }, [this, alive, device_id = item.device_id] {
-        return !alive.expired() && m_preparing_print && m_device_id == device_id;
+    }, [this, alive, device_id = item.device_id, generation] {
+        return !alive.expired() && m_preparing_print && m_generation == generation && m_device_id == device_id;
     });
 }
 

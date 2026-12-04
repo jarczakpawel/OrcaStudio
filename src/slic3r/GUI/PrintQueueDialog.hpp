@@ -63,6 +63,7 @@ private:
     wxButton* m_down{nullptr};
     bool m_busy{false};
     bool m_preparing_print{false};
+    uint64_t m_generation{0};
     std::shared_ptr<int> m_alive{std::make_shared<int>(0)};
 };
 
