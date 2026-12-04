@@ -217,6 +217,10 @@ void MonitorPanel::init_tabpanel()
             static_cast<size_t>(old_page) < m_tabpanel->GetPageCount() &&
             m_tabpanel->GetPage(static_cast<size_t>(old_page)) == m_filament_manager_web)
             m_filament_manager_web->Suspend();
+        if (m_ams_control_web && old_page != wxNOT_FOUND &&
+            static_cast<size_t>(old_page) < m_tabpanel->GetPageCount() &&
+            m_tabpanel->GetPage(static_cast<size_t>(old_page)) == m_ams_control_web)
+            m_ams_control_web->Suspend();
 #endif
         auto page = m_tabpanel->GetCurrentPage();
         if (page == m_media_file_panel) {
@@ -242,6 +246,10 @@ void MonitorPanel::init_tabpanel()
                 printer && printer->get_agent_info().id == "bbl" ? selected->get_dev_id() : std::string());
         }
 #if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+        if (m_ams_control_web && page == m_ams_control_web) {
+            m_ams_control_web->NavigateTo("/device_page/ams_control_web", true);
+            m_ams_control_web->NotifyAmsControlWebChanged();
+        }
         if (m_filament_manager_web && page == m_filament_manager_web) {
             m_filament_manager_web->NavigateTo("/filament_manager", true);
             auto* manager = wxGetApp().getDeviceManager();
@@ -291,6 +299,11 @@ void MonitorPanel::init_tabpanel()
         show_status((int)MonitorStatus::MONITOR_NO_PRINTER);
     });
 #if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+    add_build_step([this] {
+        m_ams_control_web = new DeviceWebHost(m_tabpanel, DeviceWebHostMode::DevicePageAmsControlWeb,
+                                              "/device_page/ams_control_web", true);
+        m_ams_control_web->Hide();
+    });
     add_build_step([this] {
         if (wxGetApp().is_fila_manager_disabled()) return;
         m_filament_manager_web = new DeviceWebHost(m_tabpanel, DeviceWebHostMode::FilamentManager,
@@ -380,6 +393,12 @@ void MonitorPanel::notify_filament_session_changed()
 {
     if (m_filament_manager_web && m_filament_manager_web->IsShownOnScreen())
         m_filament_manager_web->NotifyFilamentSessionState();
+}
+
+void MonitorPanel::notify_ams_control_changed()
+{
+    if (m_ams_control_web && m_ams_control_web->IsShownOnScreen())
+        m_ams_control_web->NotifyAmsControlWebChanged();
 }
 #endif
 
@@ -474,6 +493,23 @@ void MonitorPanel::update_all()
     auto agent = m_agent ? m_agent->get_printer_agent() : nullptr;
     const bool bmcu_supported = obj && obj->printer_agent_id == "bbl" &&
         agent && agent->get_agent_info().id == "bbl";
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+    if (m_ams_control_web) {
+        int web_page = wxNOT_FOUND;
+        for (size_t i = 0; i < m_tabpanel->GetPageCount(); ++i)
+            if (m_tabpanel->GetPage(i) == m_ams_control_web) {
+                web_page = static_cast<int>(i);
+                break;
+            }
+        if (bmcu_supported && web_page == wxNOT_FOUND)
+            m_tabpanel->AddPage(m_ams_control_web, _L("AMS Control"), false);
+        else if (!bmcu_supported && web_page != wxNOT_FOUND) {
+            m_ams_control_web->Suspend();
+            m_tabpanel->RemovePage(static_cast<size_t>(web_page));
+            m_ams_control_web->Hide();
+        }
+    }
+#endif
     if (m_bmcu_panel) {
         int bmcu_page = wxNOT_FOUND;
         for (size_t i = 0; i < m_tabpanel->GetPageCount(); ++i)

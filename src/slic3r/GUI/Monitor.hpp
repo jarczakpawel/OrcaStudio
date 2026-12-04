@@ -95,6 +95,7 @@ private:
 #if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
     DeviceWebHost*     m_print_queue_web{ nullptr };
     DeviceWebHost*     m_filament_manager_web{ nullptr };
+    DeviceWebHost*     m_ams_control_web{ nullptr };
     std::string m_filament_manager_printer_id;
 #endif
     BMCUSettingsPanel* m_bmcu_panel{ nullptr };
@@ -154,6 +155,7 @@ public:
     void update_all();
 #if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
     void notify_filament_session_changed();
+    void notify_ams_control_changed();
 #endif
 
     void update_hms_tag();

@@ -2553,6 +2553,9 @@ void GUI_App::init_networking_callbacks()
                         obj->parse_json("cloud", msg);
                         GUI::wxGetApp().sidebar().load_ams_list(obj);
 #if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+                        if (obj->printer_agent_id == "bbl")
+                            if (auto* monitor = MonitorPanel::if_built())
+                                monitor->notify_ams_control_changed();
                         if (obj->printer_agent_id == "bbl" && m_fila_manager_sync &&
                             m_fila_manager_sync->on_device_update(obj))
                             if (auto* monitor = MonitorPanel::if_built())
@@ -2604,6 +2607,10 @@ void GUI_App::init_networking_callbacks()
                 if (MachineObject* obj = m_device_manager->get_my_machine(dev_id)) {
                     obj->parse_json("lan", msg);
 #if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+                    if (obj->printer_agent_id == "bbl" &&
+                        m_device_manager->get_selected_machine() == obj)
+                        if (auto* monitor = MonitorPanel::if_built())
+                            monitor->notify_ams_control_changed();
                     if (obj->printer_agent_id == "bbl" && m_fila_manager_sync &&
                         m_device_manager->get_selected_machine() == obj &&
                         m_fila_manager_sync->on_device_update(obj))
