@@ -264,6 +264,11 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
         heading_row->Add(m_split[unit], 0, wxALIGN_CENTER_VERTICAL);
         m_split[unit]->Bind(wxEVT_CHECKBOX, [this, unit](wxCommandEvent&) {
             if (m_serial.empty() || !m_supported) return;
+            if (m_split[unit]->GetValue()) {
+                m_split[unit]->SetValue(false);
+                m_status->SetLabel(_L("Split Filament cannot be enabled: M1004 S4 F0-F3 controls expansion fans."));
+                return;
+            }
             if (auto* cfg = wxGetApp().app_config) {
                 cfg->set("bmcu_" + m_serial, "split_" + std::to_string(unit), m_split[unit]->GetValue() ? "1" : "0");
                 cfg->save();
@@ -368,13 +373,10 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     layout->Add(editor, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
 
     auto* split_help = new wxStaticText(this, wxID_ANY,
-        _L("Split Filament is experimental and intended for single-filament prints. "
-           "When the active spool runs out, BMCU tries to feed a spare with the same material and color "
-           "without pausing the printer. It advances from SEND_OUT to ON_USE when the buffer is ready. "
-           "Do not enable it for multicolor prints: remaining filament may no longer be retractable. "
-           "BMCU main-board LED: white - OFF, yellow - ON, red - heartbeat lost. "
-           "Each print sends Split ON or OFF separately to BMCU A-D. "
-           "Automatic switching requires compatible firmware and physical verification."));
+        _L("Split Filament is currently unavailable. M1004 S4 F0-F3 is used by expansion fans, "
+           "so it cannot be used as an independent Split control channel. "
+           "A separate verified command and compatible BMCU firmware are required. "
+           "Keep Split OFF when printing."));
     split_help->Wrap(FromDIP(900));
     layout->Add(split_help, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
     m_status = new wxStaticText(this, wxID_ANY, _L("Select a Bambu Lab printer to configure BMCU-EXT."));
@@ -584,58 +586,50 @@ std::vector<BMCUSettingsPanel::Channel> BMCUSettingsPanel::AvailableChannels()
     return result;
 }
 
-bool BMCUSettingsPanel::SplitEnabled()
+bool BMCUSettingsPanel::PreparePrint(int unit, int slot, std::string& error)
 {
     BMCUExtPrinter printer;
-    if (!active_bmcu_ext_printer(printer)) return false;
-    const auto* cfg = wxGetApp().app_config;
-    const std::string section = "bmcu_" + printer.serial;
-    return std::any_of(printer.enabled.begin(), printer.enabled.end(), [&](int unit) {
-        return cfg->get_bool(section, "split_" + std::to_string(unit));
-    });
-}
-
-bool BMCUSettingsPanel::PreparePrint(std::string& error)
-{
-    BMCUExtPrinter printer;
-    if (!active_bmcu_ext_printer(printer) || printer.enabled.empty())
-        return true;
+    if (!active_bmcu_ext_printer(printer) ||
+        unit < 0 || unit > 3 || slot < 0 || slot > 3 ||
+        std::find(printer.enabled.begin(), printer.enabled.end(), unit) == printer.enabled.end()) {
+        error = "The selected BMCU-EXT channel is no longer available.";
+        return false;
+    }
     const auto* cfg = wxGetApp().app_config;
     if (!cfg) {
         error = "Missing BMCU-EXT configuration.";
         return false;
     }
     const std::string section = "bmcu_" + printer.serial;
-    nlohmann::json payload = { {"source", "orcastudio-ext"}, {"serial", printer.serial},
-        {"enabled_units", printer.enabled}, {"split_enabled_units", nlohmann::json::array()},
-        {"profiles", nlohmann::json::array()} };
-    for (const int unit : printer.enabled) {
-        if (cfg->get_bool(section, "split_" + std::to_string(unit)))
-            payload["split_enabled_units"].push_back(unit);
-        for (int slot = 0; slot < 4; ++slot) {
-            const std::string prefix = channel_key(unit, slot);
-            const std::string material = cfg->get(section, prefix + "material");
-            const std::string color = cfg->get(section, prefix + "color");
-            if (material.empty() && color.empty()) continue;
-            if (!valid_bmcu_material(material) || !valid_bmcu_color(color)) {
-                error = "BMCU-EXT: Invalid material or color for " + std::to_string(unit) + ":F" + std::to_string(slot);
-                return false;
-            }
-            int low = 0, high = 0;
-            const std::string raw_low = cfg->get(section, prefix + "min_temp");
-            const std::string raw_high = cfg->get(section, prefix + "max_temp");
-            const auto l = std::from_chars(raw_low.data(), raw_low.data() + raw_low.size(), low);
-            const auto h = std::from_chars(raw_high.data(), raw_high.data() + raw_high.size(), high);
-            if (l.ec != std::errc{} || h.ec != std::errc{} ||
-                l.ptr != raw_low.data() + raw_low.size() || h.ptr != raw_high.data() + raw_high.size() ||
-                low < 0 || low > high || high > 350) {
-                error = "BMCU-EXT: Invalid temperature for " + std::to_string(unit) + ":F" + std::to_string(slot);
-                return false;
-            }
-            payload["profiles"].push_back({ {"unit", unit}, {"slot", slot},
-                {"material", material}, {"color", color}, {"min_temp", low}, {"max_temp", high} });
-        }
+    if (cfg->get_bool(section, "split_" + std::to_string(unit))) {
+        error = "BMCU-EXT Split cannot be safely activated: M1004 S4 F0-F3 also controls extension fans. "
+                "Disable Split until a separate verified control command and compatible firmware are available.";
+        return false;
     }
+    const std::string prefix = channel_key(unit, slot);
+    const std::string material = cfg->get(section, prefix + "material");
+    const std::string color = cfg->get(section, prefix + "color");
+    if (!valid_bmcu_material(material) || !valid_bmcu_color(color)) {
+        error = "BMCU-EXT: Configure and save the selected channel before printing.";
+        return false;
+    }
+    int low = 0, high = 0;
+    const std::string raw_low = cfg->get(section, prefix + "min_temp");
+    const std::string raw_high = cfg->get(section, prefix + "max_temp");
+    const auto l = std::from_chars(raw_low.data(), raw_low.data() + raw_low.size(), low);
+    const auto h = std::from_chars(raw_high.data(), raw_high.data() + raw_high.size(), high);
+    if (l.ec != std::errc{} || h.ec != std::errc{} ||
+        l.ptr != raw_low.data() + raw_low.size() || h.ptr != raw_high.data() + raw_high.size() ||
+        low < 0 || low > high || high > 350) {
+        error = "BMCU-EXT: Invalid temperature range on the selected channel.";
+        return false;
+    }
+    const std::string command = encode_bmcu_m1004(unit, slot, material, color, low, high);
+    if (command.empty()) {
+        error = "BMCU-EXT: Invalid selected channel profile.";
+        return false;
+    }
+
     auto* manager = wxGetApp().getDeviceManager();
     const auto* device = manager ? manager->get_selected_machine() : nullptr;
     auto* network = wxGetApp().getAgent();
@@ -644,108 +638,68 @@ bool BMCUSettingsPanel::PreparePrint(std::string& error)
         device->printer_agent_id == "bbl" && agent &&
         agent->get_agent_info().id == "bbl" &&
         BBLNetworkPlugin::instance().network_abi() == NetworkAbi::Current) {
-        std::vector<std::string> batches;
-        batches.reserve(payload["profiles"].size() + 4);
-        for (const auto& profile : payload["profiles"]) {
-            const std::string command = encode_bmcu_m1004(profile["unit"].get<int>(),
-                profile["slot"].get<int>(), profile["material"].get<std::string>(),
-                profile["color"].get<std::string>(), profile["min_temp"].get<int>(),
-                profile["max_temp"].get<int>());
-            if (command.empty()) {
-                error = "Invalid BMCU-EXT profile.";
-                return false;
-            }
-            batches.push_back(command + "\n");
-        }
-        for (int unit = 0; unit < 4; ++unit) {
-            std::array<std::uint8_t, 15> frame{};
-            frame[0] = 0xB6;
-            frame[1] = 2;
-            frame[2] = static_cast<std::uint8_t>(unit);
-            frame[3] = 0xFF;
-            const bool enabled = std::find(printer.enabled.begin(), printer.enabled.end(), unit) != printer.enabled.end();
-            const bool split = enabled && cfg->get_bool(section, "split_" + std::to_string(unit));
-            std::uint8_t mask = 0;
-            if (enabled)
-                for (const auto& profile : payload["profiles"])
-                    if (profile["unit"].get<int>() == unit)
-                        mask |= static_cast<std::uint8_t>(1u << profile["slot"].get<int>());
-            frame[13] = static_cast<std::uint8_t>((mask << 1) | (split ? 1 : 0));
-            for (int i = 0; i < 14; ++i) {
-                frame[14] ^= frame[i];
-                for (int bit = 0; bit < 8; ++bit)
-                    frame[14] = static_cast<std::uint8_t>((frame[14] << 1) ^ ((frame[14] & 0x80) ? 7 : 0));
-            }
-            std::string lines = "M1004 S4 F" + std::to_string(unit) + " P100\n";
-            for (const auto byte : frame)
-                lines += "M1004 S4 F" + std::to_string(unit) + " P" + std::to_string(byte / 100) +
-                    "\nM1004 S4 F" + std::to_string(unit) + " P" + std::to_string(byte % 100) + "\n";
-            batches.push_back(std::move(lines));
-        }
-        const bool lan_mode = device->is_lan_mode_printer();
+        const nlohmann::json request = {{"print", {{"command", "gcode_line"},
+            {"sequence_id", std::to_string(MachineObject::m_sequence_id++)},
+            {"param", command + "\n"}}}};
         const int flags = static_cast<int>(MessageFlag::MSG_SIGN) | static_cast<int>(MessageFlag::MSG_ENCRYPT);
-        bool sent = true;
-        {
-            std::lock_guard<std::mutex> guard(bmcu_publish_mutex);
-            for (const auto& code : batches) {
-                for (std::size_t offset = 0; offset < code.size();) {
-                    const std::size_t limit = std::min(offset + 200, code.size());
-                    const std::size_t boundary = code.rfind('\n', limit - 1);
-                    if (boundary == std::string::npos || boundary < offset) {
-                        sent = false;
-                        break;
-                    }
-                    const std::string part = code.substr(offset, boundary + 1 - offset);
-                    offset = boundary + 1;
-                    const nlohmann::json request = {{"print", {{"command", "gcode_line"},
-                        {"sequence_id", std::to_string(MachineObject::m_sequence_id++)}, {"param", part}}}};
-                    const int result = lan_mode ? agent->send_message_to_printer(printer.serial, request.dump(), 0, flags)
-                        : agent->send_message(printer.serial, request.dump(), 0, flags);
-                    if (result != 0) {
-                        sent = false;
-                        break;
-                    }
-                }
-                if (!sent) break;
-            }
-        }
-        if (sent)
-            return true;
-        error = "BMCU-EXT: Bambu Network failed to transmit the complete profile and Split flags. Printing was stopped to avoid inconsistent state.";
+        std::lock_guard<std::mutex> guard(bmcu_publish_mutex);
+        const int result = device->is_lan_mode_printer()
+            ? agent->send_message_to_printer(printer.serial, request.dump(), 0, flags)
+            : agent->send_message(printer.serial, request.dump(), 0, flags);
+        if (result == 0) return true;
+        error = "BMCU-EXT: Signed profile transfer failed. Printing was stopped.";
         return false;
     }
+
     bool matched = false;
     Slic3r::Http::get("http://127.0.0.1:18766/api/state")
         .timeout_connect(2).timeout_max(4)
         .on_complete([&](std::string body, unsigned) {
             const auto reply = nlohmann::json::parse(body, nullptr, false);
-            matched = reply.is_object() && reply.value("serial_guard_supported", false) &&
-                reply.contains("data") && reply["data"].is_object() &&
-                reply["data"].value("serial", std::string()) == printer.serial;
+            matched = reply.is_object() && reply.contains("serial_guard_supported") &&
+                reply["serial_guard_supported"] == true && reply.contains("data") &&
+                reply["data"].is_object() && reply["data"].contains("serial") &&
+                reply["data"]["serial"] == printer.serial;
         }).perform_sync();
     if (!matched) {
-        error = "BMCU Bridge unavailable or connected to another printer. Split flag not sent.";
+        error = "BMCU-EXT: Bambu Network and the printer-matched BMCU Bridge are unavailable.";
         return false;
     }
     bool accepted = false;
-    Slic3r::Http::post("http://127.0.0.1:18766/api/prepare-print")
-        .timeout_connect(3).timeout_max(120)
+    const nlohmann::json settings = {{"serial", printer.serial}, {"source", "orcastudio-ext"},
+                                    {"enabled_units", printer.enabled}};
+    Slic3r::Http::post("http://127.0.0.1:18766/api/settings")
+        .timeout_connect(2).timeout_max(8)
+        .header("Content-Type", "application/json")
+        .header("X-BMCU-Local", "1")
+        .set_post_body(settings.dump())
+        .on_complete([&](std::string body, unsigned) {
+            const auto reply = nlohmann::json::parse(body, nullptr, false);
+            accepted = reply.is_object() && reply.contains("saved") && reply["saved"] == true;
+        }).perform_sync();
+    if (!accepted) {
+        error = "BMCU-EXT: Bridge rejected unit settings.";
+        return false;
+    }
+    accepted = false;
+    const nlohmann::json payload = {{"serial", printer.serial}, {"source", "orcastudio-ext"},
+        {"unit", unit}, {"slot", slot}, {"material", material}, {"color", color},
+        {"min_temp", low}, {"max_temp", high}, {"transmit", true}};
+    Slic3r::Http::post("http://127.0.0.1:18766/api/slot")
+        .timeout_connect(3).timeout_max(60)
         .header("Content-Type", "application/json")
         .header("X-BMCU-Local", "1")
         .set_post_body(payload.dump())
         .on_complete([&](std::string body, unsigned) {
             const auto reply = nlohmann::json::parse(body, nullptr, false);
-            accepted = reply.is_object() && reply.value("confirmed_by_mcu", true) == false &&
-                reply.contains("sent") && reply["sent"].is_number_integer() &&
-                reply["sent"].get<int>() >= 124 &&
-                reply.contains("batches") && reply["batches"].is_number_integer() && reply["batches"].get<int>() > 0;
-            if (!accepted) error = "BMCU Bridge did not confirm all M1004 packets.";
-        })
-        .on_error([&](std::string body, std::string, unsigned) {
-            const auto reply = nlohmann::json::parse(body, nullptr, false);
-            error = reply.is_object() && reply.contains("error") && reply["error"].is_string()
-                ? reply["error"].get<std::string>() : "BMCU Bridge failed to send M1004 configuration.";
+            accepted = reply.is_object() && reply.contains("saved") && reply["saved"] == true &&
+                reply.contains("transport") && reply["transport"].is_object() &&
+                reply["transport"].contains("published_lines") &&
+                reply["transport"]["published_lines"].is_number_integer() &&
+                reply["transport"]["published_lines"].get<int>() > 0;
         }).perform_sync();
+    if (!accepted)
+        error = "BMCU-EXT: Bridge could not publish the selected profile; print cancelled.";
     return accepted;
 }
 

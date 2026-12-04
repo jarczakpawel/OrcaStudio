@@ -2,8 +2,10 @@
 #ifndef PRINTQUEUEVM_HPP
 #define PRINTQUEUEVM_HPP
 
+#include <cstdint>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <string>
 
 #include <nlohmann/json.hpp>
@@ -53,6 +55,8 @@ private:
     std::string m_device_id;
     // Invalidated in the destructor so queued CallAfter lambdas become no-ops.
     std::shared_ptr<int> m_alive;
+    std::shared_ptr<std::mutex> m_operations{std::make_shared<std::mutex>()};
+    std::uint64_t m_generation{0};
 };
 
 }} // namespace Slic3r::GUI

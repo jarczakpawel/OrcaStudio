@@ -748,69 +748,74 @@ void QueuePrintController::PrepareAndShow(QueuePrintRequest request, Completion 
         BOOST_LOG_TRIVIAL(info) << "QueuePrintController: preparing queue plate, queue_plate_index="
                                 << request.plate_index
                                 << ", cover_url_present=" << !request.cover_url.empty();
-        int result = is_decimal_id(request.queue_plate_id) && is_decimal_id(request.profile_id) && !request.model_id.empty() &&
-                     !request.device_id.empty() && request.plate_index >= 1 && request.plate_index <= kMaxQueuePlateIndex &&
-                     parse_positive_int64(request.profile_id, profile_id)
-            ? PrintQueueManager::Get().get_model_profile(profile_id, request.model_id, response)
-            : BAMBU_NETWORK_ERR_INVALID_HANDLE;
         std::string error = "Unable to load the queue project.";
         std::shared_ptr<QueuePrintContext> context;
-        if (result == BAMBU_NETWORK_SUCCESS) {
-            BOOST_LOG_TRIVIAL(info) << "QueuePrintController: profile request succeeded, response_size=" << response.size();
-            const nlohmann::json profile = nlohmann::json::parse(response, nullptr, false);
-            std::string slice_url;
-            std::string settings_url;
-            std::string sequence_url;
-            std::string title;
-            if (!profile.is_discarded() && find_profile_data(profile, request, slice_url, settings_url, sequence_url, title)) {
-                NetworkAgent* agent = wxGetApp().getAgent();
-                auto cloud = agent ? std::dynamic_pointer_cast<BBLCloudServiceAgent>(agent->get_cloud_agent(BBL_CLOUD_PROVIDER)) : nullptr;
-                std::string slice_info;
-                std::string project_settings;
-                const int slice_result = cloud ? cloud->download_print_queue_config({slice_url}, &slice_info)
-                                               : BAMBU_NETWORK_ERR_INVALID_HANDLE;
-                const int settings_result = slice_result == BAMBU_NETWORK_SUCCESS && cloud
-                    ? cloud->download_print_queue_config({settings_url}, &project_settings)
-                    : BAMBU_NETWORK_ERR_INVALID_HANDLE;
-                BOOST_LOG_TRIVIAL(info) << "QueuePrintController: config downloads finished, slice_result=" << slice_result
-                                        << ", slice_size=" << slice_info.size()
-                                        << ", settings_result=" << settings_result
-                                        << ", settings_size=" << project_settings.size();
-                if (slice_result == BAMBU_NETWORK_SUCCESS && settings_result == BAMBU_NETWORK_SUCCESS) {
-                    if (!title.empty()) request.title = title;
-                    context = parse_context(request, slice_info, project_settings, error);
-                    if (context && !sequence_url.empty() && cloud) {
-                        std::string sequence_json;
-                        const int sequence_result = cloud->download_print_queue_config({sequence_url}, &sequence_json);
-                        BOOST_LOG_TRIVIAL(info) << "QueuePrintController: filament_sequence download finished, result="
-                                                << sequence_result << ", size=" << sequence_json.size();
-                        if (sequence_result == BAMBU_NETWORK_SUCCESS) {
-                            if (!apply_filament_sequence_json(*context->plate_data, context->cloud_plate_index, sequence_json)) {
-                                BOOST_LOG_TRIVIAL(warning) << "QueuePrintController: failed to apply filament_sequence.json";
+        try {
+            int result = is_decimal_id(request.queue_plate_id) && is_decimal_id(request.profile_id) && !request.model_id.empty() &&
+                         !request.device_id.empty() && request.plate_index >= 1 && request.plate_index <= kMaxQueuePlateIndex &&
+                         parse_positive_int64(request.profile_id, profile_id)
+                ? PrintQueueManager::Get().get_model_profile(profile_id, request.model_id, response)
+                : BAMBU_NETWORK_ERR_INVALID_HANDLE;
+            if (result == BAMBU_NETWORK_SUCCESS) {
+                BOOST_LOG_TRIVIAL(info) << "QueuePrintController: profile request succeeded, response_size=" << response.size();
+                const nlohmann::json profile = nlohmann::json::parse(response, nullptr, false);
+                std::string slice_url;
+                std::string settings_url;
+                std::string sequence_url;
+                std::string title;
+                if (!profile.is_discarded() && find_profile_data(profile, request, slice_url, settings_url, sequence_url, title)) {
+                    NetworkAgent* agent = wxGetApp().getAgent();
+                    auto cloud = agent ? std::dynamic_pointer_cast<BBLCloudServiceAgent>(agent->get_cloud_agent(BBL_CLOUD_PROVIDER)) : nullptr;
+                    std::string slice_info;
+                    std::string project_settings;
+                    const int slice_result = cloud ? cloud->download_print_queue_config({slice_url}, &slice_info)
+                                                   : BAMBU_NETWORK_ERR_INVALID_HANDLE;
+                    const int settings_result = slice_result == BAMBU_NETWORK_SUCCESS && cloud
+                        ? cloud->download_print_queue_config({settings_url}, &project_settings)
+                        : BAMBU_NETWORK_ERR_INVALID_HANDLE;
+                    BOOST_LOG_TRIVIAL(info) << "QueuePrintController: config downloads finished, slice_result=" << slice_result
+                                            << ", slice_size=" << slice_info.size()
+                                            << ", settings_result=" << settings_result
+                                            << ", settings_size=" << project_settings.size();
+                    if (slice_result == BAMBU_NETWORK_SUCCESS && settings_result == BAMBU_NETWORK_SUCCESS) {
+                        if (!title.empty()) request.title = title;
+                        context = parse_context(request, slice_info, project_settings, error);
+                        if (context && !sequence_url.empty() && cloud) {
+                            std::string sequence_json;
+                            const int sequence_result = cloud->download_print_queue_config({sequence_url}, &sequence_json);
+                            BOOST_LOG_TRIVIAL(info) << "QueuePrintController: filament_sequence download finished, result="
+                                                    << sequence_result << ", size=" << sequence_json.size();
+                            if (sequence_result == BAMBU_NETWORK_SUCCESS) {
+                                if (!apply_filament_sequence_json(*context->plate_data, context->cloud_plate_index, sequence_json)) {
+                                    BOOST_LOG_TRIVIAL(warning) << "QueuePrintController: failed to apply filament_sequence.json";
+                                }
                             }
+                        } else if (context) {
+                            BOOST_LOG_TRIVIAL(warning) << "QueuePrintController: filament_sequence.json not listed in profile configs; "
+                                                       << "change sequences remain empty";
                         }
-                    } else if (context) {
-                        BOOST_LOG_TRIVIAL(warning) << "QueuePrintController: filament_sequence.json not listed in profile configs; "
-                                                   << "change sequences remain empty";
-                    }
-                    if (context && !context->cover_url.empty()) {
-                        std::string thumbnail;
-                        const int thumbnail_result = cloud->download_print_queue_config({context->cover_url}, &thumbnail);
-                        if (thumbnail_result == BAMBU_NETWORK_SUCCESS && !thumbnail.empty()) {
-                            context->plate_data->plate_thumbnail.pixels.assign(thumbnail.begin(), thumbnail.end());
+                        if (context && !context->cover_url.empty()) {
+                            std::string thumbnail;
+                            const int thumbnail_result = cloud->download_print_queue_config({context->cover_url}, &thumbnail);
+                            if (thumbnail_result == BAMBU_NETWORK_SUCCESS && !thumbnail.empty()) {
+                                context->plate_data->plate_thumbnail.pixels.assign(thumbnail.begin(), thumbnail.end());
+                            }
+                            BOOST_LOG_TRIVIAL(info) << "QueuePrintController: thumbnail download finished, result=" << thumbnail_result
+                                                    << ", size=" << thumbnail.size();
                         }
-                        BOOST_LOG_TRIVIAL(info) << "QueuePrintController: thumbnail download finished, result=" << thumbnail_result
-                                                << ", size=" << thumbnail.size();
+                    } else {
+                        error = "Unable to download the queue print settings.";
                     }
                 } else {
-                    error = "Unable to download the queue print settings.";
+                    error = "The queue project does not contain the selected plate configuration.";
                 }
             } else {
-                error = "The queue project does not contain the selected plate configuration.";
+                BOOST_LOG_TRIVIAL(warning) << "QueuePrintController: profile request failed, result=" << result
+                                          << ", response_size=" << response.size();
             }
-        } else {
-            BOOST_LOG_TRIVIAL(warning) << "QueuePrintController: profile request failed, result=" << result
-                                      << ", response_size=" << response.size();
+        } catch (...) {
+            context.reset();
+            error = "Unable to prepare the queue print settings.";
         }
         if (alive.expired() || !wxTheApp) return;
         wxApp* app = wxTheApp;

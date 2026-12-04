@@ -21,11 +21,11 @@ int64_t ReadId(const nlohmann::json& payload, const char* key)
 {
     if (!payload.contains(key)) return 0;
     const auto& value = payload.at(key);
-    if (value.is_number_integer()) return value.get<int64_t>();
     if (value.is_number_unsigned()) {
         const uint64_t id = value.get<uint64_t>();
         return id <= static_cast<uint64_t>(std::numeric_limits<int64_t>::max()) ? static_cast<int64_t>(id) : 0;
     }
+    if (value.is_number_integer()) return value.get<int64_t>();
     if (!value.is_string()) return 0;
     try {
         const std::string text = value.get<std::string>();
@@ -43,8 +43,8 @@ std::string ReadString(const nlohmann::json& node, const char* key)
     if (!node.contains(key)) return {};
     const auto& value = node.at(key);
     if (value.is_string()) return value.get<std::string>();
-    if (value.is_number_integer()) return std::to_string(value.get<int64_t>());
     if (value.is_number_unsigned()) return std::to_string(value.get<uint64_t>());
+    if (value.is_number_integer()) return std::to_string(value.get<int64_t>());
     return {};
 }
 
@@ -59,15 +59,15 @@ bool ReadQueuePlateIndex(const nlohmann::json& payload, int& plate_index)
 {
     const auto it = payload.find("plate_index");
     if (it == payload.end()) return false;
-    if (it->is_number_integer()) {
-        const int64_t value = it->get<int64_t>();
-        if (value < 1 || value > kMaxQueuePlateIndex) return false;
+    if (it->is_number_unsigned()) {
+        const uint64_t value = it->get<uint64_t>();
+        if (value == 0 || value > static_cast<uint64_t>(kMaxQueuePlateIndex)) return false;
         plate_index = static_cast<int>(value);
         return true;
     }
-    if (!it->is_number_unsigned()) return false;
-    const uint64_t value = it->get<uint64_t>();
-    if (value == 0 || value > static_cast<uint64_t>(kMaxQueuePlateIndex)) return false;
+    if (!it->is_number_integer()) return false;
+    const int64_t value = it->get<int64_t>();
+    if (value < 1 || value > kMaxQueuePlateIndex) return false;
     plate_index = static_cast<int>(value);
     return true;
 }
@@ -97,7 +97,10 @@ void PrintQueueVM::SetDeviceId(const std::string& device_id)
 {
     if (m_device_id == device_id) return;
     m_device_id = device_id;
-    RunAsync(nullptr);
+    ++m_generation;
+    if (m_bridge)
+        m_bridge->ReportMsg(MakeResp("queue", "list", 0, "", {{"projects", nlohmann::json::array()}}));
+    if (!m_device_id.empty()) RunAsync(nullptr);
 }
 
 nlohmann::json PrintQueueVM::OnCommand(const std::string& submod,
@@ -159,16 +162,20 @@ nlohmann::json PrintQueueVM::HandlePlate(const std::string& action, const nlohma
         int plate_index = 0;
         const std::string title = ReadString(payload, "title");
         const std::string device_id = ReadString(payload, "device_id");
-        if (model_id.empty() || profile_id <= 0 || !ReadQueuePlateIndex(payload, plate_index) || device_id.empty())
+        if (model_id.empty() || profile_id <= 0 || !ReadQueuePlateIndex(payload, plate_index) ||
+            device_id.empty() || device_id != m_device_id)
             return MakeResp("plate", action, BAMBU_NETWORK_ERR_INVALID_HANDLE, "Invalid queue plate print request.");
 
         std::weak_ptr<int> alive = m_alive;
+        const std::uint64_t generation = m_generation;
         QueuePrintController::Get().PrepareAndShow({
             std::to_string(plate_id), model_id, std::to_string(profile_id), plate_index, title, device_id,
             ReadString(payload, "cover"),
-        }, [this, alive](int result, const std::string& message) {
-            if (alive.expired() || !m_bridge) return;
+        }, [this, alive, device_id, generation](int result, const std::string& message) {
+            if (alive.expired() || !m_bridge || m_generation != generation || m_device_id != device_id) return;
             m_bridge->ReportMsg(MakeResp("plate", "print", result, message));
+        }, [this, alive, device_id, generation] {
+            return !alive.expired() && m_generation == generation && m_device_id == device_id;
         });
         return MakeResp("plate", action, 0);
     }
@@ -201,21 +208,30 @@ void PrintQueueVM::RunAsync(QueueTask task)
 {
     const std::string device_id = m_device_id;
     if (device_id.empty()) return;
+    const std::uint64_t generation = m_generation;
 
     std::weak_ptr<int> alive = m_alive;
-    std::thread([this, alive, device_id, task = std::move(task)]() {
+    auto operations = m_operations;
+    std::thread([this, alive, device_id, task = std::move(task), operations = std::move(operations)]() {
         std::string body;
-        int result = BAMBU_NETWORK_SUCCESS;
-        if (task) result = task(body);
-
-        // Re-read the queue even after a failed write: the service is the only
-        // source of truth and the page must not keep a stale row on screen.
         std::string list_body;
-        const int list_result = PrintQueueManager::Get().refresh_projects(device_id, list_body);
-        if (result == BAMBU_NETWORK_SUCCESS) result = list_result;
+        int result = BAMBU_NETWORK_SUCCESS;
+        {
+            std::lock_guard<std::mutex> guard(*operations);
+            try {
+                if (task) result = task(body);
 
-        wxGetApp().CallAfter([this, alive, result, list_body]() {
-            if (alive.expired()) return;
+                // Re-read the queue even after a failed write: the service is the only
+                // source of truth and the page must not keep a stale row on screen.
+                const int list_result = PrintQueueManager::Get().refresh_projects(device_id, list_body);
+                if (result == BAMBU_NETWORK_SUCCESS) result = list_result;
+            } catch (...) {
+                result = BAMBU_NETWORK_ERR_INVALID_RESULT;
+            }
+        }
+        if (!wxTheApp) return;
+        wxTheApp->CallAfter([this, alive, device_id, generation, result, list_body = std::move(list_body)]() {
+            if (alive.expired() || m_generation != generation || m_device_id != device_id) return;
             PublishQueue(result, list_body);
         });
     }).detach();
@@ -258,6 +274,9 @@ nlohmann::json PrintQueueVM::BuildProjects(const std::string& response_body)
                 if (name.empty()) name = ReadString(plate, "plateName");
                 const std::string device_id = ReadString(plate, "deviceId").empty()
                     ? ReadString(hit, "deviceId") : ReadString(plate, "deviceId");
+                const auto status_it = plate.find("status");
+                const int status = status_it != plate.end() && status_it->is_number_integer() &&
+                    *status_it >= 1 && *status_it <= 3 ? status_it->get<int>() : 0;
                 plates.push_back({
                     {"id",        ReadString(plate, "id")},
                     {"model_id",  ReadString(plate, "modelId")},
@@ -270,10 +289,9 @@ nlohmann::json PrintQueueVM::BuildProjects(const std::string& response_body)
                     {"plate_index", plate.contains("plateIndex") && (plate.at("plateIndex").is_number_integer() || plate.at("plateIndex").is_number_unsigned())
                         ? plate.at("plateIndex") : nlohmann::json(-1)},
                     {"cover",     ReadString(plate, "cover")},
-                    {"status",    static_cast<int>(ReadNumber(plate, "status"))},
-                    {"available", !plate.contains("available") || plate.at("available").is_null()
-                                      ? true
-                                      : plate.at("available").get<bool>()},
+                    {"status",    status},
+                    {"available", !plate.contains("available") || plate.at("available").is_null() ||
+                        (plate.at("available").is_boolean() && plate.at("available").get<bool>())},
                 });
             }
         }

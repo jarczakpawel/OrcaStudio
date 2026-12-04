@@ -16,6 +16,9 @@
 #include "slic3r/GUI/UpgradePanel.hpp"
 #include "slic3r/GUI/PrintQueueDialog.hpp"
 #include "slic3r/GUI/BMCUSettingsPanel.hpp"
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+#include "slic3r/GUI/DeviceWeb/DeviceWebHost.hpp"
+#endif
 #include <charconv>
 #include <algorithm>
 #include "slic3r/GUI/Widgets/SideTools.hpp"
@@ -204,12 +207,19 @@ void MonitorPanel::init_tabpanel()
     m_side_tools->set_table_panel(m_tabpanel);
     m_tabpanel->SetBackgroundColour(wxColour("#FEFFFF"));
     m_tabpanel->Bind(wxEVT_BOOKCTRL_PAGE_CHANGED, [this](wxBookCtrlEvent& e) {
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+        const int old_page = e.GetOldSelection();
+        if (m_print_queue_web && old_page != wxNOT_FOUND &&
+            static_cast<size_t>(old_page) < m_tabpanel->GetPageCount() &&
+            m_tabpanel->GetPage(static_cast<size_t>(old_page)) == m_print_queue_web)
+            m_print_queue_web->Suspend();
+#endif
         auto page = m_tabpanel->GetCurrentPage();
         if (page == m_media_file_panel) {
             auto title = m_tabpanel->GetPageText(m_tabpanel->GetSelection());
             m_media_file_panel->SwitchStorage(title == _L("Storage"));
         }
-        if (page == m_bmcu_panel) {
+        if (m_bmcu_panel && page == m_bmcu_panel) {
             auto* manager = wxGetApp().getDeviceManager();
             auto* selected = manager ? manager->get_selected_machine() : nullptr;
             auto* agent = wxGetApp().getAgent();
@@ -219,7 +229,7 @@ void MonitorPanel::init_tabpanel()
             m_bmcu_panel->SetPrinter(selected && supported ? selected->get_dev_id() : std::string(), supported);
             m_bmcu_panel->Reload();
         }
-        if (page == m_print_queue_panel) {
+        if (m_print_queue_panel && page == m_print_queue_panel) {
             auto* manager = wxGetApp().getDeviceManager();
             auto* selected = manager ? manager->get_selected_machine() : nullptr;
             auto* agent = wxGetApp().getAgent();
@@ -227,8 +237,20 @@ void MonitorPanel::init_tabpanel()
             m_print_queue_panel->SetDeviceId(selected && !selected->is_lan_mode_printer() &&
                 printer && printer->get_agent_info().id == "bbl" ? selected->get_dev_id() : std::string());
         }
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+        if (m_print_queue_web && page == m_print_queue_web) {
+            m_print_queue_web->NavigateTo("/device_page/print_queue", true);
+            auto* manager = wxGetApp().getDeviceManager();
+            auto* selected = manager ? manager->get_selected_machine() : nullptr;
+            auto* agent = wxGetApp().getAgent();
+            auto printer = agent ? agent->get_printer_agent() : nullptr;
+            if (auto* vm = m_print_queue_web->GetPrintQueueVM())
+                vm->SetDeviceId(selected && !selected->is_lan_mode_printer() &&
+                    printer && printer->get_agent_info().id == "bbl" ? selected->get_dev_id() : std::string());
+        }
+#endif
         // The first page is selected while the panel is built off screen.
-        if (page->IsShownOnScreen())
+        if (page && page->IsShownOnScreen())
             page->SetFocus();
         update_all();
         }, m_tabpanel->GetId());
@@ -258,8 +280,14 @@ void MonitorPanel::init_tabpanel()
         show_status((int)MonitorStatus::MONITOR_NO_PRINTER);
     });
     add_build_step([this] {
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+        m_print_queue_web = new DeviceWebHost(m_tabpanel, DeviceWebHostMode::PrintQueue,
+                                               "/device_page/print_queue", true);
+        m_tabpanel->AddPage(m_print_queue_web, _L("Print queue"), false);
+#else
         m_print_queue_panel = new PrintQueuePanel(m_tabpanel);
         m_tabpanel->AddPage(m_print_queue_panel, _L("Print queue"), false);
+#endif
     });
     add_build_step([this] {
         m_bmcu_panel = new BMCUSettingsPanel(m_tabpanel);
@@ -440,6 +468,14 @@ void MonitorPanel::update_all()
         m_print_queue_panel->SetDeviceId(obj && !obj->is_lan_mode_printer() && printer &&
             printer->get_agent_info().id == "bbl" ? obj->get_dev_id() : std::string());
     }
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+    if (m_print_queue_web && m_tabpanel->GetCurrentPage() == m_print_queue_web) {
+        auto printer = m_agent ? m_agent->get_printer_agent() : nullptr;
+        if (auto* vm = m_print_queue_web->GetPrintQueueVM())
+            vm->SetDeviceId(obj && !obj->is_lan_mode_printer() && printer &&
+                printer->get_agent_info().id == "bbl" ? obj->get_dev_id() : std::string());
+    }
+#endif
 
     if (!obj) {
         show_status((int)MONITOR_NO_PRINTER);

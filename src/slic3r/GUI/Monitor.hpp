@@ -60,6 +60,9 @@ namespace GUI {
 class MediaFilePanel;
 class PrintQueuePanel;
 class BMCUSettingsPanel;
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+class DeviceWebHost;
+#endif
 
 class AddMachinePanel : public wxPanel
 {
@@ -89,6 +92,9 @@ private:
     UpgradePanel*       m_upgrade_panel{ nullptr };
     HMSPanel*           m_hms_panel{ nullptr };
     PrintQueuePanel*    m_print_queue_panel{ nullptr };
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+    DeviceWebHost*     m_print_queue_web{ nullptr };
+#endif
     BMCUSettingsPanel* m_bmcu_panel{ nullptr };
 
 	/* side tools */

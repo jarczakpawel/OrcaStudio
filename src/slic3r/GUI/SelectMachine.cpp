@@ -3727,26 +3727,20 @@ void SelectMachineDialog::on_send_print()
         return;
     }
 
-    if (obj_->printer_agent_id == "bbl" && BMCUSettingsPanel::SplitEnabled()) {
-        size_t used_count = 0;
-        if (m_print_type == PrintFromType::FROM_NORMAL) {
-            auto& plates = m_plater->get_partplate_list();
-            const auto* plate = m_print_plate_idx >= 0 ? plates.get_plate(m_print_plate_idx) : plates.get_curr_plate();
-            used_count = m_print_plate_idx == PLATE_ALL_IDX || !plate ? 0u : plate->get_used_filaments().size();
-        } else if (m_print_type == PrintFromType::FROM_PRINT_QUEUE) {
-            used_count = m_queue_print_context && m_queue_print_context->plate_data
-                ? m_queue_print_context->plate_data->slice_filaments_info.size() : 0u;
-        } else if (m_print_type == PrintFromType::FROM_SDCARD_VIEW &&
-                   m_print_plate_idx >= 0 && static_cast<size_t>(m_print_plate_idx) < m_required_data_plate_data_list.size()) {
-            used_count = m_required_data_plate_data_list[m_print_plate_idx]->slice_filaments_info.size();
-        }
-        if (used_count != 1) {
-            MessageDialog dialog(this,
-                _L("Experimental BMCU-EXT Split Filament can only be used with one filament on one plate. Disable Split or choose a single-filament print."),
-                "BMCU-EXT", wxOK | wxICON_ERROR);
-            dialog.ShowModal();
-            Enable_Send_Button(true);
-            return;
+    if (m_print_type == PrintFromType::FROM_PRINT_QUEUE && obj_->printer_agent_id == "bbl" &&
+        m_queue_print_context && m_queue_print_context->plate_data) {
+        const auto channels = BMCUSettingsPanel::AvailableChannels();
+        for (const auto& filament : m_queue_print_context->plate_data->slice_filaments_info) {
+            if (std::any_of(channels.begin(), channels.end(), [&](const auto& channel) {
+                return channel.tool == filament.id;
+            })) {
+                MessageDialog dialog(this,
+                    _L("Queue printing with BMCU-EXT is not supported. Use a single-plate print from Prepare to select the external spool safely."),
+                    "BMCU-EXT", wxOK | wxICON_ERROR);
+                dialog.ShowModal();
+                Enable_Send_Button(true);
+                return;
+            }
         }
     }
 
@@ -3831,9 +3825,9 @@ void SelectMachineDialog::on_send_print()
         }
     }
 
-    if (obj_->printer_agent_id == "bbl" && !BMCUSettingsPanel::AvailableChannels().empty()) {
+    if (ext_print_channel) {
         std::string bmcu_error;
-        if (!BMCUSettingsPanel::PreparePrint(bmcu_error)) {
+        if (!BMCUSettingsPanel::PreparePrint(ext_print_channel->unit, ext_print_channel->slot, bmcu_error)) {
             MessageDialog dialog(this, wxString::FromUTF8(bmcu_error),
                 "BMCU-EXT", wxOK | wxICON_ERROR);
             dialog.ShowModal();
