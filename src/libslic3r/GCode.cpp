@@ -4479,6 +4479,14 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
                 get_filament_config_index(start_filament));
             machine_start_gcode.replace(begin, end - begin,
                 bmcu_command(start_filament, true, temperature));
+        } else if (bmcu_has_tool(int(initial_non_support_extruder_id))) {
+            if (machine_start_gcode.find("M620 S") != std::string::npos)
+                throw Slic3r::RuntimeError("BMCU-EXT: Cannot replace the initial AMS load block in printer start G-code");
+            if (!machine_start_gcode.empty() && machine_start_gcode.back() != '\n')
+                machine_start_gcode += '\n';
+            machine_start_gcode += bmcu_command(int(initial_non_support_extruder_id), true,
+                m_config.nozzle_temperature_initial_layer.get_at(
+                    get_filament_config_index(int(initial_non_support_extruder_id))));
         }
     }
     if (print.config().gcode_flavor != gcfKlipper) {
@@ -4987,11 +4995,13 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
         if (last_bmcu >= 0) {
             const size_t start = machine_end.find("M620 S255");
             const size_t end_command = start == std::string::npos ? std::string::npos : machine_end.find("M621 S255", start);
-            if (start == std::string::npos || end_command == std::string::npos ||
-                (start > 0 && machine_end[start - 1] != '\n'))
-                throw Slic3r::RuntimeError("BMCU-EXT: Native AMS end unload block missing from printer G-code");
-            const size_t end = machine_end.find('\n', end_command);
-            machine_end.erase(start, end == std::string::npos ? std::string::npos : end - start + 1);
+            if (start != std::string::npos || machine_end.find("M621 S255") != std::string::npos) {
+                if (start == std::string::npos || end_command == std::string::npos ||
+                    (start > 0 && machine_end[start - 1] != '\n'))
+                    throw Slic3r::RuntimeError("BMCU-EXT: Incomplete native AMS end unload block in printer G-code");
+                const size_t end = machine_end.find('\n', end_command);
+                machine_end.erase(start, end == std::string::npos ? std::string::npos : end - start + 1);
+            }
         }
         file.writeln(machine_end);
     }
@@ -8388,7 +8398,8 @@ std::string GCode::bmcu_transition(int previous_filament_id, int next_filament_i
     if (loaded_bmcu >= 0 && loaded_bmcu != next_filament_id)
         gcode += bmcu_command(loaded_bmcu, false,
             m_config.nozzle_temperature.get_at(get_filament_config_index(loaded_bmcu)));
-    else if (loaded_bmcu < 0 && previous_filament_id >= 0 && bmcu_has_tool(next_filament_id)) {
+    else if (loaded_bmcu < 0 && previous_filament_id >= 0 &&
+             !bmcu_has_tool(previous_filament_id) && bmcu_has_tool(next_filament_id)) {
         const std::string& end = m_config.machine_end_gcode.value;
         const size_t start_line = end.find("M620 S255");
         const size_t stop_line = start_line == std::string::npos ? std::string::npos : end.find("M621 S255", start_line);
