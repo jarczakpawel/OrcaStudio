@@ -1109,7 +1109,7 @@ install_lima_binary_locally() {
         verify_archive_sha256 "$tmpdir/$main_archive" || rc=$?
     fi
     if [[ "$rc" -eq 0 ]]; then
-        rm -rf "$LOCAL_LIMA_ROOT/bin" "$LOCAL_LIMA_ROOT/share"
+        rm -rf "${LOCAL_LIMA_ROOT:?}/bin" "${LOCAL_LIMA_ROOT:?}/share"
         mkdir -p "$LOCAL_LIMA_ROOT"
         tar -xzf "$tmpdir/$main_archive" -C "$LOCAL_LIMA_ROOT" || rc=$?
     fi
@@ -1181,7 +1181,8 @@ ensure_qemu_if_needed() {
     local qemu_bin brew_bin
     qemu_bin=$(find_qemu_system_x86_64 || true)
     if [[ -n "$qemu_bin" ]]; then
-        export PATH="$(dirname "$qemu_bin"):$PATH"
+        PATH="$(dirname "$qemu_bin"):$PATH"
+        export PATH
         return 0
     fi
 
@@ -1190,7 +1191,8 @@ ensure_qemu_if_needed() {
         "$brew_bin" install qemu || true
         qemu_bin=$(find_qemu_system_x86_64 || true)
         if [[ -n "$qemu_bin" ]]; then
-            export PATH="$(dirname "$qemu_bin"):$PATH"
+            PATH="$(dirname "$qemu_bin"):$PATH"
+            export PATH
             return 0
         fi
     fi

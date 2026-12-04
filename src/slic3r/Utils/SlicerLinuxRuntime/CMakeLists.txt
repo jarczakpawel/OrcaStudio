@@ -16,7 +16,6 @@ set(SLICER_LINUX_RUNTIME_INCLUDE_DIRS
     ${SLICER_LINUX_RUNTIME_LIBSLIC3R_BINARY_DIR}
     ${SLICER_LINUX_RUNTIME_REPO_ROOT}
     ${SLICER_LINUX_RUNTIME_REPO_ROOT}/src
-    ${SLICER_LINUX_RUNTIME_REPO_ROOT}/deps_src
 )
 
 if (WIN32)
@@ -25,6 +24,8 @@ if (WIN32)
         ${CMAKE_CURRENT_LIST_DIR}/SlicerLinuxRuntimeLauncher_win.cpp
     )
     target_include_directories(slicer_linux_runtime PRIVATE ${SLICER_LINUX_RUNTIME_INCLUDE_DIRS})
+    target_include_directories(slicer_linux_runtime SYSTEM PRIVATE ${SLICER_LINUX_RUNTIME_REPO_ROOT}/deps_src)
+    target_link_libraries(slicer_linux_runtime PRIVATE Eigen3::Eigen TBB::tbb TBB::tbbmalloc)
     target_compile_definitions(slicer_linux_runtime PRIVATE SLICER_LINUX_RUNTIME_LIGHTWEIGHT_TASKS=1 BAMBU_EXPORTS)
     target_link_libraries(slicer_linux_runtime PRIVATE
         boost_headeronly
@@ -39,6 +40,8 @@ elseif (APPLE)
         ${CMAKE_CURRENT_LIST_DIR}/SlicerLinuxRuntimeLauncher_mac.mm
     )
     target_include_directories(slicer_linux_runtime PRIVATE ${SLICER_LINUX_RUNTIME_INCLUDE_DIRS})
+    target_include_directories(slicer_linux_runtime SYSTEM PRIVATE ${SLICER_LINUX_RUNTIME_REPO_ROOT}/deps_src)
+    target_link_libraries(slicer_linux_runtime PRIVATE Eigen3::Eigen TBB::tbb TBB::tbbmalloc)
     target_compile_definitions(slicer_linux_runtime PRIVATE SLICER_LINUX_RUNTIME_LIGHTWEIGHT_TASKS=1)
     target_link_libraries(slicer_linux_runtime PRIVATE boost_headeronly boost_libs OpenSSL::Crypto)
 else()
@@ -47,7 +50,8 @@ else()
         ${CMAKE_CURRENT_LIST_DIR}/SlicerLinuxRuntimeLauncher_linux.cpp
     )
     target_include_directories(slicer_linux_runtime PRIVATE ${SLICER_LINUX_RUNTIME_INCLUDE_DIRS})
-    target_link_libraries(slicer_linux_runtime PRIVATE boost_headeronly boost_libs OpenSSL::Crypto)
+    target_include_directories(slicer_linux_runtime SYSTEM PRIVATE ${SLICER_LINUX_RUNTIME_REPO_ROOT}/deps_src)
+    target_link_libraries(slicer_linux_runtime PRIVATE Eigen3::Eigen TBB::tbb TBB::tbbmalloc boost_headeronly boost_libs OpenSSL::Crypto)
 endif()
 
 set_target_properties(slicer_linux_runtime PROPERTIES
@@ -78,6 +82,8 @@ if (UNIX AND NOT APPLE AND EXISTS "${SLICER_LINUX_RUNTIME_LINUX_HOST_DIR}/main.c
             ${SLICER_LINUX_RUNTIME_HOST_COMMON_SOURCES}
         )
         target_include_directories(${target_name} PRIVATE ${SLICER_LINUX_RUNTIME_INCLUDE_DIRS})
+        target_include_directories(${target_name} SYSTEM PRIVATE ${SLICER_LINUX_RUNTIME_REPO_ROOT}/deps_src)
+        target_link_libraries(${target_name} PRIVATE Eigen3::Eigen TBB::tbb TBB::tbbmalloc)
         target_compile_definitions(${target_name} PRIVATE
             SLICER_LINUX_RUNTIME_STANDALONE_HOST=1
             SLICER_LINUX_RUNTIME_LIGHTWEIGHT_TASKS=1

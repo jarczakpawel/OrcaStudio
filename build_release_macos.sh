@@ -4,7 +4,7 @@ set -e
 set -o pipefail
 SECONDS=0
 
-while getopts ":dpa:snt:xbc:i:1Tuh" opt; do
+while getopts ":dpa:snt:xbc:i:j:Tuh" opt; do
   case "${opt}" in
     d )
         export BUILD_TARGET="deps"
@@ -38,8 +38,8 @@ while getopts ":dpa:snt:xbc:i:1Tuh" opt; do
     i )
         export CMAKE_IGNORE_PREFIX_PATH="${CMAKE_IGNORE_PREFIX_PATH:+$CMAKE_IGNORE_PREFIX_PATH;}$OPTARG"
         ;;
-    1 )
-        export CMAKE_BUILD_PARALLEL_LEVEL=1
+    j )
+        export CMAKE_BUILD_PARALLEL_LEVEL="$OPTARG"
         ;;
     T )
         export BUILD_TESTS="1"
@@ -47,25 +47,51 @@ while getopts ":dpa:snt:xbc:i:1Tuh" opt; do
     u )
         export BUILD_TARGET="universal"
         ;;
-    h ) echo "Usage: ./build_release_macos.sh [-d]"
+    h ) echo "Usage: ./build_release_macos.sh [-d] [-- CMAKE_ARGS...]"
         echo "   -d: Build deps only"
         echo "   -a: Set ARCHITECTURE (arm64 or x86_64 or universal)"
         echo "   -s: Build slicer only"
         echo "   -u: Build universal app only (requires existing arm64 and x86_64 app bundles)"
         echo "   -n: Nightly build"
-        echo "   -t: Specify minimum version of the target platform, default is 11.3"
-        echo "   -x: Use Ninja Multi-Config CMake generator, default is Xcode"
+        echo "   -t: Specify minimum version of the target platform, default is 12.0"
+        echo "   -x: Use Ninja Multi-Config CMake generator, default is Xcode (requires ninja; install with 'brew install ninja')"
         echo "   -b: Build without reconfiguring CMake"
         echo "   -c: Set CMake build configuration, default is Release"
         echo "   -i: Add a prefix to ignore during CMake dependency discovery (repeatable), defaults to /opt/local:/usr/local:/opt/homebrew"
-        echo "   -1: Use single job for building"
+        echo "   -j: Set the number of parallel build jobs (CMAKE_BUILD_PARALLEL_LEVEL)"
         echo "   -T: Build and run tests (set ORCA_TESTS_BUILD_ONLY=1 to build without running)"
+        echo "   -- CMAKE_ARGS...: pass everything after '--' to the cmake configure step of the deps (-d) and slicer (-s) builds,"
+        echo "       e.g. -DDESTDIR=<dir> for the deps, -DCMAKE_PREFIX_PATH=<dir>/usr/local -DSLIC3R_PCH=OFF for the slicer, --fresh."
+        echo "       They come last on the cmake command line. Use absolute paths: cmake runs in the build directory."
         exit 0
         ;;
+    : )
+        echo "Option -${OPTARG} requires an argument, aborting."
+        exit 1
+        ;;
     * )
+        echo "Unknown option -${OPTARG}, aborting. CMake arguments must follow '--'."
+        exit 1
         ;;
   esac
 done
+
+# getopts stops at '--'; whatever follows is handed to cmake unchanged.
+if [[ ${OPTIND} -le $# ]] ; then
+    separator_index=$((OPTIND-1))
+    if [[ "${!separator_index}" != "--" ]] ; then
+        echo "Unexpected argument '${!OPTIND}': cmake arguments must follow '--', aborting."
+        exit 1
+    fi
+fi
+shift $((OPTIND-1))
+EXTRA_CMAKE_ARGS=("$@")
+if [ "${ORCASTUDIO_LINUX_RUNTIME:-0}" = "1" ]; then
+    EXTRA_CMAKE_ARGS+=("-DORCASTUDIO_LINUX_RUNTIME=ON")
+fi
+if [ "${ORCASTUDIO_BAMBU_DEVICE_WEB:-0}" = "1" ]; then
+    EXTRA_CMAKE_ARGS+=("-DORCASTUDIO_BAMBU_DEVICE_WEB=ON")
+fi
 
 # Set defaults
 
@@ -95,68 +121,74 @@ if [ -z "$DEPS_CMAKE_GENERATOR" ]; then
 fi
 
 if [ -z "$OSX_DEPLOYMENT_TARGET" ]; then
-  export OSX_DEPLOYMENT_TARGET="11.3"
+  export OSX_DEPLOYMENT_TARGET="12.0"
 fi
 
 if [ -z "$CMAKE_IGNORE_PREFIX_PATH" ]; then
   export CMAKE_IGNORE_PREFIX_PATH="/opt/local:/usr/local:/opt/homebrew"
 fi
 
-is_gnu_m4() {
-  [ -n "$1" ] && [ -x "$1" ] && "$1" --gnu --version >/dev/null 2>&1
-}
-
-find_gnu_m4() {
-  local _brew_prefix=""
-  if command -v brew >/dev/null 2>&1; then
-    _brew_prefix="$(brew --prefix m4 2>/dev/null || true)"
-  fi
-
-  for _m4 in \
-    ${M4:-} \
-    ${_brew_prefix:+$_brew_prefix/bin/m4} \
-    ${_brew_prefix:+$_brew_prefix/bin/gm4} \
-    /opt/homebrew/opt/m4/bin/m4 \
-    /opt/homebrew/opt/m4/bin/gm4 \
-    /usr/local/opt/m4/bin/m4 \
-    /usr/local/opt/m4/bin/gm4 \
-    /opt/homebrew/bin/m4 \
-    /opt/homebrew/bin/gm4 \
-    /usr/local/bin/m4 \
-    /usr/local/bin/gm4 \
-    "$(command -v m4 2>/dev/null || true)" \
-    "$(command -v gm4 2>/dev/null || true)"; do
-    if is_gnu_m4 "$_m4"; then
-      printf '%s\n' "$_m4"
-      return 0
-    fi
-  done
-
-  return 1
-}
-
-if [ "$BUILD_TARGET" = "all" ] || [ "$BUILD_TARGET" = "deps" ]; then
-  if ! is_gnu_m4 "${M4:-}"; then
-    if _found_m4="$(find_gnu_m4)"; then
-      export M4="$_found_m4"
-    else
-      echo "ERROR: GNU m4 not found. Install Homebrew m4 and ensure M4 points to GNU m4."
-      exit 1
-    fi
-  fi
-
-  export PATH="$(dirname "$M4"):$PATH"
-  echo " - M4: $M4"
+if [[ "$SLICER_CMAKE_GENERATOR" == Ninja* || "$DEPS_CMAKE_GENERATOR" == Ninja* ]] && ! command -v ninja >/dev/null 2>&1; then
+  echo "Error: Ninja is required when using the -x generator option."
+  echo "Install it with Homebrew: brew install ninja"
+  exit 1
 fi
 
-CMAKE_VERSION_OUTPUT=$(cmake --version)
-CMAKE_VERSION=$(awk 'NR == 1 { line=$0; sub(/^[^0-9]*/, "", line); sub(/[^0-9].*$/, "", line); print line }' <<< "$CMAKE_VERSION_OUTPUT")
+CMAKE_VERSION=$(cmake --version | head -1 | sed 's/[^0-9]*\([0-9]*\).*/\1/')
 if [ "$CMAKE_VERSION" -ge 4 ] 2>/dev/null; then
-  export CMAKE_POLICY_VERSION_MINIMUM=3.5
-  export CMAKE_POLICY_COMPAT="-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+  export CMAKE_POLICY_VERSION_MINIMUM=3.10
+  export CMAKE_POLICY_COMPAT="-DCMAKE_POLICY_VERSION_MINIMUM=3.10"
   echo "Detected CMake 4.x, adding compatibility flag (env + cmake arg)"
 else
   export CMAKE_POLICY_COMPAT=""
+fi
+
+# Compiler cache, as in build_linux.sh. The program comes from CMAKE_CCACHE, else from a
+# launcher already set in the environment (the CI build sets ccache there), else sccache or
+# ccache from PATH; one program serves both languages. Each run applies its own choice to the
+# build directories, replacing a launcher an earlier run or a hand-run configure recorded.
+CMAKE_CCACHE_ARGS=()
+CCACHE_VAR=""
+for var in CMAKE_CCACHE CMAKE_CXX_COMPILER_LAUNCHER CMAKE_C_COMPILER_LAUNCHER; do
+    if [ -n "${!var:-}" ]; then
+        CCACHE_VAR=$var
+        break
+    fi
+done
+if [ -n "$CCACHE_VAR" ]; then
+    CCACHE_PROGRAM=${!CCACHE_VAR}
+    echo "Checking ${CCACHE_VAR} environment variable for compiler cache program..."
+    CMAKE_CCACHE=$(command -v "${CCACHE_PROGRAM}") || {
+        echo "${CCACHE_VAR} environment variable is set to '${CCACHE_PROGRAM}' but it was not found in PATH."
+        CMAKE_CCACHE=""
+    }
+elif command -v sccache >/dev/null 2>&1 ; then
+    CMAKE_CCACHE=$(command -v sccache)
+elif command -v ccache >/dev/null 2>&1 ; then
+    CMAKE_CCACHE=$(command -v ccache)
+fi
+if [ -n "${CMAKE_CCACHE}" ] ; then
+    echo "${CMAKE_CCACHE} found, enabling compiler caching..."
+    CMAKE_CCACHE_ARGS=(-DCMAKE_C_COMPILER_LAUNCHER="${CMAKE_CCACHE}" -DCMAKE_CXX_COMPILER_LAUNCHER="${CMAKE_CCACHE}")
+    # The same ccache settings as the CI build. Without this sloppiness ccache refuses every
+    # compile that uses the precompiled header, which is most of OrcaSlicer, and skips headers
+    # a checkout has just written. It is added to the sloppiness already configured, and
+    # CCACHE_SLOPPINESS or CCACHE_(NO)DEPEND set in the environment win.
+    if [[ "$(basename "${CMAKE_CCACHE}")" == ccache ]] ; then
+        if [[ -z "${CCACHE_SLOPPINESS+x}" ]] ; then
+            CCACHE_SLOPPINESS=$("${CMAKE_CCACHE}" --get-config sloppiness 2>/dev/null || true)
+            export CCACHE_SLOPPINESS="${CCACHE_SLOPPINESS:+${CCACHE_SLOPPINESS},}pch_defines,time_macros,include_file_mtime,include_file_ctime"
+        fi
+        # Hash the includes the compiler reports instead of preprocessing every miss.
+        if [[ -z "${CCACHE_DEPEND+x}${CCACHE_NODEPEND+x}" ]] ; then
+            export CCACHE_DEPEND=1
+        fi
+    fi
+else
+    echo "Note: ccache or sccache are not found. Install either of them for faster rebuilds."
+    # Clear a launcher recorded by an earlier configure. The entries must be set empty rather
+    # than removed: CMake fills a missing launcher entry from the environment.
+    CMAKE_CCACHE_ARGS=(-DCMAKE_C_COMPILER_LAUNCHER:STRING= -DCMAKE_CXX_COMPILER_LAUNCHER:STRING=)
 fi
 
 echo "Build params:"
@@ -184,10 +216,6 @@ echo
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_BUILD_DIR="$PROJECT_DIR/build/$ARCH"
 DEPS_DIR="$PROJECT_DIR/deps"
-APP_BUNDLE_NAME="OrcaStudio.app"
-PACKAGE_OUTPUT_DIR_NAME="OrcaStudio"
-LEGACY_APP_BUNDLE_NAME="BambuStudio.app"
-SECONDARY_LEGACY_APP_BUNDLE_NAME="OrcaSlicer.app"
 
 # For Multi-config generators like Ninja and Xcode
 export BUILD_DIR_CONFIG_SUBDIR="/$BUILD_CONFIG"
@@ -214,7 +242,9 @@ function build_deps() {
                         -DCMAKE_OSX_ARCHITECTURES:STRING="${_ARCH}" \
                         -DCMAKE_OSX_DEPLOYMENT_TARGET="${OSX_DEPLOYMENT_TARGET}" \
                         -DCMAKE_IGNORE_PREFIX_PATH="${CMAKE_IGNORE_PREFIX_PATH}" \
-                        ${CMAKE_POLICY_COMPAT}
+                        "${CMAKE_CCACHE_ARGS[@]}" \
+                        ${CMAKE_POLICY_COMPAT} \
+                        "${EXTRA_CMAKE_ARGS[@]}"
                 fi
                 cmake --build . --config "$BUILD_CONFIG" --target deps
             )
@@ -272,7 +302,7 @@ function verify_python_runtime() {
     fi
     echo "  Verifying bundled Python runtime in $(basename "$app")..."
     local bad
-    bad=$(otool -arch all -L "$pybin" "$app/Contents/MacOS/OrcaStudio" | grep "libpython" | grep -v "@rpath/" || true)
+    bad=$(otool -arch all -L "$pybin" "$app/Contents/MacOS/OrcaSlicer" | grep "libpython" | grep -v "@rpath/" || true)
     if [ -n "$bad" ]; then
         echo "ERROR: a bundled binary references libpython by absolute path (relocation regression):" >&2
         echo "$bad" >&2
@@ -280,8 +310,8 @@ function verify_python_runtime() {
     fi
     # otool -L shows load commands only; assert the consumer rpath separately.
     # Its loss is masked on the build host by CMake's absolute build-tree rpath.
-    if ! otool -arch all -l "$app/Contents/MacOS/OrcaStudio" | grep -q "path @executable_path/python/lib "; then
-        echo "ERROR: OrcaStudio lacks the @executable_path/python/lib rpath (relocation regression)" >&2
+    if ! otool -arch all -l "$app/Contents/MacOS/OrcaSlicer" | grep -q "path @executable_path/python/lib "; then
+        echo "ERROR: OrcaSlicer lacks the @executable_path/python/lib rpath (relocation regression)" >&2
         exit 1
     fi
     if ! "$pybin" -c "import ssl"; then
@@ -310,16 +340,15 @@ function build_slicer() {
                 cmake "${PROJECT_DIR}" \
                     -G "${SLICER_CMAKE_GENERATOR}" \
                     -DORCA_TOOLS=ON \
-                    -DBBL_RELEASE_TO_PUBLIC=1 \
-                    -DBBL_INTERNAL_TESTING=0 \
                     ${ORCA_UPDATER_SIG_KEY:+-DORCA_UPDATER_SIG_KEY="$ORCA_UPDATER_SIG_KEY"} \
                     ${BUILD_TESTS:+-DBUILD_TESTS=ON} \
                     -DCMAKE_BUILD_TYPE="$BUILD_CONFIG" \
                     -DCMAKE_OSX_ARCHITECTURES="${_ARCH}" \
                     -DCMAKE_OSX_DEPLOYMENT_TARGET="${OSX_DEPLOYMENT_TARGET}" \
-                    -DCMAKE_PREFIX_PATH="$DEPS/usr/local" \
                     -DCMAKE_IGNORE_PREFIX_PATH="${CMAKE_IGNORE_PREFIX_PATH}" \
-                    ${CMAKE_POLICY_COMPAT}
+                    "${CMAKE_CCACHE_ARGS[@]}" \
+                    ${CMAKE_POLICY_COMPAT} \
+                    "${EXTRA_CMAKE_ARGS[@]}"
             fi
             cmake --build . --config "$BUILD_CONFIG" --target "$SLICER_BUILD_TARGET"
         )
@@ -339,28 +368,20 @@ function build_slicer() {
         echo "Fix macOS app package..."
         (
             cd "$PROJECT_BUILD_DIR"
-            mkdir -p "$PACKAGE_OUTPUT_DIR_NAME"
-            cd "$PACKAGE_OUTPUT_DIR_NAME"
-            built_app="../src$BUILD_DIR_CONFIG_SUBDIR/$APP_BUNDLE_NAME"
-            if [ ! -d "$built_app" ]; then
-                built_app="../src$BUILD_DIR_CONFIG_SUBDIR/$LEGACY_APP_BUNDLE_NAME"
-            fi
-            if [ ! -d "$built_app" ]; then
-                built_app="../src$BUILD_DIR_CONFIG_SUBDIR/$SECONDARY_LEGACY_APP_BUNDLE_NAME"
-            fi
-            if [ ! -d "$built_app" ]; then
-                echo "Built app bundle not found: $APP_BUNDLE_NAME, $LEGACY_APP_BUNDLE_NAME or $SECONDARY_LEGACY_APP_BUNDLE_NAME"
-                exit 1
-            fi
-            rm -rf ./$APP_BUNDLE_NAME ./$LEGACY_APP_BUNDLE_NAME ./$SECONDARY_LEGACY_APP_BUNDLE_NAME
-            cp -pR "$built_app" ./$APP_BUNDLE_NAME
-            resources_path=$(readlink ./$APP_BUNDLE_NAME/Contents/Resources)
-            rm ./$APP_BUNDLE_NAME/Contents/Resources
-            cp -R "$resources_path" ./$APP_BUNDLE_NAME/Contents/Resources
-            relocate_python_runtime "./$APP_BUNDLE_NAME"
-
-            runtime_dst="./$APP_BUNDLE_NAME/Contents/Resources/plugins"
-            runtime_compat_link="./$APP_BUNDLE_NAME/Contents/MacOS/plugins"
+            mkdir -p OrcaSlicer
+            cd OrcaSlicer
+            # remove previously built app
+            rm -rf ./OrcaSlicer.app
+            # fully copy newly built app
+            cp -pR "../src$BUILD_DIR_CONFIG_SUBDIR/OrcaSlicer.app" ./OrcaSlicer.app
+            # fix resources
+            resources_path=$(readlink ./OrcaSlicer.app/Contents/Resources)
+            rm ./OrcaSlicer.app/Contents/Resources
+            cp -R "$resources_path" ./OrcaSlicer.app/Contents/Resources
+            relocate_python_runtime ./OrcaSlicer.app
+            if [ "${ORCASTUDIO_LINUX_RUNTIME:-0}" = "1" ]; then
+            runtime_dst="./OrcaSlicer.app/Contents/Resources/plugins"
+            runtime_compat_link="./OrcaSlicer.app/Contents/MacOS/plugins"
             rm -rf "$runtime_dst" "$runtime_compat_link"
             mkdir -p "$runtime_dst"
             ln -s ../Resources/plugins "$runtime_compat_link"
@@ -457,7 +478,7 @@ function build_slicer() {
                 "$runtime_dst/run_auth_browser.sh" \
                 "$runtime_dst/ld-linux-x86-64.so.2"
 
-            resources_cert_dst="./$APP_BUNDLE_NAME/Contents/Resources/cert"
+            resources_cert_dst="./OrcaSlicer.app/Contents/Resources/cert"
             mkdir -p "$resources_cert_dst"
             if [ -f "$runtime_src/slicer_base64.cer" ]; then
                 cp -f "$runtime_src/slicer_base64.cer" "$resources_cert_dst/slicer_base64.cer"
@@ -476,220 +497,11 @@ function build_slicer() {
             ls -la "$resources_cert_dst" || true
             ls -la "$runtime_dst"/slicer_base64.cer "$runtime_dst"/ca-certificates.crt 2>/dev/null || true
 
-            frameworks_dst="./$APP_BUNDLE_NAME/Contents/Frameworks"
-            mkdir -p "$frameworks_dst"
-            deps_lib_dirs=("$DEPS/usr/local/lib" "$DEPS/lib")
-            for ffmpeg_pattern in libavcodec*.dylib libavutil*.dylib libswscale*.dylib libswresample*.dylib; do
-                found_ffmpeg=0
-                for deps_lib_dir in "${deps_lib_dirs[@]}"; do
-                    [ -d "$deps_lib_dir" ] || continue
-                    for ffmpeg_lib in "$deps_lib_dir"/$ffmpeg_pattern; do
-                        if [ -f "$ffmpeg_lib" ]; then
-                            cp -f "$ffmpeg_lib" "$frameworks_dst/$(basename "$ffmpeg_lib")"
-                            found_ffmpeg=1
-                        fi
-                    done
-                done
-                if [ "$found_ffmpeg" -eq 0 ] && [ "$ffmpeg_pattern" != "libswresample*.dylib" ]; then
-                    echo "Missing macOS FFmpeg runtime file matching ${deps_lib_dirs[*]} / $ffmpeg_pattern"
-                    exit 1
-                fi
-            done
-
-            is_macho_file() {
-                local target="$1"
-                [ -f "$target" ] || return 1
-                file "$target" | grep -q "Mach-O"
-            }
-
-            list_macho_rpaths() {
-                local target="$1"
-                otool -l "$target" | awk '
-                    $1 == "cmd" && $2 == "LC_RPATH" { in_rpath = 1; next }
-                    in_rpath && $1 == "path" {
-                        line = $0
-                        sub(/^[[:space:]]*path /, "", line)
-                        sub(/ \(offset [0-9]+\)$/, "", line)
-                        print line
-                        in_rpath = 0
-                    }
-                '
-            }
-
-            add_rpath_if_missing() {
-                local target="$1"
-                local rpath="$2"
-                is_macho_file "$target" || return 0
-                list_macho_rpaths "$target" | grep -Fx "$rpath" >/dev/null 2>&1 && return 0
-                install_name_tool -add_rpath "$rpath" "$target"
-            }
-
-            remove_nonportable_rpaths() {
-                local target="$1"
-                local rpath
-                is_macho_file "$target" || return 0
-                while IFS= read -r rpath; do
-                    [ -n "$rpath" ] || continue
-                    case "$rpath" in
-                        @*) continue ;;
-                    esac
-                    install_name_tool -delete_rpath "$rpath" "$target"
-                done < <(list_macho_rpaths "$target" | awk '!seen[$0]++')
-            }
-
-            is_system_macos_dependency() {
-                local dep="$1"
-                case "$dep" in
-                    @rpath/*|@loader_path/*|@executable_path/*|/usr/lib/*|/System/Library/*)
-                        return 0
-                        ;;
-                esac
-                return 1
-            }
-
-            fix_bundle_ref_if_present() {
-                local target="$1"
-                local dep="$2"
-                local dep_base
-                dep_base="$(basename "$dep")"
-                if [ -f "$frameworks_dst/$dep_base" ]; then
-                    install_name_tool -change "$dep" "@rpath/$dep_base" "$target" 2>/dev/null || true
-                fi
-            }
-
-            is_macho_rewrite_exempt() {
-                local target="$1"
-                case "$target" in
-                    */Contents/MacOS/tools/uv/uv|*/Contents/Resources/tools/uv/uv)
-                        return 0
-                        ;;
-                esac
-                return 1
-            }
-
-            normalize_macho_file() {
-                local target="$1"
-                is_macho_file "$target" || return 0
-
-                # The pinned uv release binary is already self-contained and has
-                # no Mach-O header padding for additional LC_RPATH commands.
-                # Leave its load commands intact; later gates still inspect its
-                # dependencies/rpaths and sign it as a nested executable.
-                if is_macho_rewrite_exempt "$target"; then
-                    return 0
-                fi
-
-                case "$(basename "$target")" in
-                    *.dylib)
-                        install_name_tool -id "@rpath/$(basename "$target")" "$target" 2>/dev/null || true
-                        ;;
-                esac
-
-                remove_nonportable_rpaths "$target"
-                add_rpath_if_missing "$target" "@executable_path/../Frameworks"
-                add_rpath_if_missing "$target" "@loader_path"
-                add_rpath_if_missing "$target" "@loader_path/../Frameworks"
-                add_rpath_if_missing "$target" "@loader_path/../../Frameworks"
-
-                while IFS= read -r dep; do
-                    [ -n "$dep" ] || continue
-                    fix_bundle_ref_if_present "$target" "$dep"
-                done < <(otool -L "$target" | awk 'NR > 1 {print $1}')
-            }
-
-            bundle_transitive_framework_deps() {
-                local changed=1
-                local pass=0
-                while [ "$changed" -eq 1 ]; do
-                    changed=0
-                    pass=$((pass + 1))
-                    echo "Bundling transitive macOS dylib dependencies, pass $pass"
-
-                    while IFS= read -r -d '' macho_file; do
-                        is_macho_file "$macho_file" || continue
-                        if is_macho_rewrite_exempt "$macho_file"; then
-                            echo "Preserving prebuilt Mach-O load commands: $macho_file"
-                            continue
-                        fi
-                        normalize_macho_file "$macho_file"
-
-                        while IFS= read -r dep; do
-                            [ -n "$dep" ] || continue
-                            is_system_macos_dependency "$dep" && continue
-
-                            dep_base="$(basename "$dep")"
-                            dep_dst="$frameworks_dst/$dep_base"
-
-                            if [ -f "$dep" ]; then
-                                if [ ! -f "$dep_dst" ]; then
-                                    echo "Bundling macOS dependency: $dep -> $dep_dst"
-                                    cp -f "$dep" "$dep_dst"
-                                    chmod u+w "$dep_dst" 2>/dev/null || true
-                                    changed=1
-                                fi
-                                install_name_tool -change "$dep" "@rpath/$dep_base" "$macho_file" 2>/dev/null || true
-                            elif [ -f "$dep_dst" ]; then
-                                install_name_tool -change "$dep" "@rpath/$dep_base" "$macho_file" 2>/dev/null || true
-                            else
-                                echo "WARNING: unresolved non-system dependency for $macho_file: $dep"
-                            fi
-                        done < <(otool -L "$macho_file" | awk 'NR > 1 {print $1}')
-                    done < <(find "./$APP_BUNDLE_NAME" -type f -print0)
-
-                    if [ "$pass" -gt 30 ]; then
-                        echo "ERROR: too many dependency bundling passes"
-                        exit 1
-                    fi
-                done
-
-                while IFS= read -r -d '' macho_file; do
-                    is_macho_rewrite_exempt "$macho_file" && continue
-                    normalize_macho_file "$macho_file"
-                done < <(find "./$APP_BUNDLE_NAME" -type f -print0)
-            }
-
-            bundle_transitive_framework_deps
-
-            echo "Verifying that packaged Mach-O files do not reference build-host libraries..."
-            unresolved_macos_deps=0
-            while IFS= read -r -d '' candidate; do
-                is_macho_file "$candidate" || continue
-                while IFS= read -r dep; do
-                    [ -n "$dep" ] || continue
-                    case "$dep" in
-                        @rpath/*|@loader_path/*|@executable_path/*|/usr/lib/*|/System/Library/*)
-                            ;;
-                        *)
-                            echo "ERROR: unresolved external macOS dependency for $candidate: $dep" >&2
-                            unresolved_macos_deps=1
-                            ;;
-                    esac
-                done < <(otool -L "$candidate" | awk 'NR > 1 {print $1}')
-                while IFS= read -r rpath; do
-                    [ -n "$rpath" ] || continue
-                    case "$rpath" in
-                        @*) ;;
-                        *)
-                            echo "ERROR: non-portable macOS LC_RPATH for $candidate: $rpath" >&2
-                            unresolved_macos_deps=1
-                            ;;
-                    esac
-                done < <(list_macho_rpaths "$candidate")
-            done < <(find "./$APP_BUNDLE_NAME" -type f -print0)
-            if [ "$unresolved_macos_deps" -ne 0 ]; then
-                exit 1
             fi
+            # delete .DS_Store file
+            find ./OrcaSlicer.app/ -name '.DS_Store' -delete
 
-            echo "macOS media/runtime dylib references after packaging:"
-            while IFS= read -r -d '' candidate; do
-                if is_macho_file "$candidate" && otool -L "$candidate" | grep -E 'libavcodec|libavutil|libswscale|libswresample|libX11|libxcb|libXau|libXdmcp' >/dev/null 2>&1; then
-                    echo "-- $candidate"
-                    otool -L "$candidate" | grep -E 'libavcodec|libavutil|libswscale|libswresample|libX11|libxcb|libXau|libXdmcp'
-                fi
-            done < <(find "./$APP_BUNDLE_NAME" -type f -print0)
-
-            find ./$APP_BUNDLE_NAME/ -name '.DS_Store' -delete
-            verify_python_runtime "./$APP_BUNDLE_NAME"
+            verify_python_runtime ./OrcaSlicer.app
             
             # Copy OrcaSlicer_profile_validator.app if it exists
             if [ -f "../src$BUILD_DIR_CONFIG_SUBDIR/OrcaSlicer_profile_validator.app/Contents/MacOS/OrcaSlicer_profile_validator" ]; then
@@ -700,25 +512,6 @@ function build_slicer() {
                 find ./OrcaSlicer_profile_validator.app/ -name '.DS_Store' -delete
                 verify_python_runtime ./OrcaSlicer_profile_validator.app
             fi
-
-            sign_identity="${MACOS_CODESIGN_IDENTITY:-${CERTIFICATE_ID:-}}"
-            if [ -n "$sign_identity" ]; then
-                echo "Signing macOS applications with identity: $sign_identity"
-            else
-                sign_identity="-"
-                echo "Signing macOS applications with ad-hoc identity"
-            fi
-
-            if [ -d ./OrcaSlicer_profile_validator.app ]; then
-                "$PROJECT_DIR/scripts/sign_macos_app.sh" \
-                    ./OrcaSlicer_profile_validator.app \
-                    "$sign_identity"
-            fi
-            "$PROJECT_DIR/scripts/sign_macos_app.sh" \
-                ./$APP_BUNDLE_NAME \
-                "$sign_identity" \
-                "$PROJECT_DIR/scripts/disable_validation.entitlements"
-            "$PROJECT_DIR/scripts/verify_macos_app_launch.sh" ./$APP_BUNDLE_NAME
         )
 
         # extract version
@@ -762,25 +555,25 @@ function build_universal() {
     echo "Building universal binary..."
 
     PROJECT_BUILD_DIR="$PROJECT_DIR/build/$ARCH"
-    ARM64_APP="$PROJECT_DIR/build/arm64/$PACKAGE_OUTPUT_DIR_NAME/$APP_BUNDLE_NAME"
-    X86_64_APP="$PROJECT_DIR/build/x86_64/$PACKAGE_OUTPUT_DIR_NAME/$APP_BUNDLE_NAME"
+    ARM64_APP="$PROJECT_DIR/build/arm64/OrcaSlicer/OrcaSlicer.app"
+    X86_64_APP="$PROJECT_DIR/build/x86_64/OrcaSlicer/OrcaSlicer.app"
 
-    mkdir -p "$PROJECT_BUILD_DIR/$PACKAGE_OUTPUT_DIR_NAME"
-    UNIVERSAL_APP="$PROJECT_BUILD_DIR/$PACKAGE_OUTPUT_DIR_NAME/$APP_BUNDLE_NAME"
+    mkdir -p "$PROJECT_BUILD_DIR/OrcaSlicer"
+    UNIVERSAL_APP="$PROJECT_BUILD_DIR/OrcaSlicer/OrcaSlicer.app"
     rm -rf "$UNIVERSAL_APP"
     cp -R "$ARM64_APP" "$UNIVERSAL_APP"
 
-    echo "Creating universal binaries for $APP_BUNDLE_NAME..."
+    echo "Creating universal binaries for OrcaSlicer.app..."
     lipo_dir "$UNIVERSAL_APP" "$X86_64_APP"
-    echo "Universal $APP_BUNDLE_NAME created at $UNIVERSAL_APP"
+    echo "Universal OrcaSlicer.app created at $UNIVERSAL_APP"
     verify_python_runtime "$UNIVERSAL_APP"
 
     # Create universal binary for profile validator if it exists
-    ARM64_VALIDATOR="$PROJECT_DIR/build/arm64/$PACKAGE_OUTPUT_DIR_NAME/OrcaSlicer_profile_validator.app"
-    X86_64_VALIDATOR="$PROJECT_DIR/build/x86_64/$PACKAGE_OUTPUT_DIR_NAME/OrcaSlicer_profile_validator.app"
+    ARM64_VALIDATOR="$PROJECT_DIR/build/arm64/OrcaSlicer/OrcaSlicer_profile_validator.app"
+    X86_64_VALIDATOR="$PROJECT_DIR/build/x86_64/OrcaSlicer/OrcaSlicer_profile_validator.app"
     if [ -d "$ARM64_VALIDATOR" ] && [ -d "$X86_64_VALIDATOR" ]; then
         echo "Creating universal binaries for OrcaSlicer_profile_validator.app..."
-        UNIVERSAL_VALIDATOR_APP="$PROJECT_BUILD_DIR/$PACKAGE_OUTPUT_DIR_NAME/OrcaSlicer_profile_validator.app"
+        UNIVERSAL_VALIDATOR_APP="$PROJECT_BUILD_DIR/OrcaSlicer/OrcaSlicer_profile_validator.app"
         rm -rf "$UNIVERSAL_VALIDATOR_APP"
         cp -R "$ARM64_VALIDATOR" "$UNIVERSAL_VALIDATOR_APP"
         lipo_dir "$UNIVERSAL_VALIDATOR_APP" "$X86_64_VALIDATOR"

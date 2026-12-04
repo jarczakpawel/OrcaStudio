@@ -81,7 +81,7 @@ bool env_flag(const char* name, bool& value)
 
 std::filesystem::path to_std_path(const boost::filesystem::path& path)
 {
-    return std::filesystem::path(path.string());
+    return std::filesystem::path(path.native());
 }
 
 const nlohmann::json* find_manifest_entry(const nlohmann::json& root, const std::string& file_name)
@@ -162,11 +162,11 @@ std::string runtime_module_file_name()
 std::string runtime_library_path(const std::filesystem::path& component_folder)
 {
 #if defined(_MSC_VER) || defined(_WIN32)
-    return (component_folder / (runtime_module_stem() + ".dll")).string();
+    return (component_folder / (runtime_module_stem() + ".dll")).u8string();
 #elif defined(__WXMAC__) || defined(__APPLE__)
-    return (component_folder / ("lib" + runtime_module_stem() + ".dylib")).string();
+    return (component_folder / ("lib" + runtime_module_stem() + ".dylib")).u8string();
 #else
-    return (component_folder / linux_component_library_name()).string();
+    return (component_folder / linux_component_library_name()).u8string();
 #endif
 }
 
@@ -287,7 +287,7 @@ bool is_overlay_runtime_filename(const std::string& file_name)
 
 bool validate_linux_so_binary(const std::string& file_path, std::string* reason)
 {
-    std::ifstream in(file_path, std::ios::binary);
+    std::ifstream in(std::filesystem::u8path(file_path), std::ios::binary);
     if (!in) {
         set_reason(reason, "file open failed");
         return false;
@@ -334,7 +334,7 @@ std::string linux_component_manifest_file_name()
 
 std::string linux_component_manifest_path(const std::filesystem::path& component_folder)
 {
-    return (component_folder / linux_component_manifest_file_name()).string();
+    return (component_folder / linux_component_manifest_file_name()).u8string();
 }
 
 std::string linux_component_manifest_path(const boost::filesystem::path& component_folder)
@@ -344,7 +344,7 @@ std::string linux_component_manifest_path(const boost::filesystem::path& compone
 
 std::string sha256_file_hex(const std::string& file_path, std::string* reason)
 {
-    std::ifstream in(file_path, std::ios::binary);
+    std::ifstream in(std::filesystem::u8path(file_path), std::ios::binary);
     if (!in) {
         set_reason(reason, "file open failed");
         return {};
@@ -414,7 +414,7 @@ bool abi_version_matches_expected(const std::string& actual_version, std::string
 
 bool validate_linux_component_file_against_manifest(const std::string& file_path, const std::string& manifest_path, std::string* reason)
 {
-    std::ifstream in(manifest_path);
+    std::ifstream in(std::filesystem::u8path(manifest_path));
     if (!in) {
         set_reason(reason, "manifest open failed");
         return false;
@@ -426,7 +426,7 @@ bool validate_linux_component_file_against_manifest(const std::string& file_path
         set_reason(reason, "manifest parse failed");
         return false;
     }
-    const std::filesystem::path p(file_path);
+    const auto p = std::filesystem::u8path(file_path);
     const auto* entry = find_manifest_entry(root, p.filename().string());
     if (!entry) {
         set_reason(reason, "file not found in manifest");
@@ -464,7 +464,7 @@ bool validate_linux_component_file_against_manifest(const std::string& file_path
 bool validate_linux_component_set_against_manifest(const std::filesystem::path& component_folder, std::string* reason)
 {
     const auto manifest = linux_component_manifest_path(component_folder);
-    std::ifstream in(manifest);
+    std::ifstream in(std::filesystem::u8path(manifest));
     if (!in) {
         set_reason(reason, "manifest missing");
         return false;
@@ -513,7 +513,7 @@ bool validate_linux_component_set_against_manifest(const std::filesystem::path& 
             return false;
         }
 
-        const auto path = (component_folder / name).string();
+        const auto path = (component_folder / name).u8string();
         std::string local_reason;
         if (!validate_linux_component_file_against_manifest(path, manifest, &local_reason)) {
             set_reason(reason, name + ": " + local_reason);
@@ -542,7 +542,7 @@ bool validate_linux_component_set_against_manifest(const boost::filesystem::path
 
 bool validate_linux_component_file(const std::string& file_path, std::string* reason)
 {
-    const std::filesystem::path p(file_path);
+    const auto p = std::filesystem::u8path(file_path);
     const std::string file_name = p.filename().string();
     if (!is_linux_component_package_filename(file_name)) {
         set_reason(reason, "unexpected component filename");
@@ -558,7 +558,7 @@ bool validate_linux_component_file(const std::string& file_path, std::string* re
         return false;
     }
     const auto manifest = linux_component_manifest_path(p.parent_path());
-    if (std::filesystem::exists(manifest))
+    if (std::filesystem::exists(std::filesystem::u8path(manifest)))
         return validate_linux_component_file_against_manifest(file_path, manifest, reason);
     set_reason(reason, "ok");
     return true;

@@ -1,9 +1,14 @@
 #ifndef __BBL_CLOUD_SERVICE_AGENT_HPP__
 #define __BBL_CLOUD_SERVICE_AGENT_HPP__
 
+#include "CloudProvider.hpp"
 #include "ICloudServiceAgent.hpp"
+#include "bambu_networking.hpp"
+#include <functional>
+#include "libslic3r/ProjectTask.hpp"
 #include <string>
 #include <map>
+#include <vector>
 
 namespace Slic3r {
 
@@ -80,6 +85,24 @@ public:
     int check_user_task_report(int* task_id, bool* printable) override;
     int get_user_print_info(unsigned int* http_code, std::string* http_body) override;
     int get_user_tasks(TaskQueryParams params, std::string* http_body) override;
+    int create_print_queue_project(PrintQueueProjectCreateParams params, std::string* http_body);
+    int get_print_queue_projects(PrintQueueProjectsQueryParams params, std::string* http_body);
+    int update_print_queue_project(PrintQueueProjectUpdateParams params, std::string* http_body);
+    int sort_print_queue_project(PrintQueueProjectSortParams params, std::string* http_body);
+    int delete_print_queue_project(PrintQueueProjectDeleteParams params, std::string* http_body);
+    int update_print_queue_plate(PrintQueuePlateUpdateParams params, std::string* http_body);
+    int sort_print_queue_plate(PrintQueuePlateSortParams params, std::string* http_body);
+    int delete_print_queue_plate(PrintQueuePlateDeleteParams params, std::string* http_body);
+    int extract_print_queue_plate(PrintQueuePlateExtractParams params, std::string* http_body);
+    int delete_unavailable_print_queue_plates(PrintQueueUnavailablePlatesDeleteParams params, std::string* http_body);
+    int get_print_queue_model_profile(PrintQueueModelProfileQueryParams params, std::string* http_body);
+    int download_print_queue_config(PrintQueueConfigDownloadParams params, std::string* http_body);
+    int sync_slot_mappings(SlotMappingsSyncParams params, std::string* http_body);
+    int get_soft_match_pending(SoftMatchPendingParams params, std::string* http_body);
+    int post_soft_match_pending(SoftMatchPendingActionParams params, std::string* http_body);
+    int post_device_region(DeviceRegionParams params, std::string* http_body);
+    int get_minors_decisions(const std::vector<std::string>& scene_codes, std::vector<MinorsDecisionResult>* decisions);
+    int get_child_registration_key(std::string* http_body);
     int get_printer_firmware(std::string dev_id, unsigned* http_code, std::string* http_body) override;
     int get_task_plate_index(std::string task_id, int* plate_index) override;
     int get_user_info(int* identifier) override;

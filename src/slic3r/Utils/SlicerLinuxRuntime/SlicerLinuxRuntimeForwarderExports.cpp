@@ -589,13 +589,13 @@ static std::string runtime_component_cert_folder(const std::string& filename)
     const char* dir = std::getenv("SLICER_LINUX_RUNTIME_COMPONENT_DIR");
     if (!dir || !*dir)
         return {};
-    std::filesystem::path cert_path = std::filesystem::path(dir) / filename;
+    std::filesystem::path cert_path = std::filesystem::u8path(dir) / std::filesystem::u8path(filename);
     if (!std::filesystem::exists(cert_path) || std::filesystem::is_directory(cert_path))
         return {};
-    return cert_path.parent_path().string();
+    return cert_path.parent_path().u8string();
 }
 
-static BBL::PrintParams normalize_runtime_paths(BBL::PrintParams params)
+static Slic3r::PrintParams normalize_runtime_paths(Slic3r::PrintParams params)
 {
     params.filename = normalize_windows_runtime_path(std::move(params.filename));
     params.config_filename = normalize_windows_runtime_path(std::move(params.config_filename));
@@ -603,7 +603,7 @@ static BBL::PrintParams normalize_runtime_paths(BBL::PrintParams params)
     return params;
 }
 
-static BBL::PublishParams normalize_runtime_paths(BBL::PublishParams params)
+static Slic3r::PublishParams normalize_runtime_paths(Slic3r::PublishParams params)
 {
     params.project_3mf_file = normalize_windows_runtime_path(std::move(params.project_3mf_file));
     params.config_filename = normalize_windows_runtime_path(std::move(params.config_filename));
@@ -632,7 +632,7 @@ static void start_cancel_watch(const std::shared_ptr<RuntimeJobState>& job)
     });
 }
 
-static int invoke_job_update_only(const char* method, const char* kind, RuntimeAgent* a, const nlohmann::json& payload, BBL::OnUpdateStatusFn update)
+static int invoke_job_update_only(const char* method, const char* kind, RuntimeAgent* a, const nlohmann::json& payload, Slic3r::OnUpdateStatusFn update)
 {
     if (!a)
         return invalid_handle();
@@ -646,7 +646,7 @@ static int invoke_job_update_only(const char* method, const char* kind, RuntimeA
     return j.value("value", j.value("ret", 0));
 }
 
-static int invoke_job_with_wait(const char* method, const char* kind, RuntimeAgent* a, const nlohmann::json& params, BBL::OnUpdateStatusFn update, BBL::WasCancelledFn cancel, BBL::OnWaitFn wait, std::string* out)
+static int invoke_job_with_wait(const char* method, const char* kind, RuntimeAgent* a, const nlohmann::json& params, Slic3r::OnUpdateStatusFn update, Slic3r::WasCancelledFn cancel, Slic3r::OnWaitFn wait, std::string* out)
 {
     if (!a)
         return invalid_handle();
@@ -708,7 +708,7 @@ static void json_to_nested_string_map(const nlohmann::json& j, std::map<std::str
     }
 }
 
-static int invoke_progress_job(const char* method, const char* kind, RuntimeAgent* a, const nlohmann::json& payload, BBL::ProgressFn progress, BBL::WasCancelledFn cancel)
+static int invoke_progress_job(const char* method, const char* kind, RuntimeAgent* a, const nlohmann::json& payload, Slic3r::ProgressFn progress, Slic3r::WasCancelledFn cancel)
 {
     if (!a)
         return invalid_handle();
@@ -724,7 +724,7 @@ static int invoke_progress_job(const char* method, const char* kind, RuntimeAgen
     return j.value("value", j.value("ret", 0));
 }
 
-static int invoke_progress_check_job(const char* method, const char* kind, RuntimeAgent* a, const nlohmann::json& payload, BBL::CheckFn check, BBL::ProgressFn progress, BBL::WasCancelledFn cancel)
+static int invoke_progress_check_job(const char* method, const char* kind, RuntimeAgent* a, const nlohmann::json& payload, Slic3r::CheckFn check, Slic3r::ProgressFn progress, Slic3r::WasCancelledFn cancel)
 {
     if (!a)
         return invalid_handle();
@@ -744,7 +744,7 @@ static int invoke_progress_check_job(const char* method, const char* kind, Runti
 }
 
 using namespace Slic3r::SlicerLinuxRuntime;
-using namespace BBL;
+using namespace Slic3r;
 using Slic3r::BBLModelTask;
 using Slic3r::OnGetSubTaskFn;
 
@@ -1068,7 +1068,7 @@ SLICER_LINUX_RUNTIME_EXPORT int bambu_network_start_publish(void* agent, Publish
 SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_model_publish_url(void* agent, std::string* url) { auto* a = require_agent(agent); if (!a) return invalid_handle(); const auto j = ok_or_error(RpcClient::instance().invoke_json("net.get_model_publish_url", {{"agent", agent_id(a)}})); if (url) *url = j.value("url", std::string()); return j.value("value", 0); }
 SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_model_mall_home_url(void* agent, std::string* url) { auto* a = require_agent(agent); if (!a) return invalid_handle(); const auto j = ok_or_error(RpcClient::instance().invoke_json("net.get_model_mall_home_url", {{"agent", agent_id(a)}})); if (url) *url = j.value("url", std::string()); return j.value("value", 0); }
 SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_model_mall_detail_url(void* agent, std::string* url, std::string id) { auto* a = require_agent(agent); if (!a) return invalid_handle(); const auto j = ok_or_error(RpcClient::instance().invoke_json("net.get_model_mall_detail_url", {{"agent", agent_id(a)}, {"id", id}})); if (url) *url = j.value("url", std::string()); return j.value("value", 0); }
-SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_subtask(void* agent, BBLModelTask* task, OnGetSubTaskFn callback) { auto* a = require_agent(agent); if (!a) return invalid_handle(); const auto j = ok_or_error(RpcClient::instance().invoke_json("net.get_subtask", {{"agent", agent_id(a)}, {"task", model_task_to_json(task)}})); const int ret = j.value("value", 0); if (ret == 0 && callback && j.contains("subtask") && j["subtask"].is_object()) { BBLModelTask local_task{}; json_to_model_task(j["subtask"], local_task); if (task) *task = local_task; callback(&local_task); } return ret; }
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_subtask(void* agent, BBLModelTask* task, OnGetSubTaskFn callback) { auto* a = require_agent(agent); if (!a) return invalid_handle(); const auto j = ok_or_error(RpcClient::instance().invoke_json("net.get_subtask", {{"agent", agent_id(a)}, {"task", model_task_to_json(task)}})); const int ret = j.value("value", 0); if (ret == 0 && task && j.contains("subtask") && j["subtask"].is_object()) { json_to_model_task(j["subtask"], *task); if (callback) callback(task); } return ret; }
 SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_my_profile(void* agent, std::string token, unsigned int* http_code, std::string* http_body) { auto* a = require_agent(agent); if (!a) return invalid_handle(); const auto j = ok_or_error(RpcClient::instance().invoke_json("net.get_my_profile", {{"agent", agent_id(a)}, {"token", token}})); if (http_code) *http_code = j.value("http_code", 0u); if (http_body) *http_body = j.value("http_body", std::string()); return j.value("value", 0); }
 SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_my_token(void* agent, std::string ticket, unsigned int* http_code, std::string* http_body) { auto* a = require_agent(agent); if (!a) return invalid_handle(); const auto j = ok_or_error(RpcClient::instance().invoke_json("net.get_my_token", {{"agent", agent_id(a)}, {"ticket", ticket}})); if (http_code) *http_code = j.value("http_code", 0u); if (http_body) *http_body = j.value("http_body", std::string()); return j.value("value", 0); }
 
@@ -1084,6 +1084,277 @@ SLICER_LINUX_RUNTIME_EXPORT int bambu_network_put_rating_picture_oss(void* agent
 SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_model_mall_rating(void* agent, int job_id, std::string& rating_result, unsigned int& http_code, std::string& http_error) { auto* a = require_agent(agent); if (!a) return invalid_handle(); const auto j = ok_or_error(RpcClient::instance().invoke_json("net.get_model_mall_rating", {{"agent", agent_id(a)}, {"job_id", job_id}})); rating_result = j.value("rating_result", std::string()); http_code = j.value("http_code", 0u); http_error = j.value("http_error", std::string()); return j.value("value", 0); }
 SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_mw_user_preference(void* agent, std::function<void(std::string)> callback) { auto* a = require_agent(agent); return invoke_string_callback("net.get_mw_user_preference", a, {{"agent", agent_id(a)}}, callback); }
 SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_mw_user_4ulist(void* agent, int seed, int limit, std::function<void(std::string)> callback) { auto* a = require_agent(agent); return invoke_string_callback("net.get_mw_user_4ulist", a, {{"agent", agent_id(a)}, {"seed", seed}, {"limit", limit}}, callback); }
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_minors_decisions(void* agent, const std::vector<std::string>& scene_codes, std::vector<MinorsDecisionResult>* decisions)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.get_minors_decisions", {{"agent", agent_id(a)}, {"scene_codes", scene_codes}}));
+    const int ret = j.value("value", -1);
+    if (ret == 0 && decisions && j.contains("decisions") && j["decisions"].is_array()) {
+        decisions->clear();
+        for (const auto& value : j["decisions"]) {
+            if (!value.is_object())
+                continue;
+            MinorsDecisionResult item;
+            item.scene_code = value.value("scene_code", std::string());
+            item.family_link_enable = value.value("family_link_enable", false);
+            item.family_link_decision = value.value("family_link_decision", std::string());
+            item.decision = static_cast<MinorDecision>(value.value("decision", 2));
+            decisions->push_back(std::move(item));
+        }
+    }
+    return ret;
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_child_registration_key(void* agent, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.get_child_registration_key", {{"agent", agent_id(a)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_start_print_queue_task(void* agent, PrintQueueTaskParams params, OnUpdateStatusFn update, WasCancelledFn cancel, OnWaitFn wait)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    const nlohmann::json task = {
+        {"model_id", params.model_id},
+        {"profile_id", params.profile_id},
+        {"print_params", JsonRuntime::to_json(normalize_runtime_paths(std::move(params.params)))}
+    };
+    return invoke_job_with_wait("net.start_print_queue_task", "print_queue_task", a, task, std::move(update), std::move(cancel), std::move(wait), nullptr);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_upload_print_queue_content(void* agent, PrintParams params, OnUpdateStatusFn update, WasCancelledFn cancel, std::string* response_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    return invoke_job_with_wait("net.upload_print_queue_content", "upload_print_queue_content", a, JsonRuntime::to_json(normalize_runtime_paths(std::move(params))), std::move(update), std::move(cancel), OnWaitFn(), response_body);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_create_print_queue_project(void* agent, PrintQueueProjectCreateParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"device_id", params.device_id}, {"title", params.title}, {"cover", params.cover}, {"mode", params.mode}};
+
+    args["plates"] = nlohmann::json::array();
+    for (const auto& plate : params.plates)
+        args["plates"].push_back({{"title", plate.title}, {"design_id", plate.design_id}, {"instance_id", plate.instance_id}, {"model_id", plate.model_id}, {"profile_id", plate.profile_id}, {"plate_index", plate.plate_index}, {"include_source_ids", plate.include_source_ids}});
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.create_print_queue_project", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_print_queue_projects(void* agent, PrintQueueProjectsQueryParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"device_id", params.device_id}, {"status", params.status}, {"offset", params.offset}, {"limit", params.limit}};
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.get_print_queue_projects", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_update_print_queue_project(void* agent, PrintQueueProjectUpdateParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"project_id", params.project_id}, {"title", params.title}};
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.update_print_queue_project", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_sort_print_queue_project(void* agent, PrintQueueProjectSortParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"project_id", params.project_id}, {"prev_project_id", params.prev_project_id}};
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.sort_print_queue_project", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_delete_print_queue_project(void* agent, PrintQueueProjectDeleteParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"project_id", params.project_id}};
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.delete_print_queue_project", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_update_print_queue_plate(void* agent, PrintQueuePlateUpdateParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"plate_id", params.plate_id}, {"title", params.title}};
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.update_print_queue_plate", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_sort_print_queue_plate(void* agent, PrintQueuePlateSortParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"plate_id", params.plate_id}, {"project_id", params.project_id}, {"prev_plate_id", params.prev_plate_id}};
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.sort_print_queue_plate", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_delete_print_queue_plate(void* agent, PrintQueuePlateDeleteParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"plate_id", params.plate_id}};
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.delete_print_queue_plate", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_extract_print_queue_plate(void* agent, PrintQueuePlateExtractParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"plate_id", params.plate_id}, {"title", params.title}, {"cover", params.cover}, {"prev_project_id", params.prev_project_id}};
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.extract_print_queue_plate", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_delete_unavailable_print_queue_plates(void* agent, PrintQueueUnavailablePlatesDeleteParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"device_id", params.device_id}};
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.delete_unavailable_print_queue_plates", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_print_queue_model_profile(void* agent, PrintQueueModelProfileQueryParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"profile_id", params.profile_id}, {"model_id", params.model_id}};
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.get_print_queue_model_profile", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_download_print_queue_config(void* agent, PrintQueueConfigDownloadParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"url", params.url}};
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.download_print_queue_config", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_sync_slot_mappings(void* agent, SlotMappingsSyncParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"devId", params.devId}};
+
+    args["mappings"] = nlohmann::json::array();
+    for (const auto& mapping : params.mappings)
+        args["mappings"].push_back({{"amsSn", mapping.amsSn}, {"slotId", mapping.slotId}, {"spoolId", mapping.spoolId}, {"rfid", mapping.rfid}, {"amsId", mapping.amsId}, {"amsType", mapping.amsType}});
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.sync_slot_mappings", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_soft_match_pending(void* agent, SoftMatchPendingParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"devId", params.devId}, {"amsSn", params.amsSn}};
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.get_soft_match_pending", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_post_soft_match_pending(void* agent, SoftMatchPendingActionParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"action", params.action}, {"spoolId", params.spoolId}, {"targetSpoolId", params.targetSpoolId}};
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.post_soft_match_pending", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
+SLICER_LINUX_RUNTIME_EXPORT int bambu_network_post_device_region(void* agent, DeviceRegionParams params, std::string* http_body)
+{
+    auto* a = require_agent(agent);
+    if (!a)
+        return invalid_handle();
+    nlohmann::json args = {{"DeviceId", params.DeviceId}, {"ClientType", params.ClientType}, {"country", params.country}, {"XClientCountry", params.XClientCountry}};
+
+    const auto j = ok_or_error(RpcClient::instance().invoke_json("net.post_device_region", {{"agent", agent_id(a)}, {"params", std::move(args)}}));
+    if (http_body)
+        *http_body = j.value("http_body", std::string());
+    return j.value("value", -1);
+}
+
 SLICER_LINUX_RUNTIME_EXPORT int bambu_network_get_hms_snapshot(void* agent, std::string& dev_id, std::string& file_name, std::function<void(std::string, int)> callback) { auto* a = require_agent(agent); return invoke_string_int_callback("net.get_hms_snapshot", a, {{"agent", agent_id(a)}, {"dev_id", dev_id}, {"file_name", file_name}}, callback); }
 SLICER_LINUX_RUNTIME_EXPORT int slicer_linux_runtime_forwarder_active_tunnels()
 {

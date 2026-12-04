@@ -1,24 +1,45 @@
 #include "ModelMall.hpp"
 #include "GUI_App.hpp"
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
+#include "GUI.hpp"
+#include "slic3r/Utils/BBLNetworkPlugin.hpp"
+#include "slic3r/Utils/SlicerLinuxRuntime/SlicerLinuxRuntimeConfig.hpp"
+#include <wx/uri.h>
+#endif
 
+#include "slic3r/GUI/GUI_Utils.hpp"
+#include <wx/intl.h>
+#include <wx/gdicmn.h>
+#include <wx/toplevel.h>
+#include <wx/dialog.h>
+#include <wx/panel.h>
+#include <wx/string.h>
+#include <wx/anybutton.h>
+#include <wx/event.h>
+#include "slic3r/GUI/Widgets/WebView.hpp"
+#include <wx/log.h>
+#include <wx/webview.h>
+#include <nlohmann/json.hpp>
+#include <exception>
 #include <wx/wx.h>
 #include <wx/sizer.h>
 #include <wx/statbox.h>
-#include <wx/uri.h>
 #include "wx/evtloop.h"
 
-#include "libslic3r/Model.hpp"
 #include "MainFrame.hpp"
-#include "GUI_App.hpp"
 #include "Plater.hpp"
-#include "slic3r/Utils/BBLNetworkPlugin.hpp"
-#include "slic3r/Utils/SlicerLinuxRuntime/SlicerLinuxRuntimeConfig.hpp"
+
+using json = nlohmann::json;
+
+namespace Slic3r::GUI { class Plater; }
 
 namespace Slic3r {
 namespace GUI {
     ModelMallDialog::ModelMallDialog(Plater* plater /*= nullptr*/)
-        :DPIFrame(nullptr, wxID_ANY, _L("3D Models"), wxDefaultPosition, wxDefaultSize, wxCLOSE_BOX|wxDEFAULT_DIALOG_STYLE|wxMAXIMIZE_BOX|wxMINIMIZE_BOX|wxRESIZE_BORDER),
-         m_linux_browser_timer(this)
+        :DPIFrame(nullptr, wxID_ANY, _L("3D Models"), wxDefaultPosition, wxDefaultSize, wxCLOSE_BOX|wxDEFAULT_DIALOG_STYLE|wxMAXIMIZE_BOX|wxMINIMIZE_BOX|wxRESIZE_BORDER)
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
+        , m_linux_browser_timer(this)
+#endif
     {
         SetSize(MODEL_MALL_PAGE_SIZE);
         SetMinSize(wxSize(MODEL_MALL_PAGE_SIZE.x / 4, MODEL_MALL_PAGE_SIZE.y / 4));
@@ -102,8 +123,10 @@ namespace GUI {
         m_browser->SetSize(MODEL_MALL_PAGE_WEB_SIZE);
         m_browser->SetMinSize(MODEL_MALL_PAGE_WEB_SIZE);
         m_browser->Bind(wxEVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, &ModelMallDialog::OnScriptMessage, this, m_browser->GetId());
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
         m_browser->Bind(wxEVT_WEBVIEW_NAVIGATING, &ModelMallDialog::on_linux_viewer_navigation, this, m_browser->GetId());
         m_browser->Bind(wxEVT_WEBVIEW_NEWWINDOW, &ModelMallDialog::on_linux_viewer_new_window, this, m_browser->GetId());
+#endif
 
         m_sizer_main->Add(m_web_control_panel, 0, wxEXPAND, 0);
         m_sizer_main->Add(m_browser, 1, wxEXPAND, 0);
@@ -113,10 +136,14 @@ namespace GUI {
 
         Centre(wxBOTH);
         Bind(wxEVT_SHOW, &ModelMallDialog::on_show, this);
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
         Bind(wxEVT_TIMER, &ModelMallDialog::on_linux_browser_timer, this, m_linux_browser_timer.GetId());
+#endif
 
         Bind(wxEVT_CLOSE_WINDOW, [this](auto& e) {
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
             stop_linux_browser();
+#endif
             this->Hide();
         });
     }
@@ -124,7 +151,9 @@ namespace GUI {
 
     ModelMallDialog::~ModelMallDialog()
     {
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
         stop_linux_browser();
+#endif
     }
 
     void ModelMallDialog::OnScriptMessage(wxWebViewEvent& evt)
@@ -163,33 +192,46 @@ namespace GUI {
 
     void ModelMallDialog::on_refresh(wxMouseEvent& evt)
     {
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
         if (m_linux_browser_active) {
             send_linux_browser_command({{"command", "reload"}});
-        } else if (!m_browser->GetCurrentURL().empty()) {
+            return;
+        }
+#endif
+        if (!m_browser->GetCurrentURL().empty()) {
             m_browser->Reload();
         }
     }
 
     void ModelMallDialog::on_back(wxMouseEvent& evt)
     {
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
         if (m_linux_browser_active) {
             send_linux_browser_command({{"command", "back"}});
-        } else if (m_browser->CanGoBack()) {
+            return;
+        }
+#endif
+        if (m_browser->CanGoBack()) {
             m_browser->GoBack();
         }
     }
 
     void ModelMallDialog::on_forward(wxMouseEvent& evt)
     {
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
         if (m_linux_browser_active) {
             send_linux_browser_command({{"command", "forward"}});
-        } else if (m_browser->CanGoForward()) {
+            return;
+        }
+#endif
+        if (m_browser->CanGoForward()) {
             m_browser->GoForward();
         }
     }
 
     void ModelMallDialog::go_to_url(wxString url, bool bind_ticket)
     {
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
         if (Slic3r::SlicerLinuxRuntime::use_linux_runtime()) {
             const std::string target = into_u8(url);
             if (m_linux_browser_active) {
@@ -202,13 +244,12 @@ namespace GUI {
             std::string start_reply;
             bool browser_available = false;
             {
-                auto module_lock = BBLNetworkPlugin::lock_module_for_call();
                 auto& plugin = BBLNetworkPlugin::instance();
                 auto start = plugin.get_linux_browser_start();
                 auto status = plugin.get_linux_browser_status();
                 auto command = plugin.get_linux_browser_command();
                 auto cancel = plugin.get_linux_browser_cancel();
-                browser_available = start && status && command && cancel;
+                browser_available = start && status && command && cancel && plugin.get_agent();
                 if (browser_available)
                     start_reply = start(plugin.get_agent(), target, bind_ticket);
             }
@@ -243,14 +284,15 @@ namespace GUI {
                 return;
             }
         }
+#endif
         WebView::LoadUrl(m_browser, url);
     }
 
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
     bool ModelMallDialog::send_linux_browser_command(const json& command)
     {
         std::string raw_reply;
         {
-            auto module_lock = BBLNetworkPlugin::lock_module_for_call();
             auto fn = BBLNetworkPlugin::instance().get_linux_browser_command();
             if (!fn)
                 return false;
@@ -271,7 +313,6 @@ namespace GUI {
             return;
         m_linux_browser_active = false;
         m_linux_viewer_port = 0;
-        auto module_lock = BBLNetworkPlugin::lock_module_for_call();
         if (auto cancel = BBLNetworkPlugin::instance().get_linux_browser_cancel())
             (void) cancel();
     }
@@ -283,7 +324,6 @@ namespace GUI {
         std::string raw_status;
         bool status_available = false;
         {
-            auto module_lock = BBLNetworkPlugin::lock_module_for_call();
             auto status_fn = BBLNetworkPlugin::instance().get_linux_browser_status();
             status_available = status_fn != nullptr;
             if (status_available)
@@ -347,6 +387,10 @@ namespace GUI {
         evt.Veto();
         m_browser->LoadURL(evt.GetURL());
     }
+
+#endif
+
+
 
     void ModelMallDialog::show_control(bool show)
     {

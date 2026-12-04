@@ -4,6 +4,8 @@
 
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
+#include <cstdint>
 #include <mutex>
 #include <thread>
 
@@ -12,6 +14,11 @@ namespace {
 std::mutex g_pump_mutex;
 std::thread g_pump_thread;
 std::atomic<bool> g_stop{false};
+std::mutex g_poll_mutex;
+std::condition_variable g_poll_cv;
+std::uint64_t g_polls_issued{0};
+std::uint64_t g_last_idle_poll{0};
+thread_local bool t_pump_thread{false};
 
 bool has_events(const nlohmann::json& j)
 {
@@ -43,6 +50,16 @@ void EventPump::ensure_started()
 void EventPump::request_stop()
 {
     g_stop.store(true, std::memory_order_release);
+    g_poll_cv.notify_all();
+}
+
+void EventPump::wait_for_idle_poll()
+{
+    if (t_pump_thread || !RpcClient::instance().is_started())
+        return;
+    std::unique_lock<std::mutex> lock(g_poll_mutex);
+    const std::uint64_t issued = g_polls_issued;
+    g_poll_cv.wait_for(lock, std::chrono::seconds(3), [issued] { return g_stop.load() || g_last_idle_poll > issued; });
 }
 
 void EventPump::stop()
@@ -51,6 +68,7 @@ void EventPump::stop()
     if (!m_running)
         return;
     g_stop = true;
+    g_poll_cv.notify_all();
     if (g_pump_thread.joinable())
         g_pump_thread.join();
     m_running = false;
@@ -59,6 +77,7 @@ void EventPump::stop()
 void EventPump::run()
 {
     using namespace std::chrono_literals;
+    t_pump_thread = true;
     while (!g_stop.load()) {
         auto& rpc = RpcClient::instance();
         if (!rpc.is_started()) {
@@ -66,8 +85,20 @@ void EventPump::run()
             continue;
         }
 
+        std::uint64_t poll_id = 0;
+        {
+            std::lock_guard<std::mutex> lock(g_poll_mutex);
+            poll_id = ++g_polls_issued;
+        }
         const auto j = rpc.invoke_json("runtime.poll_events", {{"limit", 64}});
         if (!has_events(j)) {
+            if (j.value("ok", false)) {
+                {
+                    std::lock_guard<std::mutex> lock(g_poll_mutex);
+                    g_last_idle_poll = poll_id;
+                }
+                g_poll_cv.notify_all();
+            }
             std::this_thread::sleep_for(80ms);
             continue;
         }

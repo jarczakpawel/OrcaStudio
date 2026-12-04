@@ -33,7 +33,7 @@ fi
 VNC_PASSWORD=$(cat "$VNC_PASSWORD_FILE")
 rm -f "$VNC_PASSWORD_FILE"
 [[ ${#VNC_PASSWORD} -ge 12 ]] || { echo "invalid private VNC password" >&2; exit 64; }
-RUNTIME_DIR=${SLICER_LINUX_RUNTIME_COMPONENT_DIR:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}
+RUNTIME_DIR=${SLICER_LINUX_RUNTIME_COMPONENT_DIR:-$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)}
 BROWSER=${SLICER_LINUX_RUNTIME_AUTH_BROWSER:-}
 if [[ -z "$BROWSER" ]]; then
     case "$(uname -m)" in

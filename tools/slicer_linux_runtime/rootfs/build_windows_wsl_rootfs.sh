@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+SCRIPT_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 OUTPUT_TAR="${1:-$SCRIPT_DIR/windows-wsl2-rootfs.tar}"
 PRIMARY_IMAGE="${SLICER_LINUX_RUNTIME_WSL_ROOTFS_IMAGE:-ubuntu:24.04}"
 FORCE_REBUILD="${SLICER_LINUX_RUNTIME_WSL_ROOTFS_FORCE:-0}"
@@ -65,10 +65,7 @@ if [[ -z "${SLICER_LINUX_RUNTIME_WSL_ROOTFS_IMAGE:-}" ]]; then
 fi
 
 CONTAINER_NAME="bambu-studio-wsl-rootfs-$(date +%s)-$$"
-cleanup() {
-    docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
-}
-trap cleanup EXIT
+trap 'docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true' EXIT
 
 for image in "${IMAGES[@]}"; do
     echo "Preparing WSL rootfs from image: $image"
@@ -99,7 +96,7 @@ for image in "${IMAGES[@]}"; do
 
     if ! run_with_retries "prepare Linux auth runtime dependencies" docker exec \
         -e DEBIAN_FRONTEND=noninteractive "$CONTAINER_NAME" /bin/sh -lc \
-        'sed -i "s/\r$//" /tmp/orcastudio-prepare-rootfs.sh; exec /bin/sh /tmp/orcastudio-prepare-rootfs.sh "$1"' \
+        "sed -i 's/\r$//' /tmp/orcastudio-prepare-rootfs.sh; exec /bin/sh /tmp/orcastudio-prepare-rootfs.sh \"\$1\"" \
         sh "$ROOTFS_MARKER"; then
         echo "Unable to prepare runtime dependencies in $image, trying next image if available" >&2
         docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true

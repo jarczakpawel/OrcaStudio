@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop">
+    <id>com.jarczakpawel.OrcaStudio</id>
+    <launchable type="desktop-id">com.jarczakpawel.OrcaStudio.desktop</launchable>
+    <name>OrcaStudio</name>
+    <summary>Get even more perfect prints!</summary>
+    <developer id="com.orcaslicer">
+        <name>SoftFever</name>
+    </developer>
+    <url type="homepage">https://github.com/jarczakpawel/OrcaStudio</url>
+    <url type="help">https://www.orcaslicer.com/wiki</url>
+    <url type="bugtracker">https://github.com/OrcaSlicer/OrcaSlicer/issues/</url>
+    <url type="donation">https://ko-fi.com/SoftFever</url>
+    <url type="vcs-browser">https://github.com/jarczakpawel/OrcaStudio</url>
+    <metadata_license>0BSD</metadata_license>
+    <project_license>AGPL-3.0-only</project_license>
+    <content_rating type="oars-1.1" />
+    <requires>
+        <display_length compare="gt">768</display_length>
+    </requires>
+    <recommends>
+        <control>keyboard</control>
+        <control>pointing</control>
+    </recommends>
+    <screenshots>
+        <screenshot type="default">
+            <image>https://raw.githubusercontent.com/OrcaSlicer/OrcaSlicer/v2.3.2/scripts/flatpak/images/1.png</image>
+            <caption>A model ready to be sliced on a buildplate.</caption>
+        </screenshot>
+        <screenshot>
+            <image>https://raw.githubusercontent.com/OrcaSlicer/OrcaSlicer/v2.3.2/scripts/flatpak/images/2.png</image>
+            <caption>A calibration test ready to be printed out.</caption>
+        </screenshot>
+    </screenshots>
+    <description>
+        <p>OrcaStudio is a powerful, free and open-source 3D printer slicer with cutting-edge
+            features for FDM printing. It supports a wide range of printers from manufacturers
+            including Bambu Lab, Prusa, Voron, Creality, and many more.</p>
+        <p>Key features include advanced calibration tools, adaptive layer heights, tree supports,
+            multi-material support, and an intuitive interface for both beginners and experts.
+            OrcaStudio also provides built-in network printing capabilities for compatible printers.</p>
+    </description>
+    <branding>
+        <color type="primary" scheme_preference="light">#009688</color>
+        <color type="primary" scheme_preference="dark">#00695C</color>
+    </branding>
+
+</component>

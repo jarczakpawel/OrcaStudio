@@ -4,7 +4,6 @@ import hashlib
 import json
 from pathlib import Path
 
-DEFAULT_ABI_VERSION = "02.08.01"
 MANIFEST_NAME = "linux_component_manifest.json"
 
 
@@ -19,7 +18,7 @@ def sha256(path: Path) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("plugin_dir", type=Path)
-    parser.add_argument("--abi-version", default=DEFAULT_ABI_VERSION)
+    parser.add_argument("--abi-version", required=True)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
 

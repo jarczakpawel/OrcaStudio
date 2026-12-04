@@ -584,6 +584,174 @@
     "notes": "TaskQueryParams and body routed"
   },
   {
+    "symbol": "bambu_network_create_print_queue_project",
+    "exported_name": "bambu_network_create_print_queue_project",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_delete_print_queue_plate",
+    "exported_name": "bambu_network_delete_print_queue_plate",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_delete_print_queue_project",
+    "exported_name": "bambu_network_delete_print_queue_project",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_delete_unavailable_print_queue_plates",
+    "exported_name": "bambu_network_delete_unavailable_print_queue_plates",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_download_print_queue_config",
+    "exported_name": "bambu_network_download_print_queue_config",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_extract_print_queue_plate",
+    "exported_name": "bambu_network_extract_print_queue_plate",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_get_child_registration_key",
+    "exported_name": "bambu_network_get_child_registration_key",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_get_minors_decisions",
+    "exported_name": "bambu_network_get_minors_decisions",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_get_print_queue_model_profile",
+    "exported_name": "bambu_network_get_print_queue_model_profile",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_get_print_queue_projects",
+    "exported_name": "bambu_network_get_print_queue_projects",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_get_soft_match_pending",
+    "exported_name": "bambu_network_get_soft_match_pending",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_post_device_region",
+    "exported_name": "bambu_network_post_device_region",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_post_soft_match_pending",
+    "exported_name": "bambu_network_post_soft_match_pending",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_sort_print_queue_plate",
+    "exported_name": "bambu_network_sort_print_queue_plate",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_sort_print_queue_project",
+    "exported_name": "bambu_network_sort_print_queue_project",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_start_print_queue_task",
+    "exported_name": "bambu_network_start_print_queue_task",
+    "area": "jobs",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_sync_ams_filaments",
+    "exported_name": "bambu_network_sync_ams_filaments",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_sync_slot_mappings",
+    "exported_name": "bambu_network_sync_slot_mappings",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_update_print_queue_plate",
+    "exported_name": "bambu_network_update_print_queue_plate",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_update_print_queue_project",
+    "exported_name": "bambu_network_update_print_queue_project",
+    "area": "network",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
+    "symbol": "bambu_network_upload_print_queue_content",
+    "exported_name": "bambu_network_upload_print_queue_content",
+    "area": "jobs",
+    "status": "implemented",
+    "stability": "experimental",
+    "notes": "Bambu Studio 02.09.02.62, Linux runtime host RPC bridge"
+  },
+  {
     "symbol": "bambu_network_get_filament_spools",
     "exported_name": "bambu_network_get_filament_spools",
     "area": "network",

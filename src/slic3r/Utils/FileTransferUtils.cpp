@@ -32,15 +32,18 @@ FileTransferModule::FileTransferModule(ModuleHandle networking_module, int requi
     ft_job_try_get_msg = sym_lookup<fn_ft_job_try_get_msg>(networking_, "ft_job_try_get_msg");
     ft_job_get_msg     = sym_lookup<fn_ft_job_get_msg>(networking_, "ft_job_get_msg");
 
-    if (!ft_abi_version)
-        throw std::runtime_error("Bambu networking plugin does not export ft_abi_version");
-    const int actual_abi_version = ft_abi_version();
-    if (actual_abi_version < required_abi_version)
-        throw std::runtime_error("Bambu networking plugin file-transfer ABI is too old");
+    if (ft_abi_version && ft_abi_version() < required_abi_version) {
+        ft_tunnel_create = nullptr;
+        ft_job_create = nullptr;
+    }
 }
 
 FileTransferTunnel::FileTransferTunnel(std::shared_ptr<FileTransferModule> m, const std::string &url) : m_(std::move(m))
 {
+    // Guard against missing symbols in older Bambu networking plugins.
+    // These symbols were added in a newer plugin ABI; if the installed
+    // plugin predates them, ft_tunnel_create/ft_tunnel_set_status_cb
+    // will be null and calling them crashes.
     if (!m_ || !m_->ft_tunnel_create || !m_->ft_tunnel_set_status_cb) {
         throw std::runtime_error("Bambu networking plugin is too old: missing ft_tunnel_* symbols. Please update the networking plugin.");
     }
@@ -49,6 +52,7 @@ FileTransferTunnel::FileTransferTunnel(std::shared_ptr<FileTransferModule> m, co
         throw std::runtime_error("ft_tunnel_create failed");
     h_ = handle;
 
+    // C API: ft_status_cb(void* user, int old_status, int new_status, int err, const char* msg)
     auto callback = [](void *user, int old_status, int new_status, int err_code, const char *msg) noexcept {
         auto *self = static_cast<FileTransferTunnel *>(user);
         if (!self)
@@ -130,6 +134,7 @@ void FileTransferTunnel::start_connect()
         handle = h_;
         mod = m_;
     }
+    // C API: ft_conn_cb(void* user, int ok, int err, const char* msg)
     auto callback = [](void *user, int ok, int ec, const char *msg) noexcept {
         auto *self = static_cast<FileTransferTunnel *>(user);
         if (!self)
@@ -221,6 +226,7 @@ FileTransferJob::FileTransferJob(std::shared_ptr<FileTransferModule> m, const st
         throw std::runtime_error("ft_job_create failed");
     h_ = handle;
 
+    // C API: ft_job_result_cb(void* user, int tunnel_err, ft_job_result result)
     auto callback = [](void *user, ft_job_result result) noexcept {
         auto *self = static_cast<FileTransferJob *>(user);
         if (!self)
@@ -248,7 +254,9 @@ FileTransferJob::FileTransferJob(std::shared_ptr<FileTransferModule> m, const st
         try {
             if (fn)
                 fn(res, resp_ec, std::move(json), std::move(bin));
-        } catch (...) {}
+        } catch (...) {
+            // swallow
+        }
         try {
             if (mod && mod->ft_job_result_destroy)
                 mod->ft_job_result_destroy(&result);
@@ -388,6 +396,7 @@ void FileTransferJob::on_msg(MsgCb cb)
         handle = h_;
         mod = m_;
     }
+    // C API: ft_job_msg_cb(void* user, ft_job_msg msg)
     auto callback = [](void *user, ft_job_msg msg) noexcept {
         auto *self = static_cast<FileTransferJob *>(user);
         if (!self)

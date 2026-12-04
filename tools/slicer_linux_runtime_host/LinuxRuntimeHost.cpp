@@ -532,14 +532,14 @@ std::vector<std::string> windows_paths_to_wsl(std::vector<std::string> values)
     return values;
 }
 
-void translate_print_params_paths(BBL::PrintParams& p)
+void translate_print_params_paths(Slic3r::PrintParams& p)
 {
     p.filename = windows_path_to_wsl(std::move(p.filename));
     p.config_filename = windows_path_to_wsl(std::move(p.config_filename));
     p.dst_file = windows_path_to_wsl(std::move(p.dst_file));
 }
 
-void translate_publish_params_paths(BBL::PublishParams& p)
+void translate_publish_params_paths(Slic3r::PublishParams& p)
 {
     p.project_3mf_file = windows_path_to_wsl(std::move(p.project_3mf_file));
     p.config_filename = windows_path_to_wsl(std::move(p.config_filename));
@@ -981,9 +981,9 @@ nlohmann::json nested_string_map_to_json(const std::map<std::string, std::map<st
     return out;
 }
 
-BBL::TaskQueryParams task_query_from_json(const nlohmann::json& j)
+Slic3r::TaskQueryParams task_query_from_json(const nlohmann::json& j)
 {
-    BBL::TaskQueryParams p{};
+    Slic3r::TaskQueryParams p{};
     p.dev_id = j.value("dev_id", std::string());
     p.status = j.value("status", 0);
     p.offset = j.value("offset", 0);
@@ -991,9 +991,9 @@ BBL::TaskQueryParams task_query_from_json(const nlohmann::json& j)
     return p;
 }
 
-BBL::PrintParams print_params_from_json(const nlohmann::json& j)
+Slic3r::PrintParams print_params_from_json(const nlohmann::json& j)
 {
-    BBL::PrintParams p{};
+    Slic3r::PrintParams p{};
     p.dev_id = j.value("dev_id", std::string());
     p.task_name = j.value("task_name", std::string());
     p.project_name = j.value("project_name", std::string());
@@ -1038,6 +1038,8 @@ BBL::PrintParams print_params_from_json(const nlohmann::json& j)
     p.task_ext_change_assist = j.value("task_ext_change_assist", false);
     p.try_emmc_print = j.value("try_emmc_print", false);
     p.svc_context = j.value("svc_context", std::string());
+    p.slicer_uid = j.value("slicer_uid", std::string());
+    p.queue_plate_id = j.value("queue_plate_id", std::string());
     translate_print_params_paths(p);
     return p;
 }
@@ -2669,7 +2671,7 @@ nlohmann::json LinuxRuntimeHost::release_http_request(const nlohmann::json& payl
 
 nlohmann::json LinuxRuntimeHost::handle(const std::string& method, const nlohmann::json& raw_payload)
 {
-    using namespace BBL;
+    using namespace Slic3r;
 
     clear_thread_reply_binary();
 
@@ -3086,7 +3088,7 @@ nlohmann::json LinuxRuntimeHost::handle(const std::string& method, const nlohman
     if (method == "net.get_user_selected_machine") { auto f = net<std::string (*)(void*)>("bambu_network_get_user_selected_machine"); auto a = lookup_agent(); return f && a ? nlohmann::json{{"ok", true}, {"value", f(a)}} : not_supported(method); }
     if (method == "net.set_user_selected_machine") { auto f = net<int (*)(void*, std::string)>("bambu_network_set_user_selected_machine"); auto a = lookup_agent(); return f && a ? nlohmann::json{{"ok", true}, {"value", f(a, payload.value("dev_id", std::string()))}} : not_supported(method); }
     if (method == "net.start_print") {
-        auto f = net<int (*)(void*, BBL::PrintParams, OnUpdateStatusFn, WasCancelledFn, OnWaitFn)>("bambu_network_start_print");
+        auto f = net<int (*)(void*, Slic3r::PrintParams, OnUpdateStatusFn, WasCancelledFn, OnWaitFn)>("bambu_network_start_print");
         auto a = lookup_agent();
         if (!f || !a) return not_supported(method);
         const auto job_id = payload.value("client_job_id", 0LL);
@@ -3128,7 +3130,7 @@ nlohmann::json LinuxRuntimeHost::handle(const std::string& method, const nlohman
     }
 
     if (method == "net.start_local_print_with_record") {
-        auto f = net<int (*)(void*, BBL::PrintParams, OnUpdateStatusFn, WasCancelledFn, OnWaitFn)>("bambu_network_start_local_print_with_record");
+        auto f = net<int (*)(void*, Slic3r::PrintParams, OnUpdateStatusFn, WasCancelledFn, OnWaitFn)>("bambu_network_start_local_print_with_record");
         auto a = lookup_agent();
         if (!f || !a) return not_supported(method);
         const auto job_id = payload.value("client_job_id", 0LL);
@@ -3152,7 +3154,7 @@ nlohmann::json LinuxRuntimeHost::handle(const std::string& method, const nlohman
         return {{"ok", true}, {"value", ret}, {"job_id", job_id}};
     }
     if (method == "net.start_local_print") {
-        auto f = net<int (*)(void*, BBL::PrintParams, OnUpdateStatusFn, WasCancelledFn)>("bambu_network_start_local_print");
+        auto f = net<int (*)(void*, Slic3r::PrintParams, OnUpdateStatusFn, WasCancelledFn)>("bambu_network_start_local_print");
         auto a = lookup_agent();
         if (!f || !a) return not_supported(method);
         const auto job_id = payload.value("client_job_id", 0LL);
@@ -3173,7 +3175,7 @@ nlohmann::json LinuxRuntimeHost::handle(const std::string& method, const nlohman
         return {{"ok", true}, {"value", ret}, {"job_id", job_id}};
     }
     if (method == "net.start_send_gcode_to_sdcard") {
-        auto f = net<int (*)(void*, BBL::PrintParams, OnUpdateStatusFn, WasCancelledFn, OnWaitFn)>("bambu_network_start_send_gcode_to_sdcard");
+        auto f = net<int (*)(void*, Slic3r::PrintParams, OnUpdateStatusFn, WasCancelledFn, OnWaitFn)>("bambu_network_start_send_gcode_to_sdcard");
         auto a = lookup_agent();
         if (!f || !a) return not_supported(method);
         const auto job_id = payload.value("client_job_id", 0LL);
@@ -3195,7 +3197,7 @@ nlohmann::json LinuxRuntimeHost::handle(const std::string& method, const nlohman
         return {{"ok", true}, {"value", ret}, {"job_id", job_id}};
     }
     if (method == "net.start_sdcard_print") {
-        auto f = net<int (*)(void*, BBL::PrintParams, OnUpdateStatusFn, WasCancelledFn)>("bambu_network_start_sdcard_print");
+        auto f = net<int (*)(void*, Slic3r::PrintParams, OnUpdateStatusFn, WasCancelledFn)>("bambu_network_start_sdcard_print");
         auto a = lookup_agent();
         if (!f || !a) return not_supported(method);
         const auto job_id = payload.value("client_job_id", 0LL);
@@ -3221,6 +3223,314 @@ nlohmann::json LinuxRuntimeHost::handle(const std::string& method, const nlohman
     if (method == "net.get_user_info") { auto f = net<int (*)(void*, int*)>("bambu_network_get_user_info"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); int identifier = 0; const int ret = f(a, &identifier); return {{"ok", true}, {"value", ret}, {"identifier", identifier}}; }
     if (method == "net.request_bind_ticket") { auto f = net<int (*)(void*, std::string*)>("bambu_network_request_bind_ticket"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); std::string ticket; const int ret = f(a, &ticket); return {{"ok", true}, {"value", ret}, {"ticket", ticket}}; }
     if (method == "net.query_bind_status") { auto f = net<int (*)(void*, std::vector<std::string>, unsigned int*, std::string*)>("bambu_network_query_bind_status"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); unsigned int http_code = 0; std::string http_body; const int ret = f(a, payload.value("query_list", std::vector<std::string>()), &http_code, &http_body); return {{"ok", true}, {"value", ret}, {"http_code", http_code}, {"http_body", http_body}}; }
+    if (method == "net.get_minors_decisions") {
+        auto f = net<int (*)(void*, const std::vector<std::string>&, std::vector<MinorsDecisionResult>*)>("bambu_network_get_minors_decisions");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto codes = payload.value("scene_codes", std::vector<std::string>());
+        std::vector<MinorsDecisionResult> decisions;
+        const int ret = f(a, codes, &decisions);
+        nlohmann::json output = nlohmann::json::array();
+        for (const auto& item : decisions)
+            output.push_back({{"scene_code", item.scene_code}, {"family_link_enable", item.family_link_enable}, {"family_link_decision", item.family_link_decision}, {"decision", static_cast<int>(item.decision)}});
+        return {{"ok", true}, {"value", ret}, {"decisions", std::move(output)}};
+    }
+    if (method == "net.get_child_registration_key") {
+        auto f = net<int (*)(void*, std::string*)>("bambu_network_get_child_registration_key");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        std::string http_body;
+        const int ret = f(a, &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.start_print_queue_task") {
+        auto f = net<int (*)(void*, PrintQueueTaskParams, OnUpdateStatusFn, WasCancelledFn, OnWaitFn)>("bambu_network_start_print_queue_task");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto job_id = payload.value("client_job_id", 0LL);
+        const auto value = payload.value("params", nlohmann::json::object());
+        PrintQueueTaskParams params;
+        params.model_id = value.value("model_id", std::string());
+        params.profile_id = value.value("profile_id", std::string());
+        params.params = print_params_from_json(value.value("print_params", nlohmann::json::object()));
+        auto job = std::make_shared<HostJobState>();
+        job->job_id = job_id;
+        job->agent_handle = agent_id;
+        job->kind = "print_queue_task";
+        register_job(job);
+        const int ret = f(a, std::move(params),
+            [this, job](int status, int code, std::string message) {
+                queue_event(job->agent_handle, "job.update_status", {{"job_id", job->job_id}, {"kind", job->kind}, {"status", status}, {"code", code}, {"msg", message}});
+            },
+            [job]() { return job->cancel_requested.load(); },
+            [this, job](int status, std::string job_info) { return wait_for_job_reply(job, status, std::move(job_info)); });
+        unregister_job(job_id);
+        return {{"ok", true}, {"value", ret}, {"job_id", job_id}};
+    }
+    if (method == "net.upload_print_queue_content") {
+        auto f = net<int (*)(void*, PrintParams, OnUpdateStatusFn, WasCancelledFn, std::string*)>("bambu_network_upload_print_queue_content");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto job_id = payload.value("client_job_id", 0LL);
+        auto params = print_params_from_json(payload.value("params", nlohmann::json::object()));
+        auto job = std::make_shared<HostJobState>();
+        job->job_id = job_id;
+        job->agent_handle = agent_id;
+        job->kind = "upload_print_queue_content";
+        register_job(job);
+        std::string response_body;
+        const int ret = f(a, std::move(params),
+            [this, job](int status, int code, std::string message) {
+                queue_event(job->agent_handle, "job.update_status", {{"job_id", job->job_id}, {"kind", job->kind}, {"status", status}, {"code", code}, {"msg", message}});
+            },
+            [job]() { return job->cancel_requested.load(); },
+            &response_body);
+        unregister_job(job_id);
+        return {{"ok", true}, {"value", ret}, {"job_id", job_id}, {"out", std::move(response_body)}};
+    }
+    if (method == "net.create_print_queue_project") {
+        auto f = net<int (*)(void*, PrintQueueProjectCreateParams, std::string*)>("bambu_network_create_print_queue_project");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        PrintQueueProjectCreateParams params;
+        params.device_id = values.value("device_id", params.device_id);
+        params.title = values.value("title", params.title);
+        params.cover = values.value("cover", params.cover);
+        params.mode = values.value("mode", params.mode);
+        for (const auto& value : values.value("plates", nlohmann::json::array())) {
+            if (!value.is_object())
+                continue;
+            PrintQueuePlateCreateParams plate;
+            plate.title = value.value("title", plate.title);
+            plate.design_id = value.value("design_id", plate.design_id);
+            plate.instance_id = value.value("instance_id", plate.instance_id);
+            plate.model_id = value.value("model_id", plate.model_id);
+            plate.profile_id = value.value("profile_id", plate.profile_id);
+            plate.plate_index = value.value("plate_index", plate.plate_index);
+            plate.include_source_ids = value.value("include_source_ids", plate.include_source_ids);
+            params.plates.push_back(std::move(plate));
+        }
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.get_print_queue_projects") {
+        auto f = net<int (*)(void*, PrintQueueProjectsQueryParams, std::string*)>("bambu_network_get_print_queue_projects");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        PrintQueueProjectsQueryParams params;
+        params.device_id = values.value("device_id", params.device_id);
+        params.status = values.value("status", params.status);
+        params.offset = values.value("offset", params.offset);
+        params.limit = values.value("limit", params.limit);
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.update_print_queue_project") {
+        auto f = net<int (*)(void*, PrintQueueProjectUpdateParams, std::string*)>("bambu_network_update_print_queue_project");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        PrintQueueProjectUpdateParams params;
+        params.project_id = values.value("project_id", params.project_id);
+        params.title = values.value("title", params.title);
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.sort_print_queue_project") {
+        auto f = net<int (*)(void*, PrintQueueProjectSortParams, std::string*)>("bambu_network_sort_print_queue_project");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        PrintQueueProjectSortParams params;
+        params.project_id = values.value("project_id", params.project_id);
+        params.prev_project_id = values.value("prev_project_id", params.prev_project_id);
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.delete_print_queue_project") {
+        auto f = net<int (*)(void*, PrintQueueProjectDeleteParams, std::string*)>("bambu_network_delete_print_queue_project");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        PrintQueueProjectDeleteParams params;
+        params.project_id = values.value("project_id", params.project_id);
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.update_print_queue_plate") {
+        auto f = net<int (*)(void*, PrintQueuePlateUpdateParams, std::string*)>("bambu_network_update_print_queue_plate");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        PrintQueuePlateUpdateParams params;
+        params.plate_id = values.value("plate_id", params.plate_id);
+        params.title = values.value("title", params.title);
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.sort_print_queue_plate") {
+        auto f = net<int (*)(void*, PrintQueuePlateSortParams, std::string*)>("bambu_network_sort_print_queue_plate");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        PrintQueuePlateSortParams params;
+        params.plate_id = values.value("plate_id", params.plate_id);
+        params.project_id = values.value("project_id", params.project_id);
+        params.prev_plate_id = values.value("prev_plate_id", params.prev_plate_id);
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.delete_print_queue_plate") {
+        auto f = net<int (*)(void*, PrintQueuePlateDeleteParams, std::string*)>("bambu_network_delete_print_queue_plate");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        PrintQueuePlateDeleteParams params;
+        params.plate_id = values.value("plate_id", params.plate_id);
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.extract_print_queue_plate") {
+        auto f = net<int (*)(void*, PrintQueuePlateExtractParams, std::string*)>("bambu_network_extract_print_queue_plate");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        PrintQueuePlateExtractParams params;
+        params.plate_id = values.value("plate_id", params.plate_id);
+        params.title = values.value("title", params.title);
+        params.cover = values.value("cover", params.cover);
+        params.prev_project_id = values.value("prev_project_id", params.prev_project_id);
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.delete_unavailable_print_queue_plates") {
+        auto f = net<int (*)(void*, PrintQueueUnavailablePlatesDeleteParams, std::string*)>("bambu_network_delete_unavailable_print_queue_plates");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        PrintQueueUnavailablePlatesDeleteParams params;
+        params.device_id = values.value("device_id", params.device_id);
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.get_print_queue_model_profile") {
+        auto f = net<int (*)(void*, PrintQueueModelProfileQueryParams, std::string*)>("bambu_network_get_print_queue_model_profile");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        PrintQueueModelProfileQueryParams params;
+        params.profile_id = values.value("profile_id", params.profile_id);
+        params.model_id = values.value("model_id", params.model_id);
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.download_print_queue_config") {
+        auto f = net<int (*)(void*, PrintQueueConfigDownloadParams, std::string*)>("bambu_network_download_print_queue_config");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        PrintQueueConfigDownloadParams params;
+        params.url = values.value("url", params.url);
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.sync_slot_mappings") {
+        auto f = net<int (*)(void*, SlotMappingsSyncParams, std::string*)>("bambu_network_sync_slot_mappings");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        SlotMappingsSyncParams params;
+        params.devId = values.value("devId", params.devId);
+        for (const auto& value : values.value("mappings", nlohmann::json::array())) {
+            if (!value.is_object())
+                continue;
+            SlotMappingItem mapping;
+            mapping.amsSn = value.value("amsSn", mapping.amsSn);
+            mapping.slotId = value.value("slotId", mapping.slotId);
+            mapping.spoolId = value.value("spoolId", mapping.spoolId);
+            mapping.rfid = value.value("rfid", mapping.rfid);
+            mapping.amsId = value.value("amsId", mapping.amsId);
+            mapping.amsType = value.value("amsType", mapping.amsType);
+            params.mappings.push_back(std::move(mapping));
+        }
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.get_soft_match_pending") {
+        auto f = net<int (*)(void*, SoftMatchPendingParams, std::string*)>("bambu_network_get_soft_match_pending");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        SoftMatchPendingParams params;
+        params.devId = values.value("devId", params.devId);
+        params.amsSn = values.value("amsSn", params.amsSn);
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.post_soft_match_pending") {
+        auto f = net<int (*)(void*, SoftMatchPendingActionParams, std::string*)>("bambu_network_post_soft_match_pending");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        SoftMatchPendingActionParams params;
+        params.action = values.value("action", params.action);
+        params.spoolId = values.value("spoolId", params.spoolId);
+        params.targetSpoolId = values.value("targetSpoolId", params.targetSpoolId);
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+    if (method == "net.post_device_region") {
+        auto f = net<int (*)(void*, DeviceRegionParams, std::string*)>("bambu_network_post_device_region");
+        auto a = lookup_agent();
+        if (!f || !a)
+            return not_supported(method);
+        const auto values = payload.value("params", nlohmann::json::object());
+        DeviceRegionParams params;
+        params.DeviceId = values.value("DeviceId", params.DeviceId);
+        params.ClientType = values.value("ClientType", params.ClientType);
+        params.country = values.value("country", params.country);
+        params.XClientCountry = values.value("XClientCountry", params.XClientCountry);
+        std::string http_body;
+        const int ret = f(a, std::move(params), &http_body);
+        return {{"ok", true}, {"value", ret}, {"http_body", http_body}};
+    }
+
     if (method == "net.get_filament_spools") { auto f = net<int (*)(void*, FilamentQueryParams, std::string*)>("bambu_network_get_filament_spools"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); FilamentQueryParams params; params.category = payload.value("category", std::string()); params.status = payload.value("status", std::string()); params.spool_id = payload.value("spool_id", std::string()); params.rfid = payload.value("rfid", std::string()); params.offset = payload.value("offset", 0); params.limit = payload.value("limit", 20); std::string http_body; const int ret = f(a, params, &http_body); return {{"ok", true}, {"value", ret}, {"http_body", http_body}}; }
     if (method == "net.create_filament_spool") { auto f = net<int (*)(void*, std::string, std::string*)>("bambu_network_create_filament_spool"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); std::string http_body; const int ret = f(a, payload.value("request_body", std::string()), &http_body); return {{"ok", true}, {"value", ret}, {"http_body", http_body}}; }
     if (method == "net.update_filament_spool") { auto f = net<int (*)(void*, std::string, std::string, std::string*)>("bambu_network_update_filament_spool"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); std::string http_body; const int ret = f(a, payload.value("spool_id", std::string()), payload.value("request_body", std::string()), &http_body); return {{"ok", true}, {"value", ret}, {"http_body", http_body}}; }
@@ -3301,7 +3611,7 @@ nlohmann::json LinuxRuntimeHost::handle(const std::string& method, const nlohman
     }
     if (method == "net.get_design_staffpick") { auto f = net<int (*)(void*, int, int, std::function<void(std::string)>)>("bambu_network_get_design_staffpick"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); return wait_string_callback([&](auto cb) { return f(a, payload.value("offset", 0), payload.value("limit", 0), cb); }); }
     if (method == "net.start_publish") {
-        auto f = net<int (*)(void*, BBL::PublishParams, OnUpdateStatusFn, WasCancelledFn, std::string*)>("bambu_network_start_publish");
+        auto f = net<int (*)(void*, Slic3r::PublishParams, OnUpdateStatusFn, WasCancelledFn, std::string*)>("bambu_network_start_publish");
         auto a = lookup_agent();
         if (!f || !a) return not_supported(method);
         const auto job_id = payload.value("client_job_id", 0LL);
@@ -3327,7 +3637,7 @@ nlohmann::json LinuxRuntimeHost::handle(const std::string& method, const nlohman
     if (method == "net.get_model_publish_url") { auto f = net<int (*)(void*, std::string*)>("bambu_network_get_model_publish_url"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); std::string url; const int ret = f(a, &url); return {{"ok", true}, {"value", ret}, {"url", url}}; }
     if (method == "net.get_model_mall_home_url") { auto f = net<int (*)(void*, std::string*)>("bambu_network_get_model_mall_home_url"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); std::string url; const int ret = f(a, &url); return {{"ok", true}, {"value", ret}, {"url", url}}; }
     if (method == "net.get_model_mall_detail_url") { auto f = net<int (*)(void*, std::string*, std::string)>("bambu_network_get_model_mall_detail_url"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); std::string url; const int ret = f(a, &url, payload.value("id", std::string())); return {{"ok", true}, {"value", ret}, {"url", url}}; }
-    if (method == "net.get_subtask") { auto f = net<int (*)(void*, Slic3r::BBLModelTask*, OnGetSubTaskFn)>("bambu_network_get_subtask"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); Slic3r::BBLModelTask task{}; if (payload.contains("task") && payload["task"].is_object()) json_to_model_task(payload["task"], task); return wait_model_task_callback([&](auto cb) { return f(a, &task, cb); }); }
+    if (method == "net.get_subtask") { auto f = net<int (*)(void*, Slic3r::BBLModelTask*, OnGetSubTaskFn)>("bambu_network_get_subtask"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); auto task = std::make_shared<Slic3r::BBLModelTask>(); if (payload.contains("task") && payload["task"].is_object()) json_to_model_task(payload["task"], *task); return wait_model_task_callback([&](auto cb) { return f(a, task.get(), [cb, task](Slic3r::BBLModelTask* value) { cb(value); }); }); }
     if (method == "net.put_model_mall_rating") { auto f = net<int (*)(void*, int, int, std::string, std::vector<std::string>, unsigned int&, std::string&)>("bambu_network_put_model_mall_rating"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); unsigned int http_code = 0; std::string http_error; const int ret = f(a, payload.value("rating_id", 0), payload.value("score", 0), payload.value("content", std::string()), windows_paths_to_wsl(payload.value("images", std::vector<std::string>())), http_code, http_error); return {{"ok", true}, {"value", ret}, {"http_code", http_code}, {"http_error", http_error}}; }
     if (method == "net.get_oss_config") { auto f = net<int (*)(void*, std::string&, std::string, unsigned int&, std::string&)>("bambu_network_get_oss_config"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); std::string config; unsigned int http_code = 0; std::string http_error; const int ret = f(a, config, payload.value("country_code", std::string()), http_code, http_error); return {{"ok", true}, {"value", ret}, {"config", config}, {"http_code", http_code}, {"http_error", http_error}}; }
     if (method == "net.put_rating_picture_oss") { auto f = net<int (*)(void*, std::string&, std::string&, std::string, int, unsigned int&, std::string&)>("bambu_network_put_rating_picture_oss"); auto a = lookup_agent(); if (!f || !a) return not_supported(method); std::string config = payload.value("config", std::string()); std::string pic_oss_path = windows_path_to_wsl(payload.value("pic_oss_path", std::string())); unsigned int http_code = 0; std::string http_error; const int ret = f(a, config, pic_oss_path, payload.value("model_id", std::string()), payload.value("profile_id", 0), http_code, http_error); return {{"ok", true}, {"value", ret}, {"config", config}, {"pic_oss_path", pic_oss_path}, {"http_code", http_code}, {"http_error", http_error}}; }

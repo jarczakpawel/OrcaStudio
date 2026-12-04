@@ -1,14 +1,17 @@
 #ifndef slic3r_DownloadProgressDialog_hpp_
 #define slic3r_DownloadProgressDialog_hpp_
 
+#include <memory>
 #include <string>
 #include <unordered_map>
 
 #include "GUI_Utils.hpp"
 #include <wx/dialog.h>
+#include <wx/event.h>
 #include <wx/font.h>
 #include <wx/bitmap.h>
 #include <wx/msgdlg.h>
+#include <wx/panel.h>
 #include <wx/richmsgdlg.h>
 #include <wx/textctrl.h>
 #include <wx/statline.h>
@@ -41,6 +44,7 @@ public:
     DownloadProgressDialog(wxString title);
     wxString format_text(wxStaticText* st, wxString str, int warp);
     ~DownloadProgressDialog();
+    bool succeeded() const { return m_completed; }
 
     void on_dpi_changed(const wxRect &suggested_rect) override;
     void update_release_note(std::string release_note, std::string version);
@@ -50,6 +54,7 @@ public:
 	std::shared_ptr<BBLStatusBarSend> m_status_bar;
     std::unique_ptr<Worker>           m_worker;
     wxPanel *                         m_panel_download;
+    bool                              m_completed{false};
 
 protected:
     virtual std::unique_ptr<UpgradeNetworkJob> make_job();

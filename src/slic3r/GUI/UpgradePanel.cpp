@@ -1,7 +1,29 @@
 #include "UpgradePanel.hpp"
+#include "slic3r/GUI/Widgets/Button.hpp"
+#include "slic3r/GUI/Widgets/ProgressBar.hpp"
+#include <exception>
+#include <boost/log/trivial.hpp>
+#include "slic3r/GUI/DeviceCore/DevDefs.h"
+#include <map>
+#include <cstdlib>
+#include <cstddef>
+#include "slic3r/GUI/ReleaseNote.hpp"
 #include <slic3r/GUI/Widgets/SideTools.hpp>
 #include <slic3r/GUI/Widgets/Label.hpp>
 #include <slic3r/GUI/I18N.hpp>
+#include <wx/anybutton.h>
+#include <wx/colour.h>
+#include <unordered_map>
+#include <wx/string.h>
+#include <wx/event.h>
+#include <wx/gdicmn.h>
+#include <wx/panel.h>
+#include <wx/sizer.h>
+#include <string>
+#include "slic3r/GUI/Widgets/StateColor.hpp"
+#include <utility>
+#include <wx/scrolwin.h>
+#include <wx/statline.h>
 #include "slic3r/GUI/DeviceTab/uiDeviceUpdateVersion.h"
 #include "slic3r/GUI/DeviceTab/wgtDeviceNozzleRackUpdate.h"
 
@@ -11,13 +33,13 @@
 
 #include "DeviceCore/DevFilaSystem.h"
 #include "DeviceCore/DevManager.h"
-#include <wx/cursor.h>
-#include <wx/regex.h>
-#include <wx/utils.h>
+#include "slic3r/Utils/Http.hpp"
 #include <atomic>
 #include <mutex>
 #include <thread>
-#include "slic3r/Utils/Http.hpp"
+#include <wx/cursor.h>
+#include <wx/regex.h>
+#include <wx/utils.h>
 
 namespace Slic3r {
 namespace GUI {
@@ -155,8 +177,8 @@ static const std::unordered_map<wxString, wxString> ACCESSORY_DISPLAY_STR = {
     {"O2L_10B", L("Laser 10W")},
     {"O2L_40B", L("Laser 40W")},
     {"O2L_PCM", L("Cutting Module")},
-    {"O2L_ACM", "Active Cutting Module"},
-    {"O2L_UCM", "Ultrasonic Cutting Module"},
+    {"O2L_ACM", L("Active Cutting Module")},
+    {"O2L_UCM", L("Ultrasonic Cutting Module")},
     {"O2L-AFP", L("Auto Fire Extinguishing System")},
     {"O2L-FTS", L("Filament Track Switch")},
 };
@@ -993,7 +1015,6 @@ void MachineInfoPanel::update_ams_ext(MachineObject *obj)
             if (new_extra_ams_ver != obj->new_ver_list.end())
                 has_new_version = true;
 
-            extra_ams_it->second.sw_new_ver;
             if (has_new_version) {
                 m_extra_ams_panel->m_ams_new_version_img->Show();
                 ver_text = new_extra_ams_ver->second.sw_ver;
@@ -1050,7 +1071,7 @@ void MachineInfoPanel::update_ams_ext(MachineObject *obj)
                 }
             }
 
-            for (size_t i = 0; i < m_amspanel_list.GetCount(); i++) {
+            for (auto i = 0; i < m_amspanel_list.GetCount(); i++) {
                 AmsPanel* amspanel = m_amspanel_list[i];
                 amspanel->Hide();
             }
@@ -1088,7 +1109,7 @@ void MachineInfoPanel::update_ams_ext(MachineObject *obj)
                          wxString result = it->second.name.substr(0, pos);
                          result.MakeUpper();
                          if (auto str_it = ACCESSORY_DISPLAY_STR.find(result); str_it != ACCESSORY_DISPLAY_STR.end())
-                             result = str_it->second;
+                             result = _L(str_it->second);
                          ams_device_name = result + "-%s";
                      }
 
@@ -1199,6 +1220,7 @@ void MachineInfoPanel::update_ams_ext(MachineObject *obj)
                         }
                     }
 
+                    // update ams sn
                     if (it->second.sn.empty()) {
                         ams_sn = "-";
                     }
@@ -1209,7 +1231,6 @@ void MachineInfoPanel::update_ams_ext(MachineObject *obj)
                         if (is_bmcu)
                             has_custom_ams_sn = true;
                     }
-
                     if (is_bmcu)
                         ams_name = wxString::Format("BMCU-%d", int(ams_id + 1));
                 }
@@ -1842,7 +1863,7 @@ UpgradePanel::UpgradePanel(wxWindow *parent, wxWindowID id, const wxPoint &pos, 
     auto m_main_sizer = new wxBoxSizer(wxVERTICAL);
 
     m_scrolledWindow = new wxScrolledWindow(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL);
-    m_scrolledWindow->SetScrollRate(5, 25);
+    m_scrolledWindow->SetScrollRate(5, FromDIP(20));
 
     m_machine_list_sizer = new wxBoxSizer(wxVERTICAL);
 
@@ -2006,7 +2027,7 @@ bool UpgradePanel::Show(bool show)
                    const wxSize &  size /*= wxDefaultSize*/,
                    long            style /*= wxTAB_TRAVERSAL*/,
                    const wxString &name /*= wxEmptyString*/)
-    : wxPanel(parent,id,pos,size,style,name)
+    : wxPanel(parent,id,pos,size,style)
 {
      SetBackgroundColour(*wxWHITE);
 
@@ -2069,7 +2090,6 @@ bool UpgradePanel::Show(bool show)
      ams_sizer->Add(m_staticText_ams_sn_val, 0, wxALL | wxEXPAND, FromDIP(5));
      ams_sizer->Add(m_ams_ver_sizer, 1, wxEXPAND, FromDIP(5));
      ams_sizer->Add(content_info, 0,  wxEXPAND, FromDIP(5));
-
      m_fw_link_lbl = new wxStaticText(this, wxID_ANY, _L("Firmware:"), wxDefaultPosition, wxDefaultSize, 0);
      m_fw_link_lbl->SetFont(Label::Head_14);
      m_fw_link_lbl->Hide();

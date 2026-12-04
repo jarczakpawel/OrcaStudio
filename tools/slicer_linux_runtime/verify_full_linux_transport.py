@@ -845,12 +845,12 @@ require(
 )
 require(
     "src/slic3r/Utils/bambu_networking.hpp",
-    '#define BAMBU_NETWORK_AGENT_VERSION "02.08.01"',
-    '#define BAMBU_NETWORK_ERR_AMS_SYNC_FAILED               -32',
+    '{"02.09.02", "02.09.02", nullptr, true, nullptr, NetworkAbi::Current}',
+    '{"02.08.04", "02.08.04", nullptr, false, nullptr, NetworkAbi::Current}',
 )
 require(
     "version.inc",
-    'set(SLIC3R_VERSION "02.08.01.55")',
+    'set(SLIC3R_VERSION "02.09.02.62")',
 )
 
 for rel in (
@@ -963,7 +963,7 @@ require(
 
 require(
     "scripts/generate_linux_payload_manifest.py",
-    'DEFAULT_ABI_VERSION = "02.08.01"',
+    'parser.add_argument("--abi-version", required=True)',
     'MANIFEST_NAME = "linux_component_manifest.json"',
     '{"schema": 1, "files": files}',
 )

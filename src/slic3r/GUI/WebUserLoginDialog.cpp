@@ -1,19 +1,50 @@
 #include "WebUserLoginDialog.hpp"
 
+#include <boost/asio/io_context.hpp>
+#include <boost/asio/ip/tcp.hpp>
+#include "slic3r/GUI/HttpServer.hpp"
+#include <memory>
+#include <boost/log/trivial.hpp>
+#include "slic3r/GUI/GUI.hpp"
+#include <exception>
+#include <boost/filesystem/path.hpp>
+#include "libslic3r/Utils.hpp"
 #include <string.h>
+#include "CloudProvider.hpp"
 #include "I18N.hpp"
+#include "ICloudServiceAgent.hpp"
 #include "libslic3r/AppConfig.hpp"
 #include "slic3r/GUI/wxExtensions.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
 #include "slic3r/Utils/BBLNetworkPlugin.hpp"
 #include "slic3r/Utils/SlicerLinuxRuntime/SlicerLinuxRuntimeConfig.hpp"
+#include <chrono>
+#include <thread>
+#endif
 #include "libslic3r_version.h"
 
+#include <algorithm>
+#include <string>
+#include <wx/panel.h>
+#include <wx/gdicmn.h>
+#include <wx/event.h>
+#include <wx/log.h>
+#include <wx/msgdlg.h>
+#include <wx/app.h>
+#include <wx/setup.h>
 #include <wx/sizer.h>
+#include <wx/string.h>
+#include <wx/timer.h>
 #include <wx/toolbar.h>
+#include <wx/dialog.h>
+#include <wx/display.h>
+#include <wx/toplevel.h>
 #include <wx/textdlg.h>
 
+#include <wx/webview.h>
+#include <wx/utils.h>
 #include <wx/wx.h>
 #include <wx/fileconf.h>
 #include <wx/file.h>
@@ -28,12 +59,9 @@
 #include "MainFrame.hpp"
 #include <boost/dll.hpp>
 
-#include <chrono>
 #include <sstream>
-#include <thread>
 #include <slic3r/GUI/Widgets/WebView.hpp>
 #include <slic3r/GUI/Widgets/HyperLink.hpp> // ORCA
-using namespace std;
 
 using namespace nlohmann;
 
@@ -52,7 +80,7 @@ namespace {
 int reserve_loopback_port()
 {
     try {
-        boost::asio::io_service       io_service;
+        boost::asio::io_context       io_service;
         boost::asio::ip::tcp::acceptor acceptor(io_service, {boost::asio::ip::tcp::v4(), 0});
         return static_cast<int>(acceptor.local_endpoint().port());
     } catch (...) {
@@ -60,13 +88,13 @@ int reserve_loopback_port()
     }
 }
 
-
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
 bool can_connect_loopback_port(int port)
 {
     if (port <= 0)
         return false;
     try {
-        boost::asio::io_service io_service;
+        boost::asio::io_context io_service;
         boost::asio::ip::tcp::socket socket(io_service);
         boost::system::error_code error;
         socket.connect({boost::asio::ip::address_v4::loopback(), static_cast<unsigned short>(port)}, error);
@@ -93,6 +121,7 @@ bool wait_for_loopback_port(int port)
     return false;
 }
 
+#endif
 std::string rewrite_loopback_url(std::string url, int port)
 {
     if (port <= 0) {
@@ -123,7 +152,8 @@ int ZUserLogin::ensure_loopback_port()
 }
 
 ZUserLogin::ZUserLogin(std::shared_ptr<ICloudServiceAgent> cloud_agent)
-    : wxDialog((wxWindow*) (wxGetApp().mainframe), wxID_ANY, "OrcaSlicer"), m_cloud_agent(cloud_agent)
+    : wxDialog((wxWindow*) (wxGetApp().mainframe), wxID_ANY, "OrcaSlicer", wxDefaultPosition, wxDefaultSize,
+               wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER), m_cloud_agent(cloud_agent)
 {
     SetBackgroundColour(*wxWHITE);
 
@@ -185,12 +215,14 @@ ZUserLogin::ZUserLogin(std::shared_ptr<ICloudServiceAgent> cloud_agent)
         strlang.Replace("_", "-");
         TargetUrl = wxString::FromUTF8(m_cloud_agent->get_cloud_login_url(strlang.ToStdString()));
 
+        BOOST_LOG_TRIVIAL(info) << "login url = " << TargetUrl.ToStdString();
+
         m_bbl_user_agent = wxString::Format("BBL-Slicer/v%s", wxGetApp().get_bbl_client_version());
 
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
         if (m_cloud_agent->get_id() == BBL_CLOUD_PROVIDER && Slic3r::SlicerLinuxRuntime::use_linux_runtime()) {
             std::string auth_reply;
             {
-                auto module_lock = BBLNetworkPlugin::lock_module_for_call();
                 auto& plugin = BBLNetworkPlugin::instance();
                 auto start_auth_v2 = plugin.get_linux_auth_start_v2();
                 auto start_auth = plugin.get_linux_auth_start();
@@ -233,7 +265,6 @@ ZUserLogin::ZUserLogin(std::shared_ptr<ICloudServiceAgent> cloud_agent)
                             m_linux_auth = true;
                             m_networkOk = true;
                         } else {
-                            auto module_lock = BBLNetworkPlugin::lock_module_for_call();
                             auto& plugin = BBLNetworkPlugin::instance();
                             auto cancel_auth = plugin.get_linux_auth_cancel();
                             if (cancel_auth && plugin.get_agent())
@@ -254,16 +285,39 @@ ZUserLogin::ZUserLogin(std::shared_ptr<ICloudServiceAgent> cloud_agent)
             }
         }
 
-        const wxString initial_url = m_linux_auth ? "about:blank" : TargetUrl;
+#endif
+
+        // Create the webview
+        wxString initial_url = TargetUrl;
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
+        if (m_linux_auth)
+            initial_url = "about:blank";
+#endif
         m_browser = WebView::CreateWebView(this, initial_url);
         if (m_browser == nullptr) {
             wxLogError("Could not init m_browser");
             return;
         }
-        if (!m_linux_auth) {
-            m_browser->Hide();
-            m_browser->SetSize(0, 0);
+        m_browser->Hide();
+        m_browser->SetSize(0, 0);
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
+        if (m_linux_auth) {
+            m_browser->Show();
+            CallAfter([this] {
+                if (m_browser && m_linux_auth) {
+                    m_browser->LoadURL(TargetUrl);
+                    m_browser->SetFocus();
+                }
+            });
         }
+#endif
+
+        // The webview fills the dialog, so it follows the dialog when the user resizes it.
+        // Plain SetSizer: the webview is still hidden and 0x0 here, so fitting would collapse the dialog;
+        // the size is set explicitly below.
+        auto* browser_sizer = new wxBoxSizer(wxVERTICAL);
+        browser_sizer->Add(m_browser, 1, wxEXPAND);
+        SetSizer(browser_sizer);
 
         // Connect the webview events
         Bind(wxEVT_WEBVIEW_NAVIGATING, &ZUserLogin::OnNavigationRequest, this, m_browser->GetId());
@@ -277,36 +331,37 @@ ZUserLogin::ZUserLogin(std::shared_ptr<ICloudServiceAgent> cloud_agent)
 
         // UI
         SetTitle(_L("Login"));
-        wxSize pSize = FromDIP(wxSize(m_linux_auth ? 656 : 650, 840));
-        SetSize(pSize);
+        // Set a more sensible size for web browsing
+        // The preferred size can exceed the work area (e.g. 840 DIP at 150% on a 1080p screen),
+        // which would push the title bar off screen, so clamp it to the display the dialog is on.
+        const wxRect work_area = wxDisplay(GetParent()).GetClientArea();
+        const int    margin    = FromDIP(20);
+        const wxSize max_size(std::max(1, work_area.GetWidth() - margin), std::max(1, work_area.GetHeight() - margin));
 
-        if (m_linux_auth) {
-            auto* sizer = new wxBoxSizer(wxVERTICAL);
-            sizer->Add(m_browser, 1, wxEXPAND);
-            SetSizer(sizer);
-            m_browser->Show();
-            Layout();
-            CallAfter([this] {
-                if (m_browser && m_linux_auth) {
-                    m_browser->LoadURL(TargetUrl);
-                    m_browser->SetFocus();
-                }
-            });
-        }
+        const wxSize pSize = FromDIP(wxSize(650, 840));
+        SetMinSize(wxSize(std::min(FromDIP(400), max_size.GetWidth()), std::min(FromDIP(400), max_size.GetHeight())));
+        SetSize(wxSize(std::min(pSize.GetWidth(), max_size.GetWidth()), std::min(pSize.GetHeight(), max_size.GetHeight())));
 
         CentreOnParent();
+
+        // Keep the whole dialog, title bar included, inside the work area.
+        wxRect rect = GetRect();
+        rect.x = std::max(work_area.GetLeft(), std::min(rect.x, work_area.GetRight() + 1 - rect.width));
+        rect.y = std::max(work_area.GetTop(), std::min(rect.y, work_area.GetBottom() + 1 - rect.height));
+        Move(rect.GetPosition());
     }
     wxGetApp().UpdateDlgDarkUI(this);
 }
 
 ZUserLogin::~ZUserLogin() {
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
     if (m_linux_auth) {
-        auto module_lock = BBLNetworkPlugin::lock_module_for_call();
         auto& plugin = BBLNetworkPlugin::instance();
         auto cancel = plugin.get_linux_auth_cancel();
         if (cancel && plugin.get_agent())
             cancel(plugin.get_agent());
     }
+#endif
     if (m_timer != NULL) {
         m_timer->Stop();
         delete m_timer;
@@ -316,12 +371,11 @@ ZUserLogin::~ZUserLogin() {
 
 void ZUserLogin::OnTimer(wxTimerEvent &event) {
     m_timer->Stop();
-
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
     if (m_linux_auth) {
         std::string status_reply;
         bool status_available = false;
         {
-            auto module_lock = BBLNetworkPlugin::lock_module_for_call();
             auto& plugin = BBLNetworkPlugin::instance();
             auto status_fn = plugin.get_linux_auth_status();
             auto* agent = plugin.get_agent();
@@ -339,7 +393,7 @@ void ZUserLogin::OnTimer(wxTimerEvent &event) {
             const json reply = json::parse(status_reply);
             const std::string state = reply.value("state", std::string("error"));
             if (state == "success") {
-                m_linux_auth = false; // runtime already applied change_user; do not cancel it in destructor
+                m_linux_auth = false;
                 wxGetApp().request_user_login(1, BBL_CLOUD_PROVIDER);
                 EndModal(wxID_OK);
                 return;
@@ -364,15 +418,23 @@ void ZUserLogin::OnTimer(wxTimerEvent &event) {
         return;
     }
 
+#endif
+
     if (m_networkOk == false)
+    {
         ShowErrorPage();
+    }
 }
 
 bool ZUserLogin::run() {
     if (!m_browser)
         return false;
     m_timer = new wxTimer(this, NETWORK_OFFLINE_TIMER_ID);
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
     m_timer->Start(m_linux_auth ? 500 : 8000, true);
+#else
+    m_timer->Start(8000);
+#endif
 
     if (this->ShowModal() == wxID_OK) {
         return true;
@@ -419,6 +481,7 @@ void ZUserLogin::OnIdle(wxIdleEvent &WXUNUSED(evt))
  */
 void ZUserLogin::OnNavigationRequest(wxWebViewEvent &evt)
 {
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
     if (m_linux_auth) {
         const wxString url = evt.GetURL().Lower();
         const wxString loopback_v4 = wxString::Format("http://127.0.0.1:%d/", m_linux_viewer_port);
@@ -428,6 +491,9 @@ void ZUserLogin::OnNavigationRequest(wxWebViewEvent &evt)
             return;
         }
     }
+#endif
+    //wxLogMessage("%s", "Navigation request to '" + evt.GetURL() + "'(target='" + evt.GetTarget() + "')");
+
     UpdateState();
 }
 
@@ -464,6 +530,7 @@ void ZUserLogin::OnDocumentLoaded(wxWebViewEvent &evt)
  */
 void ZUserLogin::OnNewWindow(wxWebViewEvent &evt)
 {
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
     if (m_linux_auth) {
         const wxString url = evt.GetURL().Lower();
         const wxString loopback_v4 = wxString::Format("http://127.0.0.1:%d/", m_linux_viewer_port);
@@ -473,6 +540,7 @@ void ZUserLogin::OnNewWindow(wxWebViewEvent &evt)
             m_browser->LoadURL(evt.GetURL());
         return;
     }
+#endif
     wxString flag = " (other)";
 
     if (evt.GetNavigationAction() == wxWEBVIEW_NAV_ACTION_USER) { flag = " (user)"; }
@@ -500,8 +568,10 @@ void ZUserLogin::OnFullScreenChanged(wxWebViewEvent &evt)
 
 void ZUserLogin::OnScriptMessage(wxWebViewEvent &evt)
 {
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
     if (m_linux_auth)
         return;
+#endif
     wxString str_input = evt.GetString();
 
     try {
@@ -678,18 +748,18 @@ void ZUserLogin::OnScriptMessage(wxWebViewEvent &evt)
                 std::string jump_url = j["data"]["url"].get<std::string>();
                 int loopback_port = ensure_loopback_port();
                 jump_url = rewrite_loopback_url(jump_url, loopback_port);
-                CallAfter([this, jump_url] {
+                CallAfter([jump_url] {
                     wxString url = wxString::FromUTF8(jump_url);
-                    wxGetApp().open_browser_with_warning_dialog(url);
+                    wxLaunchDefaultBrowser(url);
                     });
             }
         }
         else if (strCmd == "new_webpage") {
             if (j["data"].contains("url")) {
                 std::string jump_url = j["data"]["url"].get<std::string>();
-                CallAfter([this, jump_url] {
+                CallAfter([jump_url] {
                     wxString url = wxString::FromUTF8(jump_url);
-                    wxGetApp().open_browser_with_warning_dialog(url);
+                    wxLaunchDefaultBrowser(url);
                     });
             }
             return;
@@ -788,7 +858,7 @@ void ZUserLogin::OnScriptResponseMessage(wxCommandEvent &WXUNUSED(evt))
 
 bool  ZUserLogin::ShowErrorPage()
 {
-    wxString ErrortUrl = from_u8((boost::filesystem::path(resources_dir()) / "web\\login\\error.html").make_preferred().string());
+    wxString ErrortUrl = file_url_from_path(boost::filesystem::path(resources_dir()) / "web/login/error.html");
     load_url(ErrortUrl);
 
     return true;

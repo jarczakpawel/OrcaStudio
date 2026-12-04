@@ -8,6 +8,7 @@ public:
     void ensure_started();
     void request_stop();
     void stop();
+    void wait_for_idle_poll();
 
 private:
     EventPump() = default;

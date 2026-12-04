@@ -5,7 +5,7 @@
 
 namespace Slic3r::SlicerLinuxRuntime::JsonRuntime {
 
-inline nlohmann::json to_json(const BBL::PrintParams& p)
+inline nlohmann::json to_json(const Slic3r::PrintParams& p)
 {
     return {
         {"dev_id", p.dev_id},
@@ -51,13 +51,15 @@ inline nlohmann::json to_json(const BBL::PrintParams& p)
         {"extruder_cali_manual_mode", p.extruder_cali_manual_mode},
         {"task_ext_change_assist", p.task_ext_change_assist},
         {"try_emmc_print", p.try_emmc_print},
-        {"svc_context", p.svc_context}
+        {"svc_context", p.svc_context},
+        {"slicer_uid", p.slicer_uid},
+        {"queue_plate_id", p.queue_plate_id}
     };
 }
 
-inline BBL::PrintParams print_params_from_json(const nlohmann::json& j)
+inline Slic3r::PrintParams print_params_from_json(const nlohmann::json& j)
 {
-    BBL::PrintParams p{};
+    Slic3r::PrintParams p{};
     p.dev_id = j.value("dev_id", std::string());
     p.task_name = j.value("task_name", std::string());
     p.project_name = j.value("project_name", std::string());
@@ -102,10 +104,12 @@ inline BBL::PrintParams print_params_from_json(const nlohmann::json& j)
     p.task_ext_change_assist = j.value("task_ext_change_assist", false);
     p.try_emmc_print = j.value("try_emmc_print", false);
     p.svc_context = j.value("svc_context", std::string());
+    p.slicer_uid = j.value("slicer_uid", std::string());
+    p.queue_plate_id = j.value("queue_plate_id", std::string());
     return p;
 }
 
-inline nlohmann::json to_json(const BBL::PublishParams& p)
+inline nlohmann::json to_json(const Slic3r::PublishParams& p)
 {
     return {
         {"project_name", p.project_name},
@@ -117,9 +121,9 @@ inline nlohmann::json to_json(const BBL::PublishParams& p)
     };
 }
 
-inline BBL::PublishParams publish_params_from_json(const nlohmann::json& j)
+inline Slic3r::PublishParams publish_params_from_json(const nlohmann::json& j)
 {
-    BBL::PublishParams p{};
+    Slic3r::PublishParams p{};
     p.project_name = j.value("project_name", std::string());
     p.project_3mf_file = j.value("project_3mf_file", std::string());
     p.preset_name = j.value("preset_name", std::string());

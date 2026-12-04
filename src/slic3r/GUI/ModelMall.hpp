@@ -3,9 +3,14 @@
 
 #include "I18N.hpp"
 
+#include "slic3r/GUI/GUI_Utils.hpp"
+#include <wx/event.h>
 #include <wx/font.h>
 #include <wx/colour.h>
+#include <wx/gdicmn.h>
+#include <wx/panel.h>
 #include <wx/settings.h>
+#include <wx/setup.h>
 #include <wx/string.h>
 #include <wx/sizer.h>
 #include <wx/stattext.h>
@@ -15,8 +20,7 @@
 #include <wx/image.h>
 #include <wx/icon.h>
 #include <wx/dialog.h>
-#include <wx/timer.h>
-#include <nlohmann/json.hpp>
+#include <wx/webview.h>
 
 #if wxUSE_WEBVIEW_IE
 #include "wx/msw/webview_ie.h"
@@ -26,6 +30,10 @@
 #endif
 
 #include "Widgets/WebView.hpp"
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
+#include <wx/timer.h>
+#include <nlohmann/json.hpp>
+#endif
 #include "wx/webviewarchivehandler.h"
 #include "wx/webviewfshandler.h"
 
@@ -59,18 +67,22 @@ namespace Slic3r { namespace GUI {
         void go_to_mall(wxString url);
         void go_to_publish(wxString url);
         void on_refresh(wxMouseEvent& evt);
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
         void on_linux_browser_timer(wxTimerEvent& evt);
         void on_linux_viewer_navigation(wxWebViewEvent& evt);
         void on_linux_viewer_new_window(wxWebViewEvent& evt);
         bool send_linux_browser_command(const nlohmann::json& command);
         void stop_linux_browser();
+#endif
     public:
         wxPanel* m_web_control_panel{nullptr};
         wxWebView* m_browser{nullptr};
         wxString m_url;
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
         wxTimer m_linux_browser_timer;
         bool m_linux_browser_active{false};
         int m_linux_viewer_port{0};
+#endif
     };
 
 }} // namespace Slic3r::GUI

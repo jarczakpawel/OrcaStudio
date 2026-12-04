@@ -3,13 +3,13 @@
 
 #include "bambu_networking.hpp"
 #include "libslic3r/ProjectTask.hpp"
+#include "libslic3r/AppConfig.hpp"
 #include <string>
 #include <memory>
 #include <vector>
 #include <map>
 #include <functional>
 #include <mutex>
-#include <shared_mutex>
 
 #if defined(_MSC_VER) || defined(_WIN32)
 #include <Windows.h>
@@ -20,6 +20,39 @@ namespace Slic3r {
 // ============================================================================
 // Function Pointer Types (copied from NetworkAgent.hpp)
 // ============================================================================
+
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
+typedef std::string (*func_linux_auth_start)(void* agent, std::string login_url);
+typedef std::string (*func_linux_auth_start_v2)(void* agent, std::string login_url, std::string client_version, std::string language, bool dark_mode);
+typedef std::string (*func_linux_auth_status)(void* agent);
+typedef int (*func_linux_auth_cancel)(void* agent);
+typedef std::string (*func_linux_auth_capabilities)();
+typedef std::string (*func_linux_browser_start)(void* agent, std::string url, bool bind_ticket);
+typedef std::string (*func_linux_browser_status)();
+typedef std::string (*func_linux_browser_command)(std::string command_json);
+typedef int (*func_linux_browser_cancel)();
+#endif
+
+typedef int (*func_start_print_queue_task)(void *agent, PrintQueueTaskParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, OnWaitFn wait_fn);
+typedef int (*func_upload_print_queue_content)(void *agent, PrintParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, std::string* response_body);
+typedef int (*func_create_print_queue_project)(void *agent, PrintQueueProjectCreateParams params, std::string* http_body);
+typedef int (*func_get_print_queue_projects)(void *agent, PrintQueueProjectsQueryParams params, std::string* http_body);
+typedef int (*func_update_print_queue_project)(void *agent, PrintQueueProjectUpdateParams params, std::string* http_body);
+typedef int (*func_sort_print_queue_project)(void *agent, PrintQueueProjectSortParams params, std::string* http_body);
+typedef int (*func_delete_print_queue_project)(void *agent, PrintQueueProjectDeleteParams params, std::string* http_body);
+typedef int (*func_update_print_queue_plate)(void *agent, PrintQueuePlateUpdateParams params, std::string* http_body);
+typedef int (*func_sort_print_queue_plate)(void *agent, PrintQueuePlateSortParams params, std::string* http_body);
+typedef int (*func_delete_print_queue_plate)(void *agent, PrintQueuePlateDeleteParams params, std::string* http_body);
+typedef int (*func_extract_print_queue_plate)(void *agent, PrintQueuePlateExtractParams params, std::string* http_body);
+typedef int (*func_delete_unavailable_print_queue_plates)(void *agent, PrintQueueUnavailablePlatesDeleteParams params, std::string* http_body);
+typedef int (*func_get_print_queue_model_profile)(void *agent, PrintQueueModelProfileQueryParams params, std::string* http_body);
+typedef int (*func_download_print_queue_config)(void *agent, PrintQueueConfigDownloadParams params, std::string* http_body);
+typedef int (*func_sync_slot_mappings)(void *agent, SlotMappingsSyncParams params, std::string* http_body);
+typedef int (*func_get_soft_match_pending)(void *agent, SoftMatchPendingParams params, std::string* http_body);
+typedef int (*func_post_soft_match_pending)(void *agent, SoftMatchPendingActionParams params, std::string* http_body);
+typedef int (*func_post_device_region)(void *agent, DeviceRegionParams params, std::string* http_body);
+typedef int (*func_get_minors_decisions)(void *agent, const std::vector<std::string>& scene_codes, std::vector<MinorsDecisionResult>* decisions);
+typedef int (*func_get_child_registration_key)(void *agent, std::string* http_body);
 
 typedef bool (*func_check_debug_consistent)(bool is_debug);
 typedef std::string (*func_get_version)(void);
@@ -102,6 +135,7 @@ typedef int (*func_get_camera_url)(void *agent, std::string dev_id, std::functio
 typedef int (*func_get_design_staffpick)(void *agent, int offset, int limit, std::function<void(std::string)> callback);
 typedef int (*func_start_pubilsh)(void *agent, PublishParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, std::string* out);
 typedef int (*func_get_model_publish_url)(void *agent, std::string* url);
+// BBLModelTask (libslic3r/ProjectTask.hpp) is filled in place by the plug-in and must match its layout.
 typedef int (*func_get_subtask)(void *agent, BBLModelTask* task, OnGetSubTaskFn getsub_fn);
 typedef int (*func_get_model_mall_home_url)(void *agent, std::string* url);
 typedef int (*func_get_model_mall_detail_url)(void *agent, std::string* url, std::string id);
@@ -120,28 +154,7 @@ typedef int (*func_get_model_mall_rating_result)(void *agent, int job_id, std::s
 typedef int (*func_get_mw_user_preference)(void *agent, std::function<void(std::string)> callback);
 typedef int (*func_get_mw_user_4ulist)(void *agent, int seed, int limit, std::function<void(std::string)> callback);
 
-typedef std::string (*func_linux_auth_start)(void* agent, std::string login_url);
-typedef std::string (*func_linux_auth_start_v2)(void* agent, std::string login_url, std::string client_version, std::string language, bool dark_mode);
-typedef std::string (*func_linux_auth_status)(void* agent);
-typedef int (*func_linux_auth_cancel)(void* agent);
-typedef std::string (*func_linux_auth_capabilities)();
-typedef std::string (*func_linux_browser_start)(void* agent, std::string url, bool bind_ticket);
-typedef std::string (*func_linux_browser_status)();
-typedef std::string (*func_linux_browser_command)(std::string command_json);
-typedef int (*func_linux_browser_cancel)();
-typedef int (*func_linux_http_get)(std::string url, std::string headers_json, unsigned int* http_status, std::string* body, std::string* error);
-typedef int (*func_linux_http_progress)(void* user, unsigned long long download_total,
-    unsigned long long download_now, unsigned long long upload_total,
-    unsigned long long upload_now, double upload_speed);
-typedef bool (*func_linux_http_cancel)(void* user);
-typedef int (*func_linux_http_request)(std::string method, std::string url, std::string headers_json,
-    std::string request_body, std::string multipart_json, std::string range,
-    unsigned long long max_bytes, long connect_timeout_ms, long timeout_ms,
-    func_linux_http_progress progress_cb, func_linux_http_cancel cancel_cb, void* callback_user,
-    unsigned int* http_status, std::string* response_body, std::string* response_headers,
-    std::string* primary_ip, std::string* error);
-
-// Legacy function pointer types (for older DLL versions)
+// Legacy function pointer types (for the 01.10.01 DLL)
 typedef int (*func_start_print_legacy)(void *agent, PrintParams_Legacy params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, OnWaitFn wait_fn);
 typedef int (*func_start_local_print_with_record_legacy)(void *agent, PrintParams_Legacy params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, OnWaitFn wait_fn);
 typedef int (*func_start_send_gcode_to_sdcard_legacy)(void *agent, PrintParams_Legacy params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, OnWaitFn wait_fn);
@@ -150,10 +163,25 @@ typedef int (*func_start_sdcard_print_legacy)(void* agent, PrintParams_Legacy pa
 typedef int (*func_send_message_legacy)(void* agent, std::string dev_id, std::string json_str, int qos);
 typedef int (*func_send_message_to_printer_legacy)(void* agent, std::string dev_id, std::string json_str, int qos);
 
-// Added by the 02.08.01.52 plugin ABI (null on older plugins).
+// 02.03.00 function pointer types. Only PrintParams differs from the current ABI; send_message
+// and send_message_to_printer already take the flag argument in this series.
+typedef int (*func_start_print_0203)(void *agent, PrintParams_0203 params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, OnWaitFn wait_fn);
+typedef int (*func_start_local_print_with_record_0203)(void *agent, PrintParams_0203 params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, OnWaitFn wait_fn);
+typedef int (*func_start_send_gcode_to_sdcard_0203)(void *agent, PrintParams_0203 params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, OnWaitFn wait_fn);
+typedef int (*func_start_local_print_0203)(void *agent, PrintParams_0203 params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn);
+typedef int (*func_start_sdcard_print_0203)(void* agent, PrintParams_0203 params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn);
+
+// bind() gained dev_model in 02.08.01; the legacy and 02.03.00 series share the older form.
+typedef int (*func_bind_pre0208)(void *agent, std::string dev_ip, std::string dev_id, std::string sec_link, std::string timezone, bool improved, OnUpdateStatusFn update_fn);
+
+// Exported by every supported generation, but only bound here.
 typedef int (*func_set_on_user_login_fn)(void *agent, OnUserLoginFn fn);
 typedef std::string (*func_get_studio_info_url)(void *agent);
+
+// Present since 02.03.00, null on the legacy plugin.
 typedef int (*func_report_consent)(void *agent, std::string expand);
+
+// Added by the 02.08.01.52 plugin ABI (null on older plugins).
 typedef int (*func_get_camera_url_for_golive)(void *agent, std::string dev_id, std::string sdev_id, std::function<void(std::string)> callback);
 typedef int (*func_get_hms_snapshot)(void *agent, std::string& dev_id, std::string& file_name, std::function<void(std::string, int)> callback);
 typedef int (*func_get_filament_spools)(void *agent, FilamentQueryParams params, std::string* http_body);
@@ -183,32 +211,11 @@ class BBLNetworkPlugin {
 public:
     // Singleton access
     static BBLNetworkPlugin& instance();
-
-    static int linux_runtime_http_get(
-        const std::string& url,
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
+    static int linux_runtime_http_get(const std::string& url,
         const std::map<std::string, std::string>& headers,
-        unsigned int* http_status,
-        std::string* body,
-        std::string* error);
-
-    static int linux_runtime_http_request(
-        const std::string& method,
-        const std::string& url,
-        const std::vector<std::string>& header_lines,
-        const std::string& request_body,
-        const std::string& multipart_json,
-        const std::string& range,
-        std::size_t max_bytes,
-        long connect_timeout_ms,
-        long timeout_ms,
-        func_linux_http_progress progress_cb,
-        func_linux_http_cancel cancel_cb,
-        void* callback_user,
-        unsigned int* http_status,
-        std::string* response_body,
-        std::string* response_headers,
-        std::string* primary_ip,
-        std::string* error);
+        unsigned int* http_status, std::string* body, std::string* error);
+#endif
 
     // Delete copy/move
     BBLNetworkPlugin(const BBLNetworkPlugin&) = delete;
@@ -240,29 +247,11 @@ public:
      * Must be called during application shutdown before main() returns.
      */
     static void shutdown();
-    class ModuleCallGuard {
-    public:
-        ModuleCallGuard(ModuleCallGuard&&) = delete;
-        ModuleCallGuard& operator=(ModuleCallGuard&&) = delete;
-        ModuleCallGuard(const ModuleCallGuard&) = delete;
-        ModuleCallGuard& operator=(const ModuleCallGuard&) = delete;
-        ~ModuleCallGuard();
-
-    private:
-        friend class BBLNetworkPlugin;
-        explicit ModuleCallGuard(std::shared_mutex& mutex);
-        std::shared_mutex* m_mutex{nullptr};
-        bool m_active{false};
-    };
-
-    static ModuleCallGuard lock_module_for_call();
 
     /**
      * Check if DLL is currently loaded.
      */
     bool is_loaded() const;
-    int active_source_tunnels() const;
-    int active_forwarder_callbacks() const;
 
     /**
      * Get the plugin version string.
@@ -345,12 +334,13 @@ public:
                         const std::string& attempted_path);
 
     // ========================================================================
-    // Legacy Network Flag
+    // Plug-in ABI Generation
     // ========================================================================
 
     static bool is_legacy_version(const std::string& version) { return version == BAMBU_NETWORK_AGENT_VERSION_LEGACY; }
-    bool use_legacy_network() const { return m_use_legacy_network; }
-    void set_use_legacy_network(bool legacy) { m_use_legacy_network = legacy; }
+    // The generation the loaded library speaks - what every call must dispatch on.
+    NetworkAbi network_abi() const { return m_network_abi; }
+    bool use_legacy_network() const { return m_network_abi == NetworkAbi::Legacy; }
 
     // ========================================================================
     // Function Pointer Accessors
@@ -465,7 +455,27 @@ public:
     func_delete_filament_spools get_delete_filament_spools() const { return m_delete_filament_spools; }
     func_get_filament_config get_get_filament_config() const { return m_get_filament_config; }
     func_sync_ams_filaments get_sync_ams_filaments() const { return m_sync_ams_filaments; }
-
+    func_start_print_queue_task get_start_print_queue_task() const { return m_start_print_queue_task; }
+    func_upload_print_queue_content get_upload_print_queue_content() const { return m_upload_print_queue_content; }
+    func_create_print_queue_project get_create_print_queue_project() const { return m_create_print_queue_project; }
+    func_get_print_queue_projects get_get_print_queue_projects() const { return m_get_print_queue_projects; }
+    func_update_print_queue_project get_update_print_queue_project() const { return m_update_print_queue_project; }
+    func_sort_print_queue_project get_sort_print_queue_project() const { return m_sort_print_queue_project; }
+    func_delete_print_queue_project get_delete_print_queue_project() const { return m_delete_print_queue_project; }
+    func_update_print_queue_plate get_update_print_queue_plate() const { return m_update_print_queue_plate; }
+    func_sort_print_queue_plate get_sort_print_queue_plate() const { return m_sort_print_queue_plate; }
+    func_delete_print_queue_plate get_delete_print_queue_plate() const { return m_delete_print_queue_plate; }
+    func_extract_print_queue_plate get_extract_print_queue_plate() const { return m_extract_print_queue_plate; }
+    func_delete_unavailable_print_queue_plates get_delete_unavailable_print_queue_plates() const { return m_delete_unavailable_print_queue_plates; }
+    func_get_print_queue_model_profile get_get_print_queue_model_profile() const { return m_get_print_queue_model_profile; }
+    func_download_print_queue_config get_download_print_queue_config() const { return m_download_print_queue_config; }
+    func_sync_slot_mappings get_sync_slot_mappings() const { return m_sync_slot_mappings; }
+    func_get_soft_match_pending get_get_soft_match_pending() const { return m_get_soft_match_pending; }
+    func_post_soft_match_pending get_post_soft_match_pending() const { return m_post_soft_match_pending; }
+    func_post_device_region get_post_device_region() const { return m_post_device_region; }
+    func_get_minors_decisions get_get_minors_decisions() const { return m_get_minors_decisions; }
+    func_get_child_registration_key get_get_child_registration_key() const { return m_get_child_registration_key; }
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
     func_linux_auth_start get_linux_auth_start() const { return m_linux_auth_start; }
     func_linux_auth_start_v2 get_linux_auth_start_v2() const { return m_linux_auth_start_v2; }
     func_linux_auth_status get_linux_auth_status() const { return m_linux_auth_status; }
@@ -475,22 +485,25 @@ public:
     func_linux_browser_status get_linux_browser_status() const { return m_linux_browser_status; }
     func_linux_browser_command get_linux_browser_command() const { return m_linux_browser_command; }
     func_linux_browser_cancel get_linux_browser_cancel() const { return m_linux_browser_cancel; }
+#endif
 
     // ========================================================================
-    // Legacy Helper
+    // ABI Conversion Helpers
     // ========================================================================
 
+    // Both move out of `param`, so convert only inside the branch that will actually run.
     static PrintParams_Legacy as_legacy(PrintParams& param);
+    static PrintParams_0203 as_0203(PrintParams& param);
 
 private:
+    // Singleton instance pointer (heap-allocated for explicit lifetime control)
+    static BBLNetworkPlugin* s_instance;
+
     BBLNetworkPlugin();
     ~BBLNetworkPlugin();
 
     void load_all_function_pointers();
     void clear_all_function_pointers();
-    int unload_unlocked();
-    void* create_agent_unlocked(const std::string& log_dir);
-    int destroy_agent_unlocked();
 
     // Module handles
 #if defined(_MSC_VER) || defined(_WIN32)
@@ -507,8 +520,8 @@ private:
     // Load error state
     NetworkLibraryLoadError m_load_error;
 
-    // Legacy network compatibility flag
-    bool m_use_legacy_network{false};
+    // ABI generation of the currently loaded library
+    NetworkAbi m_network_abi{NetworkAbi::Unsupported};
 
     // Function pointers
     func_check_debug_consistent m_check_debug_consistent{nullptr};
@@ -620,6 +633,27 @@ private:
     func_delete_filament_spools m_delete_filament_spools{nullptr};
     func_get_filament_config m_get_filament_config{nullptr};
     func_sync_ams_filaments m_sync_ams_filaments{nullptr};
+    func_start_print_queue_task m_start_print_queue_task{nullptr};
+    func_upload_print_queue_content m_upload_print_queue_content{nullptr};
+    func_create_print_queue_project m_create_print_queue_project{nullptr};
+    func_get_print_queue_projects m_get_print_queue_projects{nullptr};
+    func_update_print_queue_project m_update_print_queue_project{nullptr};
+    func_sort_print_queue_project m_sort_print_queue_project{nullptr};
+    func_delete_print_queue_project m_delete_print_queue_project{nullptr};
+    func_update_print_queue_plate m_update_print_queue_plate{nullptr};
+    func_sort_print_queue_plate m_sort_print_queue_plate{nullptr};
+    func_delete_print_queue_plate m_delete_print_queue_plate{nullptr};
+    func_extract_print_queue_plate m_extract_print_queue_plate{nullptr};
+    func_delete_unavailable_print_queue_plates m_delete_unavailable_print_queue_plates{nullptr};
+    func_get_print_queue_model_profile m_get_print_queue_model_profile{nullptr};
+    func_download_print_queue_config m_download_print_queue_config{nullptr};
+    func_sync_slot_mappings m_sync_slot_mappings{nullptr};
+    func_get_soft_match_pending m_get_soft_match_pending{nullptr};
+    func_post_soft_match_pending m_post_soft_match_pending{nullptr};
+    func_post_device_region m_post_device_region{nullptr};
+    func_get_minors_decisions m_get_minors_decisions{nullptr};
+    func_get_child_registration_key m_get_child_registration_key{nullptr};
+#if defined(ORCASTUDIO_LINUX_RUNTIME)
     func_linux_auth_start m_linux_auth_start{nullptr};
     func_linux_auth_start_v2 m_linux_auth_start_v2{nullptr};
     func_linux_auth_status m_linux_auth_status{nullptr};
@@ -629,6 +663,7 @@ private:
     func_linux_browser_status m_linux_browser_status{nullptr};
     func_linux_browser_command m_linux_browser_command{nullptr};
     func_linux_browser_cancel m_linux_browser_cancel{nullptr};
+#endif
 };
 
 } // namespace Slic3r

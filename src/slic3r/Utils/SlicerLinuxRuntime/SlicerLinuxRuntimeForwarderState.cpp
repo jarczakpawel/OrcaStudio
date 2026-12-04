@@ -1,4 +1,5 @@
 #include "SlicerLinuxRuntimeForwarderState.hpp"
+#include "SlicerLinuxRuntimeEventPump.hpp"
 #include "SlicerLinuxRuntimeRpcClient.hpp"
 
 #include <functional>
@@ -38,7 +39,7 @@ private:
     std::function<void()> m_fn;
 };
 
-void run_or_queue(const BBL::QueueOnMainFn& queue_on_main, std::function<void()> fn)
+void run_or_queue(const Slic3r::QueueOnMainFn& queue_on_main, std::function<void()> fn)
 {
     if (!fn)
         return;
@@ -50,11 +51,36 @@ void run_or_queue(const BBL::QueueOnMainFn& queue_on_main, std::function<void()>
     }
 }
 
+template <typename Fn>
+void run_job_callback(const std::shared_ptr<RuntimeJobState>& job, Fn&& fn)
+{
+    {
+        std::lock_guard<std::mutex> lock(job->callback_mutex);
+        if (job->closed)
+            return;
+        ++job->active_callbacks;
+    }
+    try {
+        fn();
+    } catch (...) {
+    }
+    {
+        std::lock_guard<std::mutex> lock(job->callback_mutex);
+        --job->active_callbacks;
+    }
+    job->callback_cv.notify_all();
+}
+
 void stop_job_threads(const std::shared_ptr<RuntimeJobState>& job)
 {
     if (!job)
         return;
 
+    {
+        std::unique_lock<std::mutex> lock(job->callback_mutex);
+        job->closed = true;
+        job->callback_cv.wait(lock, [&job] { return job->active_callbacks == 0; });
+    }
     job->stop_cancel_watch = true;
     if (job->cancel_watch.joinable())
         job->cancel_watch.join();
@@ -319,8 +345,8 @@ void dispatch_agent_event(std::int64_t remote_handle, const std::string& name, c
     RuntimeAgent* agent = lease.get();
 
     if (name == "on_ssdp_msg") {
-        BBL::OnMsgArrivedFn cb;
-        BBL::QueueOnMainFn queue;
+        Slic3r::OnMsgArrivedFn cb;
+        Slic3r::QueueOnMainFn queue;
         {
             std::lock_guard<std::mutex> lock(agent->state_mutex);
             cb = agent->on_ssdp_msg;
@@ -333,8 +359,8 @@ void dispatch_agent_event(std::int64_t remote_handle, const std::string& name, c
     if (name == "on_user_login") {
         const int online_login = payload.value("online_login", 0);
         const bool login = payload.value("login", false);
-        BBL::OnUserLoginFn cb;
-        BBL::QueueOnMainFn queue;
+        Slic3r::OnUserLoginFn cb;
+        Slic3r::QueueOnMainFn queue;
         {
             std::lock_guard<std::mutex> lock(agent->state_mutex);
             agent->logged_in = login;
@@ -345,8 +371,8 @@ void dispatch_agent_event(std::int64_t remote_handle, const std::string& name, c
         return;
     }
     if (name == "on_printer_connected") {
-        BBL::OnPrinterConnectedFn cb;
-        BBL::QueueOnMainFn queue;
+        Slic3r::OnPrinterConnectedFn cb;
+        Slic3r::QueueOnMainFn queue;
         {
             std::lock_guard<std::mutex> lock(agent->state_mutex);
             cb = agent->on_printer_connected;
@@ -359,8 +385,8 @@ void dispatch_agent_event(std::int64_t remote_handle, const std::string& name, c
     if (name == "on_server_connected") {
         const int return_code = payload.value("return_code", 0);
         const int reason_code = payload.value("reason_code", 0);
-        BBL::OnServerConnectedFn cb;
-        BBL::QueueOnMainFn queue;
+        Slic3r::OnServerConnectedFn cb;
+        Slic3r::QueueOnMainFn queue;
         {
             std::lock_guard<std::mutex> lock(agent->state_mutex);
             agent->server_connected = return_code == 0;
@@ -371,8 +397,8 @@ void dispatch_agent_event(std::int64_t remote_handle, const std::string& name, c
         return;
     }
     if (name == "on_http_error") {
-        BBL::OnHttpErrorFn cb;
-        BBL::QueueOnMainFn queue;
+        Slic3r::OnHttpErrorFn cb;
+        Slic3r::QueueOnMainFn queue;
         {
             std::lock_guard<std::mutex> lock(agent->state_mutex);
             cb = agent->on_http_error;
@@ -384,8 +410,8 @@ void dispatch_agent_event(std::int64_t remote_handle, const std::string& name, c
         return;
     }
     if (name == "on_subscribe_failure") {
-        BBL::GetSubscribeFailureFn cb;
-        BBL::QueueOnMainFn queue;
+        Slic3r::GetSubscribeFailureFn cb;
+        Slic3r::QueueOnMainFn queue;
         {
             std::lock_guard<std::mutex> lock(agent->state_mutex);
             cb = agent->on_subscribe_failure;
@@ -396,7 +422,7 @@ void dispatch_agent_event(std::int64_t remote_handle, const std::string& name, c
         return;
     }
     if (name == "callback.get_country_code") {
-        BBL::GetCountryCodeFn cb;
+        Slic3r::GetCountryCodeFn cb;
         std::string fallback;
         {
             std::lock_guard<std::mutex> lock(agent->state_mutex);
@@ -408,8 +434,8 @@ void dispatch_agent_event(std::int64_t remote_handle, const std::string& name, c
         return;
     }
     if (name == "on_message" || name == "on_user_message" || name == "on_local_message") {
-        BBL::OnMessageFn cb;
-        BBL::QueueOnMainFn queue;
+        Slic3r::OnMessageFn cb;
+        Slic3r::QueueOnMainFn queue;
         {
             std::lock_guard<std::mutex> lock(agent->state_mutex);
             cb = name == "on_message" ? agent->on_message :
@@ -422,8 +448,8 @@ void dispatch_agent_event(std::int64_t remote_handle, const std::string& name, c
         return;
     }
     if (name == "on_local_connect") {
-        BBL::OnLocalConnectedFn cb;
-        BBL::QueueOnMainFn queue;
+        Slic3r::OnLocalConnectedFn cb;
+        Slic3r::QueueOnMainFn queue;
         {
             std::lock_guard<std::mutex> lock(agent->state_mutex);
             cb = agent->on_local_connect;
@@ -436,8 +462,8 @@ void dispatch_agent_event(std::int64_t remote_handle, const std::string& name, c
         return;
     }
     if (name == "on_server_error") {
-        BBL::OnServerErrFn cb;
-        BBL::QueueOnMainFn queue;
+        Slic3r::OnServerErrFn cb;
+        Slic3r::QueueOnMainFn queue;
         {
             std::lock_guard<std::mutex> lock(agent->state_mutex);
             cb = agent->on_server_error;
@@ -449,19 +475,13 @@ void dispatch_agent_event(std::int64_t remote_handle, const std::string& name, c
         return;
     }
 
-    BBL::QueueOnMainFn queue;
-    {
-        std::lock_guard<std::mutex> lock(agent->state_mutex);
-        queue = agent->queue_on_main;
-    }
     if (name == "job.update_status") {
         auto job = find_job_state(agent, payload.value("job_id", 0LL));
         if (job && job->on_update_status) {
             const int status = payload.value("status", 0);
             const int code = payload.value("code", 0);
             const auto msg = payload.value("msg", std::string());
-            auto cb = job->on_update_status;
-            run_or_queue(queue, [cb, status, code, msg] { cb(status, code, msg); });
+            run_job_callback(job, [&job, status, code, &msg] { job->on_update_status(status, code, msg); });
         }
         return;
     }
@@ -469,8 +489,7 @@ void dispatch_agent_event(std::int64_t remote_handle, const std::string& name, c
         auto job = find_job_state(agent, payload.value("job_id", 0LL));
         if (job && job->on_progress) {
             const int progress = payload.value("progress", 0);
-            auto cb = job->on_progress;
-            run_or_queue(queue, [cb, progress] { cb(progress); });
+            run_job_callback(job, [&job, progress] { job->on_progress(progress); });
         }
         return;
     }
@@ -481,7 +500,7 @@ void dispatch_agent_event(std::int64_t remote_handle, const std::string& name, c
             std::map<std::string, std::string> info;
             for (auto it = payload["info"].begin(); it != payload["info"].end(); ++it)
                 info[it.key()] = it.value().is_string() ? it.value().get<std::string>() : it.value().dump();
-            reply = job->on_check(info);
+            run_job_callback(job, [&job, &info, &reply] { reply = job->on_check(info); });
         }
         RpcClient::instance().invoke_void("runtime.job_wait_reply", {{"job_id", payload.value("job_id", 0LL)}, {"request_id", payload.value("request_id", 0LL)}, {"reply", reply}});
         return;
@@ -525,7 +544,7 @@ void dispatch_agent_event(std::int64_t remote_handle, const std::string& name, c
     if (name == "job.complete") {
         auto job = find_job_state(agent, payload.value("job_id", 0LL));
         if (job && job->out_string && payload.contains("out"))
-            *job->out_string = payload.value("out", std::string());
+            run_job_callback(job, [&job, &payload] { *job->out_string = payload.value("out", std::string()); });
     }
 }
 
@@ -653,6 +672,7 @@ void unregister_job_state(RuntimeAgent* agent, std::int64_t job_id)
 {
     if (!agent)
         return;
+    EventPump::instance().wait_for_idle_poll();
     std::shared_ptr<RuntimeJobState> job;
     {
         std::lock_guard<std::mutex> lock(agent->jobs_mutex);

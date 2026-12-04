@@ -1,12 +1,25 @@
 #ifndef slic3r_UpgradePanel_hpp_
 #define slic3r_UpgradePanel_hpp_
 
+#include "slic3r/GUI/wxExtensions.hpp"
+#include <wx/anybutton.h>
+#include <wx/event.h>
+#include <wx/gdicmn.h>
+#include <wx/dynarray.h>
+#include <vector>
+#include <string>
+#include "slic3r/GUI/DeviceCore/DevFirmware.h"
+#include "slic3r/GUI/DeviceCore/DevDefs.h"
 #include <wx/panel.h>
 #include <slic3r/GUI/Widgets/Button.hpp>
 #include "Widgets/ProgressBar.hpp"
 #include <slic3r/GUI/DeviceManager.hpp>
 #include <slic3r/GUI/Widgets/ScrolledWindow.hpp>
 #include <slic3r/GUI/StatusPanel.hpp>
+#include <wx/string.h>
+#include <wx/sizer.h>
+#include <wx/scrolwin.h>
+#include <wx/statline.h>
 #include "ReleaseNote.hpp"
 
 namespace Slic3r {
@@ -39,27 +52,26 @@ public:
 class AmsPanel : public wxPanel
 {
 public:
-    wxStaticText* m_staticText_ams_model_id;
-    wxStaticText* m_staticText_ams;
-    wxStaticText* m_staticText_ams_sn_val;
-    wxStaticText* m_staticText_ams_ver_val;
-    wxStaticText* m_staticText_beta_version;
-    wxStaticBitmap* m_ams_new_version_img;
+    wxStaticText *m_staticText_ams_model_id;
+    wxStaticText *m_staticText_ams;
+    wxStaticText *m_staticText_ams_sn_val;
+    wxStaticText *m_staticText_ams_ver_val;
+    wxStaticText *m_staticText_beta_version;
+    wxStaticBitmap *m_ams_new_version_img;
     ScalableBitmap upgrade_green_icon;
-
     wxStaticText* m_fw_link_lbl = nullptr;
     wxStaticText* m_fw_link = nullptr;
     wxString m_fw_url;
     wxStaticText* m_fw_status_lbl = nullptr;
     wxStaticText* m_fw_status = nullptr;
 
-    AmsPanel(wxWindow* parent,
-             wxWindowID id = wxID_ANY,
-             const wxPoint& pos = wxDefaultPosition,
-             const wxSize& size = wxDefaultSize,
-             long style = wxTAB_TRAVERSAL,
-             const wxString& name = wxEmptyString);
-    ~AmsPanel() override;
+    AmsPanel(wxWindow *      parent,
+                     wxWindowID      id    = wxID_ANY,
+                     const wxPoint & pos   = wxDefaultPosition,
+                     const wxSize &  size  = wxDefaultSize,
+                     long            style = wxTAB_TRAVERSAL,
+                     const wxString &name  = wxEmptyString);
+    ~AmsPanel();
 
     void msw_rescale();
 };
