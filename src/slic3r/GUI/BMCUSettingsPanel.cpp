@@ -228,12 +228,15 @@ std::string bmcu_p2s_manual_macro(bool load)
 {
     if (load)
         return "G90\nG28 X\nG1 X55 F21000\nG1 Y255\nG1 Y270 F3000\nM400\n"
-            "M104 S{{temperature}}\nM109 S{{temperature}}\n{{bmcu_load}}\nM400 S{{load_wait_s}}\n"
-            "M83\nG1 X67 F1000\nG1 Y270 F1000\nG1 E30 F180\nM400\n"
+            "M106 P1 S0\nM104 S{{temperature}}\nM109 S{{temperature}}\n{{bmcu_load}}\n"
+            "M400 S{{load_wait_s}}\nM83\nG92 E0\n"
+            "G1 X67 F1000\nG1 Y270 F1000\nG1 E30 F180\nM400\n"
             "G1 X70 F15000\nG1 X45 F15000\nG1 X70 F15000\nG1 X45 F15000\n"
-            "G1 X55 F15000\nG1 Y255 F15000\nG1 Y270 F15000\n"
+            "G1 X70 F15000\nG1 X45 F15000\nG1 X55 F15000\n"
+            "G1 Y255 F15000\nG1 Y270 F15000\nG1 Y255 F15000\nG1 Y270 F15000\n"
             "G1 X70 F5000\nG1 X90 F3000\nG1 Y255 F4000\nG1 X100 F5000\n"
-            "G1 Y270 F5000\nG1 X70 F10000\n{{bmcu_on_use}}\n";
+            "G1 Y270 F5000\nG1 X70 F10000\nG1 X100 F5000\nG1 X70 F10000\n"
+            "G1 X100 F5000\nG1 X165 F15000\nG1 Y256\nM400\n{{bmcu_on_use}}\n";
     return "G90\nG1 X55 F21000\nG1 Y255\nG1 Y270 F3000\n"
         "{{bmcu_before_pull_back}}\nM400 S3\nM400 U1\n{{bmcu_pull_back}}\n"
         "M400 S{{retract_wait_s}}\n{{bmcu_stop}}\n";
