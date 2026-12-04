@@ -260,6 +260,14 @@ int BBLNetworkPlugin::linux_runtime_http_get(const std::string& url,
         } else if (error) {
             *error = "Linux runtime HTTP export is missing";
         }
+        using shutdown_fn = void (*)();
+#if defined(_MSC_VER) || defined(_WIN32)
+        auto shutdown_forwarder = reinterpret_cast<shutdown_fn>(GetProcAddress(module, "slicer_linux_runtime_forwarder_shutdown"));
+#else
+        auto shutdown_forwarder = reinterpret_cast<shutdown_fn>(dlsym(module, "slicer_linux_runtime_forwarder_shutdown"));
+#endif
+        if (shutdown_forwarder && !instance().is_loaded())
+            shutdown_forwarder();
 #if defined(_MSC_VER) || defined(_WIN32)
         FreeLibrary(module);
 #else
