@@ -30,7 +30,7 @@ if ([string]::IsNullOrWhiteSpace($Distro)) {
 }
 
 if ([string]::IsNullOrWhiteSpace($Distro)) {
-    $Distro = 'slicer-linux-runtime'
+    $Distro = 'OrcaStudio-LinuxRuntime'
 }
 
 $escapedIp = $PrinterIp.Replace("'", "'\\''")
