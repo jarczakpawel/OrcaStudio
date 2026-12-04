@@ -32930,3 +32930,12 @@ msgstr "Online macro ready to copy."
 
 msgid "Macro download failed."
 msgstr "Macro download failed."
+
+msgid "Prepared"
+msgstr "Prepared"
+
+msgid "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
+msgstr "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
+
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
+msgstr "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."

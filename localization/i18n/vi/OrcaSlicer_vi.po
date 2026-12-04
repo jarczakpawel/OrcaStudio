@@ -40154,3 +40154,12 @@ msgstr "Macro trực tuyến sẵn sàng để sao chép."
 
 msgid "Macro download failed."
 msgstr "Không thể tải macro."
+
+msgid "Prepared"
+msgstr "Đã chuẩn bị"
+
+msgid "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
+msgstr "Không có macro mặc định cho máy in này. Hãy thêm macro LOAD và UNLOAD trong phần Nâng cao."
+
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
+msgstr "Đã định nghĩa LOAD, cắt và UNLOAD cho A1/A1 mini và P1/X1. Đã thử trên phần cứng: A1 mini. BMCU sử dụng F2/F3."

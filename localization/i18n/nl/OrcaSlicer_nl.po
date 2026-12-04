@@ -41403,3 +41403,12 @@ msgstr "Online-macro klaar om te kopiëren."
 
 msgid "Macro download failed."
 msgstr "Download van macro mislukt."
+
+msgid "Prepared"
+msgstr "Voorbereid"
+
+msgid "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
+msgstr "Geen standaardmacro's voor deze printer. Voeg eigen LOAD- en UNLOAD-macro's toe onder Geavanceerd."
+
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
+msgstr "LOAD, snijden en UNLOAD zijn ingesteld voor A1/A1 mini en P1/X1. Op hardware getest: A1 mini. BMCU gebruikt F2/F3."

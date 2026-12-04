@@ -2,13 +2,13 @@
   "schema": 1,
   "model_id": "BL-P001",
   "model": "X1 Carbon",
-  "revision": 2,
-  "status": "experimental",
+  "revision": 3,
+  "status": "prepared",
   "verified": false,
   "phases": {
-    "load": "experimental",
-    "cut": "experimental",
-    "unload": "experimental"
+    "load": "prepared",
+    "cut": "prepared",
+    "unload": "prepared"
   },
   "source_urls": [
     "https://forum.bambulab.com/t/bambu-lab-x1-specific-g-code/666/18",

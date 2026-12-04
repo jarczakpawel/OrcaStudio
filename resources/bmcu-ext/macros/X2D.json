@@ -2,27 +2,17 @@
   "schema": 1,
   "model_id": "N6",
   "model": "X2D",
-  "revision": 1,
-  "status": "feeder_only",
+  "revision": 2,
+  "status": "pending",
   "verified": false,
   "phases": {
-    "load": "feeder_only",
+    "load": "unavailable",
     "cut": "unavailable",
-    "unload": "feeder_only"
+    "unload": "unavailable"
   },
   "source_urls": [
     "https://github.com/EmirhanSyl/layer-rescue"
   ],
-  "load": [
-    "{{bmcu_load}}",
-    "M400 S{{load_wait_s}}",
-    "{{bmcu_on_use}}"
-  ],
-  "unload": [
-    "{{bmcu_before_pull_back}}",
-    "M400 S3",
-    "{{bmcu_pull_back}}",
-    "M400 S{{retract_wait_s}}",
-    "{{bmcu_stop}}"
-  ]
+  "load": [],
+  "unload": []
 }

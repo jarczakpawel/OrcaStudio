@@ -2,13 +2,13 @@
   "schema": 1,
   "model_id": "C12",
   "model": "P1S",
-  "revision": 2,
-  "status": "experimental",
+  "revision": 3,
+  "status": "prepared",
   "verified": false,
   "phases": {
-    "load": "experimental",
+    "load": "prepared",
     "cut": "community_verified",
-    "unload": "experimental"
+    "unload": "prepared"
   },
   "source_urls": [
     "https://gist.github.com/qmcree/66c07b6613bbc5a42960586c3cfa7176",

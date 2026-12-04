@@ -2,13 +2,13 @@
   "schema": 1,
   "model_id": "N2S",
   "model": "A1",
-  "revision": 2,
-  "status": "experimental",
+  "revision": 3,
+  "status": "prepared",
   "verified": false,
   "phases": {
-    "load": "experimental",
+    "load": "prepared",
     "cut": "community_verified",
-    "unload": "experimental"
+    "unload": "prepared"
   },
   "source_urls": [
     "https://github.com/avatorl/bambu-a1-g-code/blob/main/change-filament/a1-manual-filament-change-v3.gcode"

@@ -248,8 +248,8 @@ nlohmann::json bmcu_model_profile(const std::string& model_id)
         auto profile = bmcu_read_json(filename);
         if (profile.is_object() && bmcu_json_int(profile, "schema") == 1 &&
             bmcu_json_string(profile, "model_id") == model_id &&
-            profile.contains("load") && profile["load"].is_array() && !profile["load"].empty() &&
-            profile.contains("unload") && profile["unload"].is_array() && !profile["unload"].empty())
+            profile.contains("load") && profile["load"].is_array() &&
+            profile.contains("unload") && profile["unload"].is_array())
             return profile;
     }
     return {};
@@ -291,75 +291,11 @@ std::string bmcu_macro_lines(const nlohmann::json& macro)
     return lines;
 }
 
-std::string bmcu_builtin_macro(const std::string& model_id, bool load)
-{
-    const bool feeder_only = bmcu_test_feeder_only(model_id);
-    const bool corexy = bmcu_test_corexy(model_id);
-    const bool a1 = model_id == "N2S";
-    if (load) {
-        if (feeder_only)
-            return "{{bmcu_load}}\nM400 S{{load_wait_s}}\n{{bmcu_on_use}}\n";
-        return std::string(corexy ? "G1 X65 Y265 F12000\n" :
-                            a1 ? "G1 X-48.2 F3000\n" : "G1 X-13.5 F3000\n") +
-            "M104 S{{temperature}}\nM109 S{{temperature}}\n{{bmcu_keepalive}}\n{{bmcu_load}}\n"
-            "M400 S{{load_wait_s}}\nM83\nG1 E10 F180\nG1 E10 F180\nG1 E10 F180\nM400 S3\n{{bmcu_on_use}}\n";
-    }
-    if (feeder_only)
-        return "{{bmcu_before_pull_back}}\nM400 S3\n{{bmcu_pull_back}}\nM400 S{{retract_wait_s}}\n{{bmcu_stop}}\n";
-    const std::string cutter = corexy ?
-        "G1 X70 Y245 F21000\nG1 Y265 F3000\nG1 X90 F3000\nG1 Y255 F4000\n"
-        "G1 X100 F5000\nG1 X120 F15000\nG1 X20 Y50 F21000\nG1 Y-3\n"
-        "G1 X5 F300\nG1 X20 F12000\nM400\nM83\nG1 E-13.5 F900\nM400\n"
-        : a1 ?
-        "G28 X\nG1 X257 F18000\nG1 X283 F400\nG1 X257 F6000\nM400\n"
-        "G1 X-28.5 F18000\nG1 X-48.2 F3000\nG1 X-28.5 F18000\n"
-        "G1 X-48.2 F3000\nG1 X-28.5 F18000\nM400\nM83\nG1 E-13.5 F900\nM400\n"
-        : "G28 X\nG1 X185 F18000\nM17 S\nM400\nM17 X1\nG1 X197 F400\n"
-          "G1 X185 F500\nM400\nM17 R\nM83\nG1 E-13.5 F900\nM400\n";
-    return "{{bmcu_before_pull_back}}\n" + cutter +
-        "{{bmcu_pull_back}}\nM400 S{{retract_wait_s}}\n{{bmcu_stop}}\n";
-}
-
 std::string bmcu_default_macro(const std::string& model_id, bool load)
 {
     const auto profile = bmcu_model_profile(model_id);
-    if (profile.contains(load ? "load" : "unload")) {
-        const auto macro = bmcu_macro_lines(profile[load ? "load" : "unload"]);
-        if (!macro.empty()) return macro;
-    }
-    return bmcu_builtin_macro(model_id, load);
-}
-
-std::string bmcu_p2s_builtin_manual_macro(bool load)
-{
-    if (load)
-        return "G90\nG28 X\nG1 X55 F21000\nG1 Y255\nG1 Y270 F3000\nM400\n"
-            "M106 P1 S0\nM104 S{{temperature}}\nM109 S{{temperature}}\n{{bmcu_load}}\n"
-            "M400 S{{load_wait_s}}\nM83\nG92 E0\n"
-            "G1 X67 F1000\nG1 Y270 F1000\nG1 E30 F180\nM400\n"
-            "G1 X70 F15000\nG1 X45 F15000\nG1 X70 F15000\nG1 X45 F15000\n"
-            "G1 X70 F15000\nG1 X45 F15000\nG1 X55 F15000\n"
-            "G1 Y255 F15000\nG1 Y270 F15000\nG1 Y255 F15000\nG1 Y270 F15000\n"
-            "G1 X70 F5000\nG1 X90 F3000\nG1 Y255 F4000\nG1 X100 F5000\n"
-            "G1 Y270 F5000\nG1 X70 F10000\nG1 X100 F5000\nG1 X70 F10000\n"
-            "G1 X100 F5000\nG1 X165 F15000\nG1 Y256\nM400\n{{bmcu_on_use}}\n";
-    return "G90\nG1 X55 F21000\nG1 Y255\nG1 Y270 F3000\n"
-        "{{bmcu_before_pull_back}}\nM400 S3\nM400 U1\n{{bmcu_pull_back}}\n"
-        "M400 S{{retract_wait_s}}\n{{bmcu_stop}}\n";
-}
-
-std::string bmcu_p2s_manual_macro(bool load)
-{
-    const auto profile = bmcu_model_profile("N7");
-    if (profile.contains("templates") && profile["templates"].is_object() &&
-        profile["templates"].contains("manual_cut") && profile["templates"]["manual_cut"].is_object()) {
-        const auto& manual = profile["templates"]["manual_cut"];
-        if (manual.contains(load ? "load" : "unload")) {
-            const auto macro = bmcu_macro_lines(manual[load ? "load" : "unload"]);
-            if (!macro.empty()) return macro;
-        }
-    }
-    return bmcu_p2s_builtin_manual_macro(load);
+    if (!profile.is_object() || profile.empty()) return {};
+    return bmcu_macro_lines(profile[load ? "load" : "unload"]);
 }
 
 std::string bmcu_saved_macro(const std::string& serial, const std::string& model_id, int unit, bool load)
@@ -680,6 +616,7 @@ public:
                         return _L("Missing");
                     const std::string state = bmcu_json_string(profile["phases"], key);
                     if (state == "verified" || state == "hardware_tested") return _L("Hardware tested");
+                    if (state == "prepared") return _L("Prepared");
                     if (state == "community_verified") return _L("Community confirmed");
                     if (state == "experimental") return _L("Experimental");
                     if (state == "manual") return _L("Manual");
@@ -703,6 +640,8 @@ public:
                         remote_version = online_revision > 0 ? wxString::Format("%d", online_revision) : "-";
                         const std::string state = bmcu_json_string(remote, "status");
                         remote_status = bmcu_json_bool(remote, "verified") ? _L("Verified") :
+                            state == "prepared" ? _L("Prepared") :
+                            state == "pending" ? _L("Unavailable") :
                             state == "experimental" ? _L("Experimental") :
                             state == "manual_cut" ? _L("Manual cut") :
                             state == "feeder_only" ? _L("Feeder only") : _L("Unavailable");
@@ -1223,13 +1162,10 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     m_macro_reset = new wxButton(m_advanced_panel, wxID_ANY, _L("Restore default macros"));
     m_macro_preview = new wxButton(m_advanced_panel, wxID_ANY, _L("Preview default macros"));
     m_macro_catalog = new wxButton(m_advanced_panel, wxID_ANY, _L("Printer macro catalog"));
-    m_macro_p2s = new wxButton(m_advanced_panel, wxID_ANY, _L("P2S - BMCU unload with manual cut"));
-    m_macro_p2s->Hide();
     macro_buttons->Add(m_macro_save, 0, wxRIGHT, FromDIP(10));
     macro_buttons->Add(m_macro_reset, 0, wxRIGHT, FromDIP(10));
     macro_buttons->Add(m_macro_preview, 0, wxRIGHT, FromDIP(10));
     macro_buttons->Add(m_macro_catalog, 0, wxRIGHT, FromDIP(10));
-    macro_buttons->Add(m_macro_p2s);
     advanced->Add(macro_buttons, 0, wxBOTTOM, FromDIP(10));
     m_advanced_panel->SetSizer(advanced);
     layout->Add(m_advanced_panel, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
@@ -1238,11 +1174,6 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
         m_advanced_panel->Show(!m_advanced_panel->IsShown());
         Layout();
         FitInside();
-    });
-    m_macro_p2s->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-        m_macro_load->ChangeValue(wxString::FromUTF8(bmcu_p2s_manual_macro(true)));
-        m_macro_unload->ChangeValue(wxString::FromUTF8(bmcu_p2s_manual_macro(false)));
-        m_status->SetLabel(_L("P2S template loaded but not saved. UNLOAD pauses only for cutting or releasing filament at the toolhead; BMCU performs the retraction without manual pulling."));
     });
     m_macro_catalog->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         auto* manager = wxGetApp().getDeviceManager();
@@ -1635,8 +1566,8 @@ void BMCUSettingsPanel::UpdateTestControls()
     const wxString scope = custom
         ? _L("Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified.")
         : device && bmcu_test_feeder_only(device->printer_type)
-        ? _L("BMCU feeder-only test: channels F2/F3 are fed and retracted without heating, cutting or loading the printer toolhead. Full automatic toolhead loading is not supported on this model yet.")
-        : _L("Experimental full-path test for A1/A1 mini and P1/X1 printers. Physical cutting and toolhead extrusion are included. Only BMCU channels F2/F3 are supported.");
+        ? _L("No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced.")
+        : _L("LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3.");
     if (m_test_scope->GetLabel() != scope) {
         m_test_scope->SetLabel(scope);
         m_test_scope->Wrap(FromDIP(860));
@@ -1653,9 +1584,12 @@ void BMCUSettingsPanel::UpdateTestControls()
     m_stage2_second->Enable(configured);
     m_stage1_distance->Enable(configured);
     m_stage2_wait->Enable(configured);
-    m_stage1_test->Enable(ready && first);
+    const bool has_macros = device &&
+        !bmcu_saved_macro(m_serial, device->printer_type, unit, true).empty() &&
+        !bmcu_saved_macro(m_serial, device->printer_type, unit, false).empty();
+    m_stage1_test->Enable(ready && first && has_macros);
     m_stage1_confirm->Enable(ready && m_stage1_sent[unit]);
-    m_stage2_test->Enable(ready && second);
+    m_stage2_test->Enable(ready && second && has_macros);
     const bool editable = !m_sending && m_supported && !m_serial.empty();
     m_macro_load->Enable(editable);
     m_macro_unload->Enable(editable);
@@ -1663,14 +1597,7 @@ void BMCUSettingsPanel::UpdateTestControls()
     m_macro_reset->Enable(editable);
     m_macro_preview->Enable(editable);
     m_macro_catalog->Enable(true);
-    m_macro_p2s->Enable(editable);
-    const bool p2s = device && device->get_dev_id() == m_serial && device->printer_type == "N7";
-    if (m_macro_p2s->IsShown() != p2s) {
-        m_macro_p2s->Show(p2s);
-        m_advanced_panel->Layout();
-        Layout();
-        FitInside();
-    }
+
 }
 
 void BMCUSettingsPanel::RunMotionTest(int stage)
@@ -1685,6 +1612,11 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         !bmcu_test_supported_model(device->printer_type) ||
         !device->is_lan_mode_printer() || !m_units[unit]->GetValue()) {
         m_status->SetLabel(_L("The test requires a supported Bambu printer in LAN mode and an enabled BMCU unit."));
+        return;
+    }
+    if (bmcu_saved_macro(m_serial, device->printer_type, unit, true).empty() ||
+        bmcu_saved_macro(m_serial, device->printer_type, unit, false).empty()) {
+        m_status->SetLabel(_L("No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."));
         return;
     }
     const int first = stage == 1 ? m_stage1_channel->GetSelection() : m_stage2_first->GetSelection();

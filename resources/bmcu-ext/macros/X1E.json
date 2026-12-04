@@ -2,13 +2,13 @@
   "schema": 1,
   "model_id": "C13",
   "model": "X1E",
-  "revision": 2,
-  "status": "experimental",
+  "revision": 3,
+  "status": "prepared",
   "verified": false,
   "phases": {
-    "load": "experimental",
-    "cut": "experimental",
-    "unload": "experimental"
+    "load": "prepared",
+    "cut": "prepared",
+    "unload": "prepared"
   },
   "source_urls": [
     "https://github.com/bambulab/BambuStudio/blob/master/resources/profiles/BBL/machine/fdm_bbl_3dp_001_common.json",

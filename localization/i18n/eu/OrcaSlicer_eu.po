@@ -38722,3 +38722,12 @@ msgstr "Lineako makroa kopiatzeko prest dago."
 
 msgid "Macro download failed."
 msgstr "Makroaren deskargak huts egin du."
+
+msgid "Prepared"
+msgstr "Prestatuta"
+
+msgid "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
+msgstr "Ez dago makro lehenetsirik inprimagailu honentzat. Gehitu LOAD eta UNLOAD makroak Aukera aurreratuetan."
+
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
+msgstr "LOAD, ebaketa eta UNLOAD A1/A1 mini eta P1/X1 modeloetarako definituta daude. Hardwarean probatua: A1 mini. BMCUk F2/F3 erabiltzen du."

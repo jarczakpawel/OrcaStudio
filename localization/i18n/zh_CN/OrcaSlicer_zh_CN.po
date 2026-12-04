@@ -40031,3 +40031,12 @@ msgstr "在线宏已可复制。"
 
 msgid "Macro download failed."
 msgstr "宏下载失败。"
+
+msgid "Prepared"
+msgstr "已准备"
+
+msgid "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
+msgstr "此打印机没有默认宏。请在高级设置中添加自己的 LOAD 和 UNLOAD 宏。"
+
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
+msgstr "已为 A1/A1 mini 和 P1/X1 定义 LOAD、切断和 UNLOAD。实机测试：A1 mini。BMCU 使用 F2/F3。"

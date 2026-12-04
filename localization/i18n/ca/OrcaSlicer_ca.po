@@ -39513,3 +39513,12 @@ msgstr "Macro en línia preparada per copiar."
 
 msgid "Macro download failed."
 msgstr "Ha fallat la baixada."
+
+msgid "Prepared"
+msgstr "Preparat"
+
+msgid "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
+msgstr "No hi ha macros predeterminades per a aquesta impressora. Afegiu LOAD i UNLOAD a Opcions avançades."
+
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
+msgstr "LOAD, tall i UNLOAD estan definits per a A1/A1 mini i P1/X1. Provat en maquinari: A1 mini. BMCU fa servir F2/F3."

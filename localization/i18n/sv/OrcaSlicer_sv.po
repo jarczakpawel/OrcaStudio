@@ -41626,3 +41626,12 @@ msgstr "Online-makro redo att kopieras."
 
 msgid "Macro download failed."
 msgstr "Nedladdning av makro misslyckades."
+
+msgid "Prepared"
+msgstr "Förberett"
+
+msgid "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
+msgstr "Inga standardmakron för denna skrivare. Lägg till egna LOAD- och UNLOAD-makron under Avancerat."
+
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
+msgstr "LOAD, klippning och UNLOAD finns för A1/A1 mini och P1/X1. Hårdvarutestat: A1 mini. BMCU använder F2/F3."

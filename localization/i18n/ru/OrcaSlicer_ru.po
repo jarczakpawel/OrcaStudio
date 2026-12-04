@@ -38759,3 +38759,12 @@ msgstr "Онлайн-макрос готов к копированию."
 
 msgid "Macro download failed."
 msgstr "Не удалось загрузить макрос."
+
+msgid "Prepared"
+msgstr "Подготовлено"
+
+msgid "No default macro for this printer. Add your own LOAD and UNLOAD macros in Advanced."
+msgstr "Для этого принтера нет стандартных макросов. Добавьте свои LOAD и UNLOAD в расширенных настройках."
+
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
+msgstr "LOAD, резка и UNLOAD определены для A1/A1 mini и P1/X1. Проверено на оборудовании: A1 mini. BMCU использует F2/F3."
