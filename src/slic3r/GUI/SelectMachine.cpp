@@ -1453,11 +1453,13 @@ bool SelectMachineDialog::get_ams_mapping_result(std::string &mapping_array_str,
             std::vector<int> filament_maps;
             Plater *         plater = wxGetApp().plater();
             if (plater) {
-                PartPlate *curr_plate = plater->get_partplate_list().get_curr_plate();
-                if (curr_plate) {
-                    filament_maps = curr_plate->get_filament_maps();
+                PartPlate* plate = m_print_plate_idx >= 0
+                    ? plater->get_partplate_list().get_plate(m_print_plate_idx)
+                    : plater->get_partplate_list().get_curr_plate();
+                if (plate) {
+                    filament_maps = plate->get_filament_maps();
                 } else {
-                    BOOST_LOG_TRIVIAL(error) << "get_ams_mapping_result, curr_plate is nullptr";
+                    BOOST_LOG_TRIVIAL(error) << "get_ams_mapping_result, plate is nullptr";
                 }
             } else {
                 BOOST_LOG_TRIVIAL(error) << "get_ams_mapping_result, plater is nullptr";
@@ -1473,11 +1475,15 @@ bool SelectMachineDialog::get_ams_mapping_result(std::string &mapping_array_str,
                 mapping_item["targetColor"]  = "";
                 mapping_item["filamentId"]   = "";
                 mapping_item["filamentType"] = "";
+                const auto project = std::find_if(m_filaments.begin(), m_filaments.end(), [i](const FilamentInfo& filament) {
+                    return filament.id == i;
+                });
                 for (int k = 0; k < m_ams_mapping_result.size(); k++) {
                     if (m_ams_mapping_result[k].id == i) {
                         tray_id                      = m_ams_mapping_result[k].tray_id;
                         mapping_item["ams"]          = tray_id;
-                        mapping_item["filamentType"] = m_filaments[k].type;
+                        if (project != m_filaments.end())
+                            mapping_item["filamentType"] = project->type;
                         if (i >= 0 && i < wxGetApp().preset_bundle->filament_presets.size()) {
                             auto it = wxGetApp().preset_bundle->filaments.find_preset(wxGetApp().preset_bundle->filament_presets[i]);
                             if (it != nullptr) { mapping_item["filamentId"] = it->filament_id; }
@@ -1485,7 +1491,8 @@ bool SelectMachineDialog::get_ams_mapping_result(std::string &mapping_array_str,
                         /* nozzle id */
                         if (i >= 0 && i < filament_maps.size()) { mapping_item["nozzleId"] = convert_filament_map_nozzle_id_to_task_nozzle_id(filament_maps[i]); }
                         // convert #RRGGBB to RRGGBBAA
-                        mapping_item["sourceColor"] = m_filaments[k].color;
+                        if (project != m_filaments.end())
+                            mapping_item["sourceColor"] = project->color;
                         mapping_item["targetColor"] = m_ams_mapping_result[k].color;
                         if (tray_id == VIRTUAL_TRAY_MAIN_ID || tray_id == VIRTUAL_TRAY_DEPUTY_ID) { tray_id = -1; }
 
@@ -3788,8 +3795,15 @@ void SelectMachineDialog::on_send_print()
     std::vector<BMCUSettingsPanel::Channel> ext_print_channels;
     if (m_print_type == PrintFromType::FROM_NORMAL && obj_->printer_agent_id == "bbl") {
         const auto channels = BMCUSettingsPanel::AvailableChannels();
+        auto& plates = m_plater->get_partplate_list();
         if (m_print_plate_idx == PLATE_ALL_IDX &&
-            std::any_of(channels.begin(), channels.end(), [](const auto& channel) { return channel.tool >= 0; })) {
+            std::any_of(plates.get_plate_list().begin(), plates.get_plate_list().end(), [&channels](PartPlate* plate) {
+                if (!plate) return false;
+                const auto used = plate->get_used_filaments();
+                return std::any_of(channels.begin(), channels.end(), [&used](const auto& channel) {
+                    return channel.tool >= 0 && std::find(used.begin(), used.end(), channel.tool + 1) != used.end();
+                });
+            })) {
             MessageDialog dialog(this,
                 _L("BMCU-EXT print mapping supports one plate at a time. Select a single plate before sending."),
                 "BMCU-EXT", wxOK | wxICON_ERROR);
@@ -3797,7 +3811,6 @@ void SelectMachineDialog::on_send_print()
             Enable_Send_Button(true);
             return;
         }
-        auto& plates = m_plater->get_partplate_list();
         auto* plate = m_print_plate_idx >= 0 ? plates.get_plate(m_print_plate_idx) : plates.get_curr_plate();
         if (plate && !channels.empty()) {
             const auto used = plate->get_used_filaments();

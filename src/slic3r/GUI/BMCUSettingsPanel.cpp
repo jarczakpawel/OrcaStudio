@@ -1897,82 +1897,11 @@ bool BMCUSettingsPanel::PreparePrint(int unit, int slot, std::string& error)
         error = "BMCU-EXT: Invalid temperature range on the selected channel.";
         return false;
     }
-    const std::string command = encode_bmcu_m1004(unit, slot, material, color, low, high);
-    if (command.empty()) {
+    if (encode_bmcu_m1004(unit, slot, material, color, low, high).empty()) {
         error = "BMCU-EXT: Invalid selected channel profile.";
         return false;
     }
-
-    auto* manager = wxGetApp().getDeviceManager();
-    const auto* device = manager ? manager->get_selected_machine() : nullptr;
-    auto* network = wxGetApp().getAgent();
-    auto agent = network ? network->get_printer_agent() : nullptr;
-    if (device && device->get_dev_id() == printer.serial &&
-        device->printer_agent_id == "bbl" && agent &&
-        agent->get_agent_info().id == "bbl" &&
-        BBLNetworkPlugin::instance().network_abi() == NetworkAbi::Current) {
-        const nlohmann::json request = {{"print", {{"command", "gcode_line"},
-            {"sequence_id", std::to_string(MachineObject::m_sequence_id++)},
-            {"param", command + "\n"}}}};
-        const int flags = static_cast<int>(MessageFlag::MSG_SIGN) | static_cast<int>(MessageFlag::MSG_ENCRYPT);
-        std::lock_guard<std::mutex> guard(bmcu_publish_mutex);
-        const int result = device->is_lan_mode_printer()
-            ? agent->send_message_to_printer(printer.serial, request.dump(), 0, flags)
-            : agent->send_message(printer.serial, request.dump(), 0, flags);
-        if (result == 0) return true;
-        error = "BMCU-EXT: Signed profile transfer failed. Printing was stopped.";
-        return false;
-    }
-
-    bool matched = false;
-    Slic3r::Http::get("http://127.0.0.1:18766/api/state")
-        .timeout_connect(2).timeout_max(4)
-        .on_complete([&](std::string body, unsigned) {
-            const auto reply = nlohmann::json::parse(body, nullptr, false);
-            matched = reply.is_object() && reply.contains("serial_guard_supported") &&
-                reply["serial_guard_supported"] == true && reply.contains("data") &&
-                reply["data"].is_object() && reply["data"].contains("serial") &&
-                reply["data"]["serial"] == printer.serial;
-        }).perform_sync();
-    if (!matched) {
-        error = "BMCU-EXT: Bambu Network and the printer-matched BMCU Bridge are unavailable.";
-        return false;
-    }
-    bool accepted = false;
-    const nlohmann::json settings = {{"serial", printer.serial}, {"source", "orcastudio-ext"},
-                                    {"enabled_units", printer.enabled}};
-    Slic3r::Http::post("http://127.0.0.1:18766/api/settings")
-        .timeout_connect(2).timeout_max(8)
-        .header("Content-Type", "application/json")
-        .header("X-BMCU-Local", "1")
-        .set_post_body(settings.dump())
-        .on_complete([&](std::string body, unsigned) {
-            const auto reply = nlohmann::json::parse(body, nullptr, false);
-            accepted = reply.is_object() && reply.contains("saved") && reply["saved"] == true;
-        }).perform_sync();
-    if (!accepted) {
-        error = "BMCU-EXT: Bridge rejected unit settings.";
-        return false;
-    }
-    accepted = false;
-    const nlohmann::json payload = {{"serial", printer.serial}, {"source", "orcastudio-ext"},
-        {"unit", unit}, {"slot", slot}, {"material", material}, {"color", color},
-        {"min_temp", low}, {"max_temp", high}, {"transmit", true}};
-    Slic3r::Http::post("http://127.0.0.1:18766/api/slot")
-        .timeout_connect(3).timeout_max(60)
-        .header("Content-Type", "application/json")
-        .header("X-BMCU-Local", "1")
-        .set_post_body(payload.dump())
-        .on_complete([&](std::string body, unsigned) {
-            const auto reply = nlohmann::json::parse(body, nullptr, false);
-            accepted = reply.is_object() && reply.contains("saved") && reply["saved"] == true &&
-                reply.contains("transport") && reply["transport"].is_object() &&
-                reply["transport"].contains("published_lines") &&
-                reply["transport"]["published_lines"] == 1;
-        }).perform_sync();
-    if (!accepted)
-        error = "BMCU-EXT: Bridge could not publish the selected profile; print cancelled.";
-    return accepted;
+    return true;
 }
 
 bool BMCUSettingsPanel::AssignProjectFilament(int tool, int unit, int slot)
