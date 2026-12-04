@@ -1129,7 +1129,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     m_macro_unload->SetFont(wxGetApp().code_font());
     advanced->Add(m_macro_unload, 0, wxEXPAND | wxBOTTOM, FromDIP(12));
     auto* macro_tokens = new wxStaticText(m_advanced_panel, wxID_ANY,
-        "{{bmcu_keepalive}}  {{bmcu_load}}  {{bmcu_on_use}}  {{bmcu_before_pull_back}}  {{bmcu_pull_back}}  {{bmcu_stop}}  "
+        "{{bmcu_keepalive}}  {{bmcu_load}}  {{bmcu_on_use}}  {{bmcu_before_pull_back}}  {{bmcu_pull_back}}  "
         "{{temperature}}  {{load_wait_s}}  {{retract_wait_s}}  {{retract_mm}}  {{unit}}  {{channel}}  {{nozzle}}");
     macro_tokens->Wrap(FromDIP(860));
     advanced->Add(macro_tokens, 0, wxEXPAND | wxBOTTOM, FromDIP(12));
