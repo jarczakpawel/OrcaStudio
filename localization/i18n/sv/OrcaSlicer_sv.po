@@ -41647,3 +41647,9 @@ msgstr "Rensa sparade makron"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "Sparade makron för skrivaren och BMCU-enheten har rensats."
+
+msgid "DM Load"
+msgstr "DM-laddning"
+
+msgid "Full Retract"
+msgstr "Full tillbakadragning"

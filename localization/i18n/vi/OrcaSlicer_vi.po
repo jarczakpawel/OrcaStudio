@@ -40175,3 +40175,9 @@ msgstr "Xóa macro đã lưu"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "Đã xóa macro đã lưu cho máy in và bộ BMCU này."
+
+msgid "DM Load"
+msgstr "Nạp DM"
+
+msgid "Full Retract"
+msgstr "Rút hoàn toàn"

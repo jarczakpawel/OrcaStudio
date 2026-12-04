@@ -69,6 +69,7 @@ private:
     void SaveSlot();
     void SendUnitSettings();
     void SendSlot(int unit, int slot, const Profile& profile);
+    void SendMotionCommand(int opcode);
     static void Transmit(std::string serial, std::vector<int> enabled, int unit, int slot,
                          Profile profile, std::function<void(std::string, bool)> done);
 
@@ -115,6 +116,9 @@ private:
     int m_selected_slot = -1;
     wxStaticText* m_selection_title = nullptr;
     wxButton* m_save = nullptr;
+    wxButton* m_dm_load = nullptr;
+    wxButton* m_full_retract = nullptr;
+    int m_motion_sequence = 80;
     wxChoice* m_material = nullptr;
     wxChoice* m_tool = nullptr;
     wxTextCtrl* m_color = nullptr;

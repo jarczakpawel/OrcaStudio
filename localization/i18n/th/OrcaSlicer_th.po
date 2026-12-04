@@ -39200,3 +39200,9 @@ msgstr "ล้างมาโครที่บันทึกไว้"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "ล้างมาโครที่บันทึกไว้สำหรับเครื่องพิมพ์และหน่วย BMCU นี้แล้ว"
+
+msgid "DM Load"
+msgstr "โหลด DM"
+
+msgid "Full Retract"
+msgstr "ดึงกลับทั้งหมด"

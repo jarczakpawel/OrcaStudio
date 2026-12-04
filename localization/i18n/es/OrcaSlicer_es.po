@@ -38484,3 +38484,9 @@ msgstr "Borrar macros guardadas"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "Macros guardadas borradas para esta impresora y unidad BMCU."
+
+msgid "DM Load"
+msgstr "Carga DM"
+
+msgid "Full Retract"
+msgstr "Retracción completa"

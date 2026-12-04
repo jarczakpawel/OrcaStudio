@@ -985,6 +985,14 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     m_save = new wxButton(this, wxID_ANY, _L("Save and send"));
     second_row->Add(m_save, 0, wxALIGN_CENTER_VERTICAL | wxBOTTOM, FromDIP(12));
     editor->Add(second_row, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
+    auto* actions = new wxBoxSizer(wxHORIZONTAL);
+    m_dm_load = new wxButton(this, wxID_ANY, _L("DM Load"));
+    m_full_retract = new wxButton(this, wxID_ANY, _L("Full Retract"));
+    actions->Add(m_dm_load, 0, wxRIGHT, FromDIP(10));
+    actions->Add(m_full_retract);
+    editor->Add(actions, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
+    m_dm_load->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { SendMotionCommand(10); });
+    m_full_retract->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { SendMotionCommand(13); });
     layout->Add(editor, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
     m_editor_section = editor;
 
@@ -1702,6 +1710,8 @@ void BMCUSettingsPanel::SelectSlot()
     for (wxWindow* input : std::array<wxWindow*, 5>{m_material, m_color, m_min_temp, m_max_temp, m_tool})
         input->Enable(valid && !m_sending);
     m_save->Enable(valid && !m_sending);
+    m_dm_load->Enable(valid && !m_sending);
+    m_full_retract->Enable(valid && !m_sending);
     if (!valid) {
         m_selection_title->SetLabel(_L("Enable a unit and select a channel"));
         return;
@@ -2231,6 +2241,83 @@ void BMCUSettingsPanel::Transmit(std::string serial, std::vector<int> enabled, i
                 if (!wxGetApp().is_closing())
                     done(message, sent);
             });
+    }).detach();
+}
+
+void BMCUSettingsPanel::SendMotionCommand(int opcode)
+{
+    const int index = m_selected_slot;
+    if (m_sending || !m_supported || m_serial.empty() || index < 0 || index >= 16 ||
+        !m_units[index / 4]->GetValue() || (opcode != 10 && opcode != 13)) return;
+    const std::string serial = m_serial;
+    const int unit = index / 4;
+    const int slot = index % 4;
+    const std::string command = bmcu_encode_motion(unit, slot, opcode, ++m_motion_sequence);
+    auto* manager = wxGetApp().getDeviceManager();
+    const auto* device = manager ? manager->get_selected_machine() : nullptr;
+    auto* network = wxGetApp().getAgent();
+    auto agent = network ? network->get_printer_agent() : nullptr;
+    const bool native = device && device->get_dev_id() == serial && device->printer_agent_id == "bbl" &&
+        agent && agent->get_agent_info().id == "bbl" &&
+        BBLNetworkPlugin::instance().network_abi() == NetworkAbi::Current;
+    const bool lan_mode = native && device->is_lan_mode_printer();
+    std::string request;
+    if (native) {
+        const nlohmann::json payload = {{"print", {{"command", "gcode_line"},
+            {"sequence_id", std::to_string(MachineObject::m_sequence_id++)}, {"param", command + "\n"}}}};
+        request = payload.dump();
+    }
+    m_sending = true;
+    UpdateControls();
+    m_status->SetLabel(wxString::Format("BMCU-EXT-%c / F%d: ", 'A' + unit, slot) +
+        (opcode == 10 ? _L("DM Load") : _L("Full Retract")));
+    const std::weak_ptr<int> alive = m_alive;
+    std::thread([this, serial, unit, slot, opcode, agent = std::move(agent),
+                 request = std::move(request), lan_mode, alive] {
+        std::lock_guard<std::mutex> guard(bmcu_publish_mutex);
+        bool sent = false;
+        std::string message;
+        if (agent && !request.empty()) {
+            const int flags = static_cast<int>(MessageFlag::MSG_SIGN) | static_cast<int>(MessageFlag::MSG_ENCRYPT);
+            const int result = lan_mode ? agent->send_message_to_printer(serial, request, 0, flags)
+                                        : agent->send_message(serial, request, 0, flags);
+            sent = result == 0;
+        }
+        if (!sent) {
+            bool matched = false;
+            Slic3r::Http::get("http://127.0.0.1:18766/api/state")
+                .timeout_connect(2).timeout_max(4)
+                .on_complete([&](std::string body, unsigned) {
+                    const auto reply = nlohmann::json::parse(body, nullptr, false);
+                    matched = reply.is_object() && reply.value("serial_guard_supported", false) &&
+                        reply.contains("data") && reply["data"].is_object() &&
+                        reply["data"].value("serial", std::string()) == serial;
+                }).perform_sync();
+            if (matched) {
+                const nlohmann::json payload = {{"source", "orcastudio-ext"}, {"serial", serial},
+                    {"unit", unit}, {"slot", slot}, {"opcode", opcode}};
+                Slic3r::Http::post("http://127.0.0.1:18766/api/motion")
+                    .timeout_connect(3).timeout_max(30)
+                    .header("Content-Type", "application/json")
+                    .header("X-BMCU-Local", "1")
+                    .set_post_body(payload.dump())
+                    .on_complete([&](std::string body, unsigned) {
+                        const auto reply = nlohmann::json::parse(body, nullptr, false);
+                        sent = reply.is_object() && reply.value("published_lines", 0) == 1 &&
+                            reply.value("confirmed_by_printer", false);
+                    }).perform_sync();
+            }
+        }
+        message = sent ? "G-code submitted to printer; BMCU acknowledgement unavailable."
+                       : "Unable to submit signed BMCU-EXT G-code.";
+        if (wxTheApp) wxTheApp->CallAfter([this, alive, serial, unit, slot, opcode, message = std::move(message)] {
+            if (alive.expired() || wxGetApp().is_closing()) return;
+            m_sending = false;
+            UpdateControls();
+            if (serial == m_serial)
+                m_status->SetLabel(wxString::Format("BMCU-EXT-%c / F%d: ", 'A' + unit, slot) +
+                    (opcode == 10 ? _L("DM Load") : _L("Full Retract")) + " - " + wxString::FromUTF8(message));
+        });
     }).detach();
 }
 

@@ -39835,3 +39835,9 @@ msgstr "Wyczyść zapisane makra"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "Zapisane makra tej drukarki i jednostki BMCU zostały wyczyszczone."
+
+msgid "DM Load"
+msgstr "DM Load"
+
+msgid "Full Retract"
+msgstr "Pełne wycofanie"

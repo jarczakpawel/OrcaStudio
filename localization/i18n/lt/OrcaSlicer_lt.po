@@ -39240,3 +39240,9 @@ msgstr "Išvalyti išsaugotas makrokomandas"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "Šio spausdintuvo ir BMCU įrenginio išsaugotos makrokomandos išvalytos."
+
+msgid "DM Load"
+msgstr "DM įkėlimas"
+
+msgid "Full Retract"
+msgstr "Visiškas atitraukimas"

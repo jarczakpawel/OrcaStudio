@@ -39728,3 +39728,9 @@ msgstr "저장된 매크로 지우기"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "이 프린터 및 BMCU 유닛의 저장된 매크로를 지웠습니다."
+
+msgid "DM Load"
+msgstr "DM 로드"
+
+msgid "Full Retract"
+msgstr "전체 되감기"

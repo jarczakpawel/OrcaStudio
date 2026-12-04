@@ -39301,3 +39301,9 @@ msgstr "Kayıtlı makroları temizle"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "Bu yazıcı ve BMCU birimi için kayıtlı makrolar temizlendi."
+
+msgid "DM Load"
+msgstr "DM yükle"
+
+msgid "Full Retract"
+msgstr "Tam geri çekme"

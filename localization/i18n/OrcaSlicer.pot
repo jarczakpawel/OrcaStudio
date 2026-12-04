@@ -32878,3 +32878,9 @@ msgstr ""
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr ""
+
+msgid "DM Load"
+msgstr ""
+
+msgid "Full Retract"
+msgstr ""

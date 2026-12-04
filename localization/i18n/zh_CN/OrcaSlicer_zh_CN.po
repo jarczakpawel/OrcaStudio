@@ -40052,3 +40052,9 @@ msgstr "清除已保存的宏"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "已清除这台打印机和 BMCU 单元保存的宏。"
+
+msgid "DM Load"
+msgstr "DM 装载"
+
+msgid "Full Retract"
+msgstr "完全回抽"

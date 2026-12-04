@@ -38780,3 +38780,9 @@ msgstr "Очистить сохранённые макросы"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "Сохранённые макросы для этого принтера и блока BMCU очищены."
+
+msgid "DM Load"
+msgstr "Загрузка DM"
+
+msgid "Full Retract"
+msgstr "Полная выгрузка"

@@ -41424,3 +41424,9 @@ msgstr "Opgeslagen macro's wissen"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "Opgeslagen macro's voor deze printer en BMCU-eenheid zijn gewist."
+
+msgid "DM Load"
+msgstr "DM laden"
+
+msgid "Full Retract"
+msgstr "Volledig terugtrekken"

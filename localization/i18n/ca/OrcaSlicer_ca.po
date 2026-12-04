@@ -39534,3 +39534,9 @@ msgstr "Esborra les macros desades"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "S'han esborrat les macros desades d'aquesta impressora i unitat BMCU."
+
+msgid "DM Load"
+msgstr "Càrrega DM"
+
+msgid "Full Retract"
+msgstr "Retracció completa"

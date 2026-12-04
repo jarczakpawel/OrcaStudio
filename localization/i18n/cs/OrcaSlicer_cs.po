@@ -39679,3 +39679,9 @@ msgstr "Vymazat uložená makra"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "Uložená makra pro tuto tiskárnu a jednotku BMCU byla vymazána."
+
+msgid "DM Load"
+msgstr "DM načíst"
+
+msgid "Full Retract"
+msgstr "Úplné vytažení"

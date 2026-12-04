@@ -40620,3 +40620,9 @@ msgstr "保存済みマクロを消去"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "このプリンターとBMCUユニットの保存済みマクロを消去しました。"
+
+msgid "DM Load"
+msgstr "DMロード"
+
+msgid "Full Retract"
+msgstr "完全引き戻し"

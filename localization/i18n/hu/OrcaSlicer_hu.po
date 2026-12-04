@@ -39403,3 +39403,9 @@ msgstr "Mentett makrók törlése"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "A nyomtatóhoz és BMCU-egységhez mentett makrók törölve."
+
+msgid "DM Load"
+msgstr "DM betöltés"
+
+msgid "Full Retract"
+msgstr "Teljes visszahúzás"

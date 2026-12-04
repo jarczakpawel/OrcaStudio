@@ -40618,3 +40618,9 @@ msgstr "清除已儲存的巨集"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "已清除這台印表機和 BMCU 單元儲存的巨集。"
+
+msgid "DM Load"
+msgstr "DM 載入"
+
+msgid "Full Retract"
+msgstr "完全回抽"

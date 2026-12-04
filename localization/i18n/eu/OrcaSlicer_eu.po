@@ -38743,3 +38743,9 @@ msgstr "Ezabatu gordetako makroak"
 
 msgid "Saved macros cleared for this printer and BMCU unit."
 msgstr "Inprimagailu eta BMCU unitate honen gordetako makroak ezabatu dira."
+
+msgid "DM Load"
+msgstr "DM kargatu"
+
+msgid "Full Retract"
+msgstr "Erretiratze osoa"
