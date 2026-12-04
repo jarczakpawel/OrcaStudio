@@ -40604,5 +40604,5 @@ msgstr "已準備"
 msgid "Macros not available - to be developed."
 msgstr "尚無巨集 - 待開發。"
 
-msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
-msgstr "已為 A1/A1 mini 和 P1/X1 定義 LOAD、切斷和 UNLOAD。實機測試：A1 mini。BMCU 使用 F2/F3。"
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
+msgstr "已為 A1/A1 mini 和 P1/X1 定義 LOAD、切斷和 UNLOAD。實機測試：A1 mini。BMCU 使用 F0-F3。"

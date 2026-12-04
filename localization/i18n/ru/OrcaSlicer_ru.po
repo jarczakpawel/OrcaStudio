@@ -38766,5 +38766,5 @@ msgstr "Подготовлено"
 msgid "Macros not available - to be developed."
 msgstr "Макросов нет - требуется разработка."
 
-msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
-msgstr "LOAD, резка и UNLOAD определены для A1/A1 mini и P1/X1. Проверено на оборудовании: A1 mini. BMCU использует F2/F3."
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
+msgstr "LOAD, резка и UNLOAD определены для A1/A1 mini и P1/X1. Проверено на оборудовании: A1 mini. BMCU использует F0-F3."

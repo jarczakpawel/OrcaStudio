@@ -1591,16 +1591,16 @@ void BMCUSettingsPanel::UpdateTestControls()
         ? _L("Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified.")
         : device && bmcu_test_feeder_only(device->printer_type)
         ? _L("Macros not available - to be developed.")
-        : _L("LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3.");
+        : _L("LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3.");
     if (m_test_scope->GetLabel() != scope) {
         m_test_scope->SetLabel(scope);
         m_test_scope->Wrap(FromDIP(860));
         Layout();
         FitInside();
     }
-    const bool first = m_stage1_channel->GetSelection() >= 2;
-    const bool second = m_stage2_first->GetSelection() >= 2 &&
-        m_stage2_second->GetSelection() >= 2 &&
+    const bool first = m_stage1_channel->GetSelection() >= 0;
+    const bool second = m_stage2_first->GetSelection() >= 0 &&
+        m_stage2_second->GetSelection() >= 0 &&
         m_stage2_first->GetSelection() != m_stage2_second->GetSelection();
     m_test_unit->Enable(!m_sending && m_supported);
     m_stage1_channel->Enable(configured);
@@ -1645,10 +1645,8 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     }
     const int first = stage == 1 ? m_stage1_channel->GetSelection() : m_stage2_first->GetSelection();
     const int second = stage == 1 ? -1 : m_stage2_second->GetSelection();
-    if (first < 2 || first > 3 || (stage == 2 && (second < 2 || second > 3 || first == second))) {
-        m_status->SetLabel(_L("Only channels 3 and 4 (F2/F3) are supported by the current BMCU-EXT motion firmware."));
+    if (first < 0 || first > 3 || (stage == 2 && (second < 0 || second > 3 || first == second)))
         return;
-    }
     const int distance_mm = stage == 1 ? m_stage1_distance->GetValue() : GetUnloadSettings(m_serial, unit).distance_mm;
     const int wait_seconds = stage == 1 ? GetUnloadSettings(m_serial, unit).wait_seconds : m_stage2_wait->GetValue();
     if (distance_mm < 1 || distance_mm > 65535 || wait_seconds < 1 || wait_seconds > 3600) return;

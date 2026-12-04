@@ -40161,5 +40161,5 @@ msgstr "Đã chuẩn bị"
 msgid "Macros not available - to be developed."
 msgstr "Chưa có macro - cần phát triển."
 
-msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
-msgstr "Đã định nghĩa LOAD, cắt và UNLOAD cho A1/A1 mini và P1/X1. Đã thử trên phần cứng: A1 mini. BMCU sử dụng F2/F3."
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
+msgstr "Đã định nghĩa LOAD, cắt và UNLOAD cho A1/A1 mini và P1/X1. Đã thử trên phần cứng: A1 mini. BMCU sử dụng F0-F3."

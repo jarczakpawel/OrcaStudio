@@ -39714,5 +39714,5 @@ msgstr "준비됨"
 msgid "Macros not available - to be developed."
 msgstr "매크로 없음 - 개발 예정."
 
-msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
-msgstr "A1/A1 mini 및 P1/X1에 LOAD, 절단, UNLOAD가 정의되어 있습니다. 실제 하드웨어 테스트: A1 mini. BMCU는 F2/F3을 사용합니다."
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
+msgstr "A1/A1 mini 및 P1/X1에 LOAD, 절단, UNLOAD가 정의되어 있습니다. 실제 하드웨어 테스트: A1 mini. BMCU는 F0-F3을 사용합니다."

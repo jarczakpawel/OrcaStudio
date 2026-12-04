@@ -38729,5 +38729,5 @@ msgstr "Prestatuta"
 msgid "Macros not available - to be developed."
 msgstr "Ez dago makrorik - garatzeke."
 
-msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
-msgstr "LOAD, ebaketa eta UNLOAD A1/A1 mini eta P1/X1 modeloetarako definituta daude. Hardwarean probatua: A1 mini. BMCUk F2/F3 erabiltzen du."
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
+msgstr "LOAD, ebaketa eta UNLOAD A1/A1 mini eta P1/X1 modeloetarako definituta daude. Hardwarean probatua: A1 mini. BMCUk F0-F3 erabiltzen du."

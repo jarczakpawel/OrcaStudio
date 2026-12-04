@@ -41633,5 +41633,5 @@ msgstr "Förberett"
 msgid "Macros not available - to be developed."
 msgstr "Makron saknas - ska utvecklas."
 
-msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
-msgstr "LOAD, klippning och UNLOAD finns för A1/A1 mini och P1/X1. Hårdvarutestat: A1 mini. BMCU använder F2/F3."
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
+msgstr "LOAD, klippning och UNLOAD finns för A1/A1 mini och P1/X1. Hårdvarutestat: A1 mini. BMCU använder F0-F3."

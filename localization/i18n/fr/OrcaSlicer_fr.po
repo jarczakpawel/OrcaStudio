@@ -38410,5 +38410,5 @@ msgstr "Préparé"
 msgid "Macros not available - to be developed."
 msgstr "Macros indisponibles - à développer."
 
-msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F2/F3."
-msgstr "LOAD, coupe et UNLOAD sont définis pour A1/A1 mini et P1/X1. Test matériel : A1 mini. BMCU utilise F2/F3."
+msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
+msgstr "LOAD, coupe et UNLOAD sont définis pour A1/A1 mini et P1/X1. Test matériel : A1 mini. BMCU utilise F0-F3."
