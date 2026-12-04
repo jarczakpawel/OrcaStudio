@@ -41361,3 +41361,45 @@ msgstr "Onlinecatalogus niet beschikbaar of ongeldig."
 
 msgid "Printer macro catalog"
 msgstr "Printermacrocatalogus"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD: BMCU voert filament aan; de macro kan de nozzle verwarmen en vullen."
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT: de printkop bedient de snijder; sommige modellen vereisen handmatig knippen."
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD: BEFORE_PULL_BACK vermindert spanning; PULL_BACK trekt filament terug."
+
+msgid "Download GitHub macros"
+msgstr "GitHub-macro's ophalen"
+
+msgid "Hardware tested"
+msgstr "Op hardware getest"
+
+msgid "Community confirmed"
+msgstr "Door de community bevestigd"
+
+msgid "Online macro is missing or invalid."
+msgstr "Online-macro ontbreekt of is ongeldig."
+
+msgid "Downloading selected macro..."
+msgstr "Geselecteerde macro ophalen..."
+
+msgid "Cannot start macro download."
+msgstr "Download kan niet worden gestart."
+
+msgid "GitHub macros"
+msgstr "GitHub-macro's"
+
+msgid "Copy LOAD"
+msgstr "LOAD kopiëren"
+
+msgid "Copy UNLOAD"
+msgstr "UNLOAD kopiëren"
+
+msgid "Online macro ready to copy."
+msgstr "Online-macro klaar om te kopiëren."
+
+msgid "Macro download failed."
+msgstr "Download van macro mislukt."

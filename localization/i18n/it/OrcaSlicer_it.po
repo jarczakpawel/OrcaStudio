@@ -39174,3 +39174,45 @@ msgstr "Catalogo online non disponibile o non valido."
 
 msgid "Printer macro catalog"
 msgstr "Catalogo macro stampanti"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD: BMCU alimenta il filamento; la macro può riscaldare e adescare l'ugello."
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT: la testina aziona la lama; alcuni modelli richiedono un taglio manuale."
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD: BEFORE_PULL_BACK riduce la tensione; PULL_BACK ritira il filamento."
+
+msgid "Download GitHub macros"
+msgstr "Scarica macro da GitHub"
+
+msgid "Hardware tested"
+msgstr "Testato sull'hardware"
+
+msgid "Community confirmed"
+msgstr "Confermato dalla comunità"
+
+msgid "Online macro is missing or invalid."
+msgstr "Macro online assente o non valida."
+
+msgid "Downloading selected macro..."
+msgstr "Download della macro selezionata..."
+
+msgid "Cannot start macro download."
+msgstr "Impossibile avviare il download."
+
+msgid "GitHub macros"
+msgstr "Macro GitHub"
+
+msgid "Copy LOAD"
+msgstr "Copia LOAD"
+
+msgid "Copy UNLOAD"
+msgstr "Copia UNLOAD"
+
+msgid "Online macro ready to copy."
+msgstr "Macro online pronta da copiare."
+
+msgid "Macro download failed."
+msgstr "Download della macro non riuscito."

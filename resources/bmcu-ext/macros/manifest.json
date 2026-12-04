@@ -5,29 +5,29 @@
       "model_id": "N1",
       "model": "A1 mini",
       "file": "A1-mini.json",
-      "revision": 1,
-      "status": "experimental",
-      "verified": false,
+      "revision": 3,
+      "status": "hardware_tested",
+      "verified": true,
       "phases": {
-        "load": "experimental",
-        "cut": "experimental",
-        "unload": "experimental"
+        "load": "hardware_tested",
+        "cut": "hardware_tested",
+        "unload": "hardware_tested"
       },
-      "sha256": "e1da237d5311a5de41635ce195574078c5ccedff580a31cce7728ff63839bc0e"
+      "sha256": "20f397622e63dd653376dcfc853bb44888f28ddf993d0a79dece1112e2c63d72"
     },
     {
       "model_id": "N2S",
       "model": "A1",
       "file": "A1.json",
-      "revision": 1,
+      "revision": 2,
       "status": "experimental",
       "verified": false,
       "phases": {
         "load": "experimental",
-        "cut": "experimental",
+        "cut": "community_verified",
         "unload": "experimental"
       },
-      "sha256": "54166278d7b1d8ea2109aee0e022b93d5284731b3e1cb390d51d0d9f3823145a"
+      "sha256": "b2ca20f9061f7f765f9b1976c894acd9877673eacc3a0db9b7fde896c1034379"
     },
     {
       "model_id": "C11",

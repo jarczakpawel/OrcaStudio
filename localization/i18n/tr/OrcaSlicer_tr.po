@@ -39238,3 +39238,45 @@ msgstr "Çevrimiçi katalog kullanılamıyor veya geçersiz."
 
 msgid "Printer macro catalog"
 msgstr "Yazıcı makro kataloğu"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD: BMCU filamenti besler; makro nozulu ısıtıp hazırlayabilir."
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT: baskı kafası kesiciyi çalıştırır; bazı modeller elle kesim gerektirir."
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD: BEFORE_PULL_BACK gerilimi azaltır; PULL_BACK filamenti geri çeker."
+
+msgid "Download GitHub macros"
+msgstr "GitHub makrolarını indir"
+
+msgid "Hardware tested"
+msgstr "Donanımda test edildi"
+
+msgid "Community confirmed"
+msgstr "Topluluk tarafından doğrulandı"
+
+msgid "Online macro is missing or invalid."
+msgstr "Çevrimiçi makro eksik veya geçersiz."
+
+msgid "Downloading selected macro..."
+msgstr "Seçilen makro indiriliyor..."
+
+msgid "Cannot start macro download."
+msgstr "Makro indirme başlatılamıyor."
+
+msgid "GitHub macros"
+msgstr "GitHub makroları"
+
+msgid "Copy LOAD"
+msgstr "LOAD kopyala"
+
+msgid "Copy UNLOAD"
+msgstr "UNLOAD kopyala"
+
+msgid "Online macro ready to copy."
+msgstr "Çevrimiçi makro kopyalanmaya hazır."
+
+msgid "Macro download failed."
+msgstr "Makro indirilemedi."

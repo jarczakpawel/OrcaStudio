@@ -40557,3 +40557,45 @@ msgstr "オンラインカタログを利用できないか、形式が無効で
 
 msgid "Printer macro catalog"
 msgstr "プリンターのマクロカタログ"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD: BMCUがフィラメントを送り、マクロでノズルの加熱と押し出しができます。"
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT: ヘッドがカッターを動かします。一部の機種では手動切断が必要です。"
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD: BEFORE_PULL_BACKで張力を減らし、PULL_BACKでフィラメントを引き戻します。"
+
+msgid "Download GitHub macros"
+msgstr "GitHubからマクロを取得"
+
+msgid "Hardware tested"
+msgstr "実機テスト済み"
+
+msgid "Community confirmed"
+msgstr "コミュニティで確認済み"
+
+msgid "Online macro is missing or invalid."
+msgstr "オンラインマクロがないか、無効です。"
+
+msgid "Downloading selected macro..."
+msgstr "選択したマクロを取得中..."
+
+msgid "Cannot start macro download."
+msgstr "マクロの取得を開始できません。"
+
+msgid "GitHub macros"
+msgstr "GitHubのマクロ"
+
+msgid "Copy LOAD"
+msgstr "LOADをコピー"
+
+msgid "Copy UNLOAD"
+msgstr "UNLOADをコピー"
+
+msgid "Online macro ready to copy."
+msgstr "オンラインマクロをコピーできます。"
+
+msgid "Macro download failed."
+msgstr "マクロの取得に失敗しました。"

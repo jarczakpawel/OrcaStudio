@@ -40112,3 +40112,45 @@ msgstr "Danh mục trực tuyến không có hoặc không hợp lệ."
 
 msgid "Printer macro catalog"
 msgstr "Danh mục macro máy in"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD: BMCU cấp sợi nhựa; macro có thể gia nhiệt và nạp đầu phun."
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT: đầu in kích hoạt dao cắt; một số mẫu cần cắt thủ công."
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD: BEFORE_PULL_BACK giảm lực căng; PULL_BACK thu hồi sợi nhựa."
+
+msgid "Download GitHub macros"
+msgstr "Lấy macro từ GitHub"
+
+msgid "Hardware tested"
+msgstr "Đã thử trên phần cứng"
+
+msgid "Community confirmed"
+msgstr "Được cộng đồng xác nhận"
+
+msgid "Online macro is missing or invalid."
+msgstr "Macro trực tuyến không có hoặc không hợp lệ."
+
+msgid "Downloading selected macro..."
+msgstr "Đang lấy macro đã chọn..."
+
+msgid "Cannot start macro download."
+msgstr "Không thể bắt đầu tải macro."
+
+msgid "GitHub macros"
+msgstr "Macro GitHub"
+
+msgid "Copy LOAD"
+msgstr "Sao chép LOAD"
+
+msgid "Copy UNLOAD"
+msgstr "Sao chép UNLOAD"
+
+msgid "Online macro ready to copy."
+msgstr "Macro trực tuyến sẵn sàng để sao chép."
+
+msgid "Macro download failed."
+msgstr "Không thể tải macro."

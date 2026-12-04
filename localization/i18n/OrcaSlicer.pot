@@ -32815,3 +32815,45 @@ msgstr ""
 
 msgid "Printer macro catalog"
 msgstr ""
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr ""
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr ""
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr ""
+
+msgid "Download GitHub macros"
+msgstr ""
+
+msgid "Hardware tested"
+msgstr ""
+
+msgid "Community confirmed"
+msgstr ""
+
+msgid "Online macro is missing or invalid."
+msgstr ""
+
+msgid "Downloading selected macro..."
+msgstr ""
+
+msgid "Cannot start macro download."
+msgstr ""
+
+msgid "GitHub macros"
+msgstr ""
+
+msgid "Copy LOAD"
+msgstr ""
+
+msgid "Copy UNLOAD"
+msgstr ""
+
+msgid "Online macro ready to copy."
+msgstr ""
+
+msgid "Macro download failed."
+msgstr ""

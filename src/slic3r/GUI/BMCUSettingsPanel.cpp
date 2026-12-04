@@ -50,6 +50,8 @@
 #include <wx/dialog.h>
 #include <wx/listctrl.h>
 #include <wx/webrequest.h>
+#include <wx/clipbrd.h>
+#include <wx/dataobj.h>
 #include <openssl/evp.h>
 #include <cstdio>
 #include <memory>
@@ -253,13 +255,8 @@ nlohmann::json bmcu_model_profile(const std::string& model_id)
     return {};
 }
 
-std::string bmcu_file_sha256(const std::string& filename)
+std::string bmcu_sha256(const std::string& body)
 {
-    if (filename.find('/') != std::string::npos || filename.find('\\') != std::string::npos ||
-        filename.find("..") != std::string::npos) return {};
-    std::ifstream input(bmcu_macro_dir() + filename, std::ios::binary);
-    if (!input) return {};
-    const std::string body((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
     unsigned char digest[EVP_MAX_MD_SIZE];
     unsigned int length = 0;
     if (EVP_Digest(body.data(), body.size(), digest, &length, EVP_sha256(), nullptr) != 1 || length != 32)
@@ -271,6 +268,16 @@ std::string bmcu_file_sha256(const std::string& filename)
         hex += digits[digest[i] & 15];
     }
     return hex;
+}
+
+std::string bmcu_file_sha256(const std::string& filename)
+{
+    if (filename.find('/') != std::string::npos || filename.find('\\') != std::string::npos ||
+        filename.find("..") != std::string::npos) return {};
+    std::ifstream input(bmcu_macro_dir() + filename, std::ios::binary);
+    if (!input) return {};
+    const std::string body((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+    return bmcu_sha256(body);
 }
 
 std::string bmcu_macro_lines(const nlohmann::json& macro)
@@ -633,6 +640,12 @@ public:
         const int widths[] = {125, 110, 110, 110, 105, 85, 85, 110, 140};
         for (int col = 0; col < 9; ++col) m_list->InsertColumn(col, headers[col], wxLIST_FORMAT_LEFT, FromDIP(widths[col]));
         layout->Add(m_list, 1, wxEXPAND | wxBOTTOM, FromDIP(12));
+        auto* explanation = new wxStaticText(this, wxID_ANY,
+            _L("LOAD: BMCU feeds filament; the macro can heat and prime the nozzle.") + "\n" +
+            _L("CUT: The printhead actuates the cutter; some models need manual cutting.") + "\n" +
+            _L("UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."));
+        explanation->Wrap(FromDIP(1000));
+        layout->Add(explanation, 0, wxEXPAND | wxBOTTOM, FromDIP(8));
         auto* note = new wxStaticText(this, wxID_ANY,
             _L("Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."));
         note->Wrap(FromDIP(1000));
@@ -640,7 +653,7 @@ public:
         m_status = new wxStaticText(this, wxID_ANY, _L("Online catalog not checked."));
         layout->Add(m_status, 0, wxEXPAND | wxBOTTOM, FromDIP(12));
         auto* actions = new wxBoxSizer(wxHORIZONTAL);
-        m_check = new wxButton(this, wxID_ANY, _L("Check online"));
+        m_check = new wxButton(this, wxID_ANY, _L("Download GitHub macros"));
         actions->Add(m_check, 0, wxRIGHT, FromDIP(10));
         actions->AddStretchSpacer();
         actions->Add(new wxButton(this, wxID_OK, _L("Close")));
@@ -649,6 +662,7 @@ public:
         layout->SetSizeHints(this);
         auto refresh = [this, selected_model]() {
             m_list->DeleteAllItems();
+            m_ids.clear();
             if (!m_local.is_object() || !m_local.contains("models") || !m_local["models"].is_array()) {
                 m_status->SetLabel(_L("Local macro catalog is missing or invalid."));
                 return;
@@ -660,11 +674,13 @@ public:
                 const bool present = profile.is_object() && !profile.empty();
                 const std::string name = bmcu_json_string(entry, "model").empty() ? id : bmcu_json_string(entry, "model");
                 const long row = m_list->InsertItem(m_list->GetItemCount(), wxString::FromUTF8(name));
+                m_ids.push_back(id);
                 auto phase = [&](const char* key) -> wxString {
                     if (!present || !profile.contains("phases") || !profile["phases"].is_object())
                         return _L("Missing");
                     const std::string state = bmcu_json_string(profile["phases"], key);
-                    if (state == "verified") return _L("Verified");
+                    if (state == "verified" || state == "hardware_tested") return _L("Hardware tested");
+                    if (state == "community_verified") return _L("Community confirmed");
                     if (state == "experimental") return _L("Experimental");
                     if (state == "manual") return _L("Manual");
                     if (state == "feeder_only") return _L("Feeder only");
@@ -703,7 +719,7 @@ public:
                 m_list->SetItem(row, 6, remote_version);
                 m_list->SetItem(row, 7, remote_status);
                 m_list->SetItem(row, 8, comparison);
-                if (id == selected_model) {
+                if (id == (m_requested_model.empty() ? selected_model : m_requested_model)) {
                     m_list->SetItemState(row, wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED,
                         wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED);
                     m_list->EnsureVisible(row);
@@ -711,18 +727,33 @@ public:
             }
         };
         refresh();
+        auto update_label = [this]() {
+            const long row = m_list->GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
+            m_check->SetLabel(_L("Download GitHub macros") +
+                (row < 0 ? wxString() : " - " + m_list->GetItemText(row)));
+            m_check->Enable(row >= 0 && !m_loading);
+        };
+        update_label();
+        m_list->Bind(wxEVT_LIST_ITEM_SELECTED, [update_label](wxListEvent&) { update_label(); });
+        m_list->Bind(wxEVT_LIST_ITEM_DESELECTED, [update_label](wxListEvent&) { update_label(); });
         m_check->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+            const long row = m_list->GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
+            if (m_loading || row < 0 || static_cast<size_t>(row) >= m_ids.size()) return;
+            m_requested_model = m_ids[row];
+            m_loading = true;
+            m_fetching_profile = false;
             m_check->Disable();
             m_status->SetLabel(_L("Checking online catalog..."));
             m_request = wxWebSession::GetDefault().CreateRequest(this,
                 "https://raw.githubusercontent.com/jarczakpawel/OrcaStudio/main/resources/bmcu-ext/macros/manifest.json");
             if (m_request.IsOk()) m_request.Start();
             else {
+                m_loading = false;
                 m_check->Enable();
                 m_status->SetLabel(_L("Cannot start online catalog check."));
             }
         });
-        Bind(wxEVT_WEBREQUEST_STATE, [this, refresh](wxWebRequestEvent& event) {
+        Bind(wxEVT_WEBREQUEST_STATE, [this, refresh, update_label](wxWebRequestEvent& event) {
             switch (event.GetState()) {
             case wxWebRequest::State_Completed: {
                 std::string body;
@@ -734,24 +765,127 @@ public:
                     if (!count) break;
                     body.append(buffer, count);
                 }
-                auto online = nlohmann::json::parse(body, nullptr, false);
-                if (event.GetResponse().GetStatus() == 200 && online.is_object() &&
-                    bmcu_json_int(online, "schema") == 1 && online.contains("models") && online["models"].is_array()) {
-                    m_online = std::move(online);
+                if (!m_fetching_profile) {
+                    const auto online = nlohmann::json::parse(body, nullptr, false);
+                    if (event.GetResponse().GetStatus() != 200 || !online.is_object() ||
+                        bmcu_json_int(online, "schema") != 1 || !online.contains("models") || !online["models"].is_array()) {
+                        m_status->SetLabel(_L("Online catalog unavailable or invalid."));
+                        m_loading = false;
+                        update_label();
+                        break;
+                    }
+                    m_online = online;
                     m_checked = true;
-                    m_status->SetLabel(_L("Online comparison complete."));
                     refresh();
-                } else {
-                    m_status->SetLabel(_L("Online catalog unavailable or invalid."));
+                    m_online_model = {};
+                    for (const auto& model : m_online["models"]) {
+                        if (bmcu_json_string(model, "model_id") == m_requested_model) {
+                            m_online_model = model;
+                            break;
+                        }
+                    }
+                    const std::string filename = bmcu_json_string(m_online_model, "file");
+                    if (filename.size() < 6 || filename.substr(filename.size() - 5) != ".json" ||
+                        filename.find("..") != std::string::npos ||
+                        !std::all_of(filename.begin(), filename.end(), [](unsigned char ch) {
+                            return std::isalnum(ch) || ch == '-' || ch == '_' || ch == '.';
+                        }) || bmcu_json_string(m_online_model, "sha256").size() != 64) {
+                        m_status->SetLabel(_L("Online macro is missing or invalid."));
+                        m_loading = false;
+                        update_label();
+                        break;
+                    }
+                    m_fetching_profile = true;
+                    m_status->SetLabel(_L("Downloading selected macro..."));
+                    m_request = wxWebSession::GetDefault().CreateRequest(this,
+                        "https://raw.githubusercontent.com/jarczakpawel/OrcaStudio/main/resources/bmcu-ext/macros/" +
+                        wxString::FromUTF8(filename));
+                    if (m_request.IsOk()) m_request.Start();
+                    else {
+                        m_status->SetLabel(_L("Cannot start macro download."));
+                        m_fetching_profile = false;
+                        m_loading = false;
+                        update_label();
+                    }
+                    break;
                 }
-                m_check->Enable();
+                m_fetching_profile = false;
+                m_loading = false;
+                const auto profile = nlohmann::json::parse(body, nullptr, false);
+                if (event.GetResponse().GetStatus() != 200 ||
+                    bmcu_sha256(body) != bmcu_json_string(m_online_model, "sha256") ||
+                    !profile.is_object() || bmcu_json_int(profile, "schema") != 1 ||
+                    bmcu_json_string(profile, "model_id") != m_requested_model ||
+                    bmcu_json_int(profile, "revision") != bmcu_json_int(m_online_model, "revision") ||
+                    !profile.contains("load") || !profile.contains("unload") ||
+                    bmcu_macro_lines(profile["load"]).empty() || bmcu_macro_lines(profile["unload"]).empty()) {
+                    m_status->SetLabel(_L("Online macro is missing or invalid."));
+                    update_label();
+                    break;
+                }
+                const wxString name = wxString::FromUTF8(bmcu_json_string(profile, "model"));
+                const wxString load_text = wxString::FromUTF8(bmcu_macro_lines(profile["load"]));
+                const wxString unload_text = wxString::FromUTF8(bmcu_macro_lines(profile["unload"]));
+                wxDialog preview(this, wxID_ANY, _L("GitHub macros") + " - " + name,
+                    wxDefaultPosition, FromDIP(wxSize(900, 690)), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
+                auto* content = new wxBoxSizer(wxVERTICAL);
+                const std::string cut = profile.contains("phases") && profile["phases"].is_object()
+                    ? bmcu_json_string(profile["phases"], "cut") : std::string();
+                const wxString cut_status = cut == "hardware_tested" ? _L("Hardware tested") :
+                    cut == "community_verified" ? _L("Community confirmed") :
+                    cut == "experimental" ? _L("Experimental") :
+                    cut == "manual" ? _L("Manual") : _L("Unavailable");
+                auto* status = new wxStaticText(&preview, wxID_ANY,
+                    _L("Verification") + ": " + (bmcu_json_bool(profile, "verified") ? _L("Hardware tested") : _L("Unverified")) +
+                    " | CUT: " + cut_status +
+                    " | " + _L("Online revision") + ": " + wxString::Format("%d", bmcu_json_int(profile, "revision")));
+                content->Add(status, 0, wxEXPAND | wxBOTTOM, FromDIP(8));
+                content->Add(new wxStaticText(&preview, wxID_ANY, _L("LOAD macro")), 0, wxBOTTOM, FromDIP(4));
+                auto* load = new wxTextCtrl(&preview, wxID_ANY, load_text, wxDefaultPosition, wxDefaultSize,
+                    wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP | wxHSCROLL);
+                load->SetFont(wxGetApp().code_font());
+                content->Add(load, 1, wxEXPAND | wxBOTTOM, FromDIP(8));
+                content->Add(new wxStaticText(&preview, wxID_ANY, _L("UNLOAD macro")), 0, wxBOTTOM, FromDIP(4));
+                auto* unload = new wxTextCtrl(&preview, wxID_ANY, unload_text, wxDefaultPosition, wxDefaultSize,
+                    wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP | wxHSCROLL);
+                unload->SetFont(wxGetApp().code_font());
+                content->Add(unload, 1, wxEXPAND | wxBOTTOM, FromDIP(8));
+                auto* buttons = new wxBoxSizer(wxHORIZONTAL);
+                auto* copy_load = new wxButton(&preview, wxID_ANY, _L("Copy LOAD"));
+                auto* copy_unload = new wxButton(&preview, wxID_ANY, _L("Copy UNLOAD"));
+                buttons->Add(copy_load, 0, wxRIGHT, FromDIP(8));
+                buttons->Add(copy_unload);
+                buttons->AddStretchSpacer();
+                buttons->Add(new wxButton(&preview, wxID_OK, _L("Close")));
+                content->Add(buttons, 0, wxEXPAND);
+                copy_load->Bind(wxEVT_BUTTON, [load_text](wxCommandEvent&) {
+                    if (wxTheClipboard->Open()) {
+                        wxTheClipboard->SetData(new wxTextDataObject(load_text));
+                        wxTheClipboard->Close();
+                    }
+                });
+                copy_unload->Bind(wxEVT_BUTTON, [unload_text](wxCommandEvent&) {
+                    if (wxTheClipboard->Open()) {
+                        wxTheClipboard->SetData(new wxTextDataObject(unload_text));
+                        wxTheClipboard->Close();
+                    }
+                });
+                auto* outer = new wxBoxSizer(wxVERTICAL);
+                outer->Add(content, 1, wxEXPAND | wxALL, FromDIP(14));
+                preview.SetSizer(outer);
+                preview.CentreOnParent();
+                m_status->SetLabel(_L("Online macro ready to copy."));
+                update_label();
+                preview.ShowModal();
                 break;
             }
             case wxWebRequest::State_Failed:
-            case wxWebRequest::State_Unauthorized:
             case wxWebRequest::State_Cancelled:
-                m_status->SetLabel(_L("Online catalog unavailable or invalid."));
-                m_check->Enable();
+            case wxWebRequest::State_Unauthorized:
+                m_status->SetLabel(m_fetching_profile ? _L("Macro download failed.") : _L("Online catalog unavailable or invalid."));
+                m_loading = false;
+                m_fetching_profile = false;
+                update_label();
                 break;
             default: break;
             }
@@ -772,6 +906,11 @@ private:
     wxStaticText* m_status = nullptr;
     wxButton* m_check = nullptr;
     wxWebRequest m_request;
+    nlohmann::json m_online_model;
+    std::vector<std::string> m_ids;
+    std::string m_requested_model;
+    bool m_loading = false;
+    bool m_fetching_profile = false;
 };
 
 BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL | wxBORDER_NONE)

@@ -39137,3 +39137,45 @@ msgstr "แค็ตตาล็อกออนไลน์ไม่พร้อ
 
 msgid "Printer macro catalog"
 msgstr "แค็ตตาล็อกมาโครเครื่องพิมพ์"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD: BMCU ป้อนเส้นพลาสติก และมาโครสามารถอุ่นและเตรียมหัวฉีดได้"
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT: หัวพิมพ์กดใบมีด บางรุ่นต้องตัดด้วยมือ"
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD: BEFORE_PULL_BACK ลดแรงตึง และ PULL_BACK ดึงเส้นพลาสติกกลับ"
+
+msgid "Download GitHub macros"
+msgstr "ดึงมาโครจาก GitHub"
+
+msgid "Hardware tested"
+msgstr "ทดสอบกับฮาร์ดแวร์จริงแล้ว"
+
+msgid "Community confirmed"
+msgstr "ชุมชนยืนยันแล้ว"
+
+msgid "Online macro is missing or invalid."
+msgstr "ไม่พบมาโครออนไลน์หรือรูปแบบไม่ถูกต้อง"
+
+msgid "Downloading selected macro..."
+msgstr "กำลังดึงมาโครที่เลือก..."
+
+msgid "Cannot start macro download."
+msgstr "เริ่มดาวน์โหลดมาโครไม่ได้"
+
+msgid "GitHub macros"
+msgstr "มาโคร GitHub"
+
+msgid "Copy LOAD"
+msgstr "คัดลอก LOAD"
+
+msgid "Copy UNLOAD"
+msgstr "คัดลอก UNLOAD"
+
+msgid "Online macro ready to copy."
+msgstr "มาโครออนไลน์พร้อมให้คัดลอก"
+
+msgid "Macro download failed."
+msgstr "ดาวน์โหลดมาโครไม่สำเร็จ"

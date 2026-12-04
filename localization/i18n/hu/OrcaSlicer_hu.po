@@ -39340,3 +39340,45 @@ msgstr "Az online katalógus nem érhető el vagy érvénytelen."
 
 msgid "Printer macro catalog"
 msgstr "Nyomtatók makrókatalógusa"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD: A BMCU adagolja a filamentet; a makró felfűtheti és feltöltheti a fúvókát."
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT: A nyomtatófej működteti a vágót; egyes modelleknél kézi vágás kell."
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD: A BEFORE_PULL_BACK csökkenti a feszülést; a PULL_BACK visszahúzza a filamentet."
+
+msgid "Download GitHub macros"
+msgstr "GitHub makrók letöltése"
+
+msgid "Hardware tested"
+msgstr "Hardveren tesztelve"
+
+msgid "Community confirmed"
+msgstr "Közösség által megerősítve"
+
+msgid "Online macro is missing or invalid."
+msgstr "Az online makró hiányzik vagy érvénytelen."
+
+msgid "Downloading selected macro..."
+msgstr "Kiválasztott makró letöltése..."
+
+msgid "Cannot start macro download."
+msgstr "A makró letöltése nem indítható."
+
+msgid "GitHub macros"
+msgstr "GitHub makrók"
+
+msgid "Copy LOAD"
+msgstr "LOAD másolása"
+
+msgid "Copy UNLOAD"
+msgstr "UNLOAD másolása"
+
+msgid "Online macro ready to copy."
+msgstr "Az online makró másolható."
+
+msgid "Macro download failed."
+msgstr "A makró letöltése sikertelen."

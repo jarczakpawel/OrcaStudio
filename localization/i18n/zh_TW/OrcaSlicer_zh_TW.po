@@ -40555,3 +40555,45 @@ msgstr "線上目錄無法使用或格式無效。"
 
 msgid "Printer macro catalog"
 msgstr "印表機巨集目錄"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD：BMCU 送入耗材，巨集可加熱並預擠出噴嘴。"
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT：噴頭驅動切刀，部分機型需要手動切斷。"
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD：BEFORE_PULL_BACK 降低張力，PULL_BACK 回抽耗材。"
+
+msgid "Download GitHub macros"
+msgstr "從 GitHub 取得巨集"
+
+msgid "Hardware tested"
+msgstr "已通過硬體測試"
+
+msgid "Community confirmed"
+msgstr "社群已確認"
+
+msgid "Online macro is missing or invalid."
+msgstr "線上巨集不存在或格式無效。"
+
+msgid "Downloading selected macro..."
+msgstr "正在取得所選巨集..."
+
+msgid "Cannot start macro download."
+msgstr "無法開始下載巨集。"
+
+msgid "GitHub macros"
+msgstr "GitHub 巨集"
+
+msgid "Copy LOAD"
+msgstr "複製 LOAD"
+
+msgid "Copy UNLOAD"
+msgstr "複製 UNLOAD"
+
+msgid "Online macro ready to copy."
+msgstr "線上巨集已可複製。"
+
+msgid "Macro download failed."
+msgstr "巨集下載失敗。"

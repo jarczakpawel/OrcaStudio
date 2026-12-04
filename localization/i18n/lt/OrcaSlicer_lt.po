@@ -39177,3 +39177,45 @@ msgstr "Internetinis katalogas nepasiekiamas arba netinkamas."
 
 msgid "Printer macro catalog"
 msgstr "Spausdintuvų makrokomandų katalogas"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD: BMCU tiekia filamentą; makrokomanda gali įkaitinti ir užpildyti purkštuką."
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT: galvutė suaktyvina pjoviklį; kai kuriems modeliams reikia pjauti rankiniu būdu."
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD: BEFORE_PULL_BACK mažina įtempimą; PULL_BACK atitraukia filamentą."
+
+msgid "Download GitHub macros"
+msgstr "Atsisiųsti GitHub makrokomandas"
+
+msgid "Hardware tested"
+msgstr "Išbandyta aparatinėje įrangoje"
+
+msgid "Community confirmed"
+msgstr "Patvirtinta bendruomenės"
+
+msgid "Online macro is missing or invalid."
+msgstr "Internetinė makrokomanda nerasta arba netinkama."
+
+msgid "Downloading selected macro..."
+msgstr "Atsisiunčiama pasirinkta makrokomanda..."
+
+msgid "Cannot start macro download."
+msgstr "Nepavyko pradėti atsisiuntimo."
+
+msgid "GitHub macros"
+msgstr "GitHub makrokomandos"
+
+msgid "Copy LOAD"
+msgstr "Kopijuoti LOAD"
+
+msgid "Copy UNLOAD"
+msgstr "Kopijuoti UNLOAD"
+
+msgid "Online macro ready to copy."
+msgstr "Internetinę makrokomandą galima kopijuoti."
+
+msgid "Macro download failed."
+msgstr "Nepavyko atsisiųsti makrokomandos."

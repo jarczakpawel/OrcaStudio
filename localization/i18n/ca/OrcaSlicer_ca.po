@@ -39471,3 +39471,45 @@ msgstr "Catàleg en línia no disponible o invàlid."
 
 msgid "Printer macro catalog"
 msgstr "Catàleg de macros d'impressores"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD: BMCU alimenta filament; la macro pot escalfar i preparar el broquet."
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT: el capçal activa el tallador; alguns models necessiten tall manual."
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD: BEFORE_PULL_BACK redueix la tensió; PULL_BACK retreu el filament."
+
+msgid "Download GitHub macros"
+msgstr "Baixa macros de GitHub"
+
+msgid "Hardware tested"
+msgstr "Provat en maquinari"
+
+msgid "Community confirmed"
+msgstr "Confirmat per la comunitat"
+
+msgid "Online macro is missing or invalid."
+msgstr "Falta la macro en línia o no és vàlida."
+
+msgid "Downloading selected macro..."
+msgstr "Baixant la macro seleccionada..."
+
+msgid "Cannot start macro download."
+msgstr "No es pot iniciar la baixada."
+
+msgid "GitHub macros"
+msgstr "Macros de GitHub"
+
+msgid "Copy LOAD"
+msgstr "Copia LOAD"
+
+msgid "Copy UNLOAD"
+msgstr "Copia UNLOAD"
+
+msgid "Online macro ready to copy."
+msgstr "Macro en línia preparada per copiar."
+
+msgid "Macro download failed."
+msgstr "Ha fallat la baixada."

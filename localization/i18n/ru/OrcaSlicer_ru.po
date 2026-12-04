@@ -38717,3 +38717,45 @@ msgstr "Онлайн-каталог недоступен или некоррек
 
 msgid "Printer macro catalog"
 msgstr "Каталог макросов принтеров"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD: BMCU подаёт филамент; макрос может нагреть и заполнить сопло."
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT: головка нажимает на нож; некоторым моделям нужна ручная резка."
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD: BEFORE_PULL_BACK снижает натяжение; PULL_BACK втягивает филамент."
+
+msgid "Download GitHub macros"
+msgstr "Загрузить макросы с GitHub"
+
+msgid "Hardware tested"
+msgstr "Проверено на оборудовании"
+
+msgid "Community confirmed"
+msgstr "Подтверждено сообществом"
+
+msgid "Online macro is missing or invalid."
+msgstr "Онлайн-макрос отсутствует или некорректен."
+
+msgid "Downloading selected macro..."
+msgstr "Загрузка выбранного макроса..."
+
+msgid "Cannot start macro download."
+msgstr "Не удаётся начать загрузку макроса."
+
+msgid "GitHub macros"
+msgstr "Макросы с GitHub"
+
+msgid "Copy LOAD"
+msgstr "Копировать LOAD"
+
+msgid "Copy UNLOAD"
+msgstr "Копировать UNLOAD"
+
+msgid "Online macro ready to copy."
+msgstr "Онлайн-макрос готов к копированию."
+
+msgid "Macro download failed."
+msgstr "Не удалось загрузить макрос."

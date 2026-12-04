@@ -41584,3 +41584,45 @@ msgstr "Onlinekatalogen är inte tillgänglig eller är ogiltig."
 
 msgid "Printer macro catalog"
 msgstr "Skrivarnas makrokatalog"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD: BMCU matar fram filament; makrot kan värma och fylla munstycket."
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT: skrivhuvudet aktiverar kniven; vissa modeller kräver manuell klippning."
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD: BEFORE_PULL_BACK minskar spänningen; PULL_BACK drar tillbaka filament."
+
+msgid "Download GitHub macros"
+msgstr "Hämta makron från GitHub"
+
+msgid "Hardware tested"
+msgstr "Testat på hårdvara"
+
+msgid "Community confirmed"
+msgstr "Bekräftat av communityn"
+
+msgid "Online macro is missing or invalid."
+msgstr "Online-makro saknas eller är ogiltigt."
+
+msgid "Downloading selected macro..."
+msgstr "Hämtar valt makro..."
+
+msgid "Cannot start macro download."
+msgstr "Kan inte starta nedladdningen."
+
+msgid "GitHub macros"
+msgstr "GitHub-makron"
+
+msgid "Copy LOAD"
+msgstr "Kopiera LOAD"
+
+msgid "Copy UNLOAD"
+msgstr "Kopiera UNLOAD"
+
+msgid "Online macro ready to copy."
+msgstr "Online-makro redo att kopieras."
+
+msgid "Macro download failed."
+msgstr "Nedladdning av makro misslyckades."

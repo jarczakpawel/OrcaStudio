@@ -38680,3 +38680,45 @@ msgstr "Lineako katalogoa ez dago erabilgarri edo baliogabea da."
 
 msgid "Printer macro catalog"
 msgstr "Inprimagailuen makroen katalogoa"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD: BMCUk harizpia elikatzen du; makroak pita berotu eta presta dezake."
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT: buruak mozgailua eragiten du; modelo batzuek eskuzko mozketa behar dute."
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD: BEFORE_PULL_BACK-ek tentsioa arintzen du; PULL_BACK-ek harizpia atzera biltzen du."
+
+msgid "Download GitHub macros"
+msgstr "Deskargatu GitHubeko makroak"
+
+msgid "Hardware tested"
+msgstr "Hardwarean probatua"
+
+msgid "Community confirmed"
+msgstr "Komunitateak baieztatua"
+
+msgid "Online macro is missing or invalid."
+msgstr "Lineako makroa falta da edo baliogabea da."
+
+msgid "Downloading selected macro..."
+msgstr "Hautatutako makroa deskargatzen..."
+
+msgid "Cannot start macro download."
+msgstr "Ezin da makroaren deskarga hasi."
+
+msgid "GitHub macros"
+msgstr "GitHubeko makroak"
+
+msgid "Copy LOAD"
+msgstr "Kopiatu LOAD"
+
+msgid "Copy UNLOAD"
+msgstr "Kopiatu UNLOAD"
+
+msgid "Online macro ready to copy."
+msgstr "Lineako makroa kopiatzeko prest dago."
+
+msgid "Macro download failed."
+msgstr "Makroaren deskargak huts egin du."

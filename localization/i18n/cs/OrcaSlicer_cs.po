@@ -39616,3 +39616,45 @@ msgstr "Online katalog není dostupný nebo je neplatný."
 
 msgid "Printer macro catalog"
 msgstr "Katalog maker tiskáren"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD: BMCU podává filament; makro může zahřát a naplnit trysku."
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT: tisková hlava aktivuje řezač; některé modely vyžadují ruční řez."
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD: BEFORE_PULL_BACK snižuje napětí; PULL_BACK zatahuje filament."
+
+msgid "Download GitHub macros"
+msgstr "Stáhnout makra z GitHubu"
+
+msgid "Hardware tested"
+msgstr "Otestováno na hardwaru"
+
+msgid "Community confirmed"
+msgstr "Potvrzeno komunitou"
+
+msgid "Online macro is missing or invalid."
+msgstr "Online makro chybí nebo je neplatné."
+
+msgid "Downloading selected macro..."
+msgstr "Stahování vybraného makra..."
+
+msgid "Cannot start macro download."
+msgstr "Nelze zahájit stažení makra."
+
+msgid "GitHub macros"
+msgstr "Makra z GitHubu"
+
+msgid "Copy LOAD"
+msgstr "Kopírovat LOAD"
+
+msgid "Copy UNLOAD"
+msgstr "Kopírovat UNLOAD"
+
+msgid "Online macro ready to copy."
+msgstr "Online makro je připraveno ke kopírování."
+
+msgid "Macro download failed."
+msgstr "Stažení makra selhalo."

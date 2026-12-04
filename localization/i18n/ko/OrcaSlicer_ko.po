@@ -39665,3 +39665,45 @@ msgstr "온라인 카탈로그를 사용할 수 없거나 형식이 잘못되었
 
 msgid "Printer macro catalog"
 msgstr "프린터 매크로 카탈로그"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD: BMCU가 필라멘트를 공급하며 매크로로 노즐을 가열하고 압출할 수 있습니다."
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT: 헤드가 커터를 작동합니다. 일부 모델은 수동 절단이 필요합니다."
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD: BEFORE_PULL_BACK으로 장력을 줄이고 PULL_BACK으로 필라멘트를 회수합니다."
+
+msgid "Download GitHub macros"
+msgstr "GitHub에서 매크로 가져오기"
+
+msgid "Hardware tested"
+msgstr "실제 하드웨어에서 테스트됨"
+
+msgid "Community confirmed"
+msgstr "커뮤니티에서 확인됨"
+
+msgid "Online macro is missing or invalid."
+msgstr "온라인 매크로가 없거나 올바르지 않습니다."
+
+msgid "Downloading selected macro..."
+msgstr "선택한 매크로를 가져오는 중..."
+
+msgid "Cannot start macro download."
+msgstr "매크로 다운로드를 시작할 수 없습니다."
+
+msgid "GitHub macros"
+msgstr "GitHub 매크로"
+
+msgid "Copy LOAD"
+msgstr "LOAD 복사"
+
+msgid "Copy UNLOAD"
+msgstr "UNLOAD 복사"
+
+msgid "Online macro ready to copy."
+msgstr "온라인 매크로를 복사할 수 있습니다."
+
+msgid "Macro download failed."
+msgstr "매크로 다운로드에 실패했습니다."

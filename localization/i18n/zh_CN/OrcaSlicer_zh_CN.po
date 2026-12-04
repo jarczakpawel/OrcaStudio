@@ -39989,3 +39989,45 @@ msgstr "在线目录不可用或格式无效。"
 
 msgid "Printer macro catalog"
 msgstr "打印机宏目录"
+
+msgid "LOAD: BMCU feeds filament; the macro can heat and prime the nozzle."
+msgstr "LOAD：BMCU 送入耗材，宏可加热并预挤出喷嘴。"
+
+msgid "CUT: The printhead actuates the cutter; some models need manual cutting."
+msgstr "CUT：打印头驱动切刀，部分机型需要手动切断。"
+
+msgid "UNLOAD: BEFORE_PULL_BACK eases tension; PULL_BACK retracts filament."
+msgstr "UNLOAD：BEFORE_PULL_BACK 降低张力，PULL_BACK 回抽耗材。"
+
+msgid "Download GitHub macros"
+msgstr "从 GitHub 获取宏"
+
+msgid "Hardware tested"
+msgstr "已通过硬件测试"
+
+msgid "Community confirmed"
+msgstr "社区已确认"
+
+msgid "Online macro is missing or invalid."
+msgstr "在线宏不存在或格式无效。"
+
+msgid "Downloading selected macro..."
+msgstr "正在获取所选宏..."
+
+msgid "Cannot start macro download."
+msgstr "无法开始下载宏。"
+
+msgid "GitHub macros"
+msgstr "GitHub 宏"
+
+msgid "Copy LOAD"
+msgstr "复制 LOAD"
+
+msgid "Copy UNLOAD"
+msgstr "复制 UNLOAD"
+
+msgid "Online macro ready to copy."
+msgstr "在线宏已可复制。"
+
+msgid "Macro download failed."
+msgstr "宏下载失败。"
