@@ -292,6 +292,9 @@ public:
     const Layer*    layer() const { return m_layer; }
     GCodeWriter&    writer() { return m_writer; }
     const GCodeWriter& writer() const { return m_writer; }
+    bool bmcu_has_tool(int filament_id) const;
+    std::string bmcu_command(int filament_id, bool load, int temperature);
+    std::string bmcu_transition(int previous_filament_id, int next_filament_id, int temperature);
     PlaceholderParser& placeholder_parser() { return m_placeholder_parser_integration.parser; }
     const PlaceholderParser& placeholder_parser() const { return m_placeholder_parser_integration.parser; }
     // Process a template through the placeholder parser, collect error messages to be reported
@@ -743,6 +746,20 @@ protected:
        methods. */
     Vec2d                               m_origin;
     FullPrintConfig                     m_config;
+    struct BMCUPrintTool {
+        int unit = 0;
+        int slot = 0;
+        int nozzle = 0;
+        int distance = 115;
+        int wait = 3;
+        int load_wait = 3;
+        std::string load;
+        std::string unload;
+        std::string profile;
+    };
+    std::unordered_map<int, BMCUPrintTool> m_bmcu_tools;
+    int m_bmcu_sequence = 30;
+    int m_bmcu_loaded_tool = -1;
     DynamicConfig                       m_calib_config;
     // scaled G-code resolution
     double                              m_scaled_resolution;

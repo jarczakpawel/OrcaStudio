@@ -39225,3 +39225,15 @@ msgstr "Macro non disponibili - da sviluppare."
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
 msgstr "LOAD, taglio e UNLOAD sono definiti per A1/A1 mini e P1/X1. Test hardware: A1 mini. BMCU usa F0-F3."
+
+msgid "BMCU-EXT requires saved LOAD and UNLOAD macros for every used unit."
+msgstr "BMCU-EXT richiede macro LOAD e UNLOAD salvate per ogni unità utilizzata."
+
+msgid "BMCU-EXT settings changed after slicing. Slice the plate again before printing."
+msgstr "Le impostazioni BMCU-EXT sono cambiate dopo lo slicing. Esegui di nuovo lo slicing prima di stampare."
+
+msgid "Clear saved macros"
+msgstr "Cancella le macro salvate"
+
+msgid "Saved macros cleared for this printer and BMCU unit."
+msgstr "Macro salvate cancellate per questa stampante e unità BMCU."

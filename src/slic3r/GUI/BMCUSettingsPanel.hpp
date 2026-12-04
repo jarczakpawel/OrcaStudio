@@ -15,6 +15,8 @@ class wxTextCtrl;
 class wxButton;
 class wxSizer;
 
+namespace Slic3r { class DynamicPrintConfig; }
+
 namespace Slic3r::GUI {
 
 class BMCUExtSlotCard;
@@ -36,6 +38,8 @@ public:
     };
     static std::vector<Channel> AvailableChannels();
     static bool HasEnabledUnit();
+    static std::string PrintRuntime(const std::string& serial, const std::string& model_id);
+    static DynamicPrintConfig SlicingConfig(DynamicPrintConfig config);
     static bool PreparePrint(int unit, int slot, std::string& error);
     struct UnloadSettings {
         int distance_mm = 115;

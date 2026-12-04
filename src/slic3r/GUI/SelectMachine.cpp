@@ -1232,6 +1232,47 @@ void SelectMachineDialog::sync_ams_mapping_result(std::vector<FilamentInfo> &res
     }
 }
 
+void SelectMachineDialog::sync_bmcu_print_mapping()
+{
+    if (m_print_type != PrintFromType::FROM_NORMAL || !obj_ || obj_->printer_agent_id != "bbl")
+        return;
+    auto& plates = m_plater->get_partplate_list();
+    auto* plate = m_print_plate_idx >= 0 ? plates.get_plate(m_print_plate_idx) : plates.get_curr_plate();
+    if (!plate) return;
+    const auto used = plate->get_used_filaments();
+    const bool dual_nozzle = obj_->GetExtderSystem() &&
+        obj_->GetExtderSystem()->GetTotalExtderCount() > 1;
+    const auto config = wxGetApp().preset_bundle->full_config();
+    bool changed = false;
+    for (const auto& channel : BMCUSettingsPanel::AvailableChannels()) {
+        if (channel.tool < 0 || std::find(used.begin(), used.end(), channel.tool + 1) == used.end())
+            continue;
+        auto mapped = std::find_if(m_ams_mapping_result.begin(), m_ams_mapping_result.end(),
+            [tool = channel.tool](const FilamentInfo& filament) { return filament.id == tool; });
+        if (mapped == m_ams_mapping_result.end()) {
+            const auto project = std::find_if(m_filaments.begin(), m_filaments.end(),
+                [tool = channel.tool](const FilamentInfo& filament) { return filament.id == tool; });
+            if (project == m_filaments.end()) continue;
+            m_ams_mapping_result.push_back(*project);
+            mapped = std::prev(m_ams_mapping_result.end());
+            changed = true;
+        }
+        const int physical_nozzle = plate->get_physical_extruder_by_filament_id(config, channel.tool + 1);
+        const int virtual_tray = dual_nozzle && physical_nozzle == 1 ?
+            VIRTUAL_TRAY_DEPUTY_ID : VIRTUAL_TRAY_MAIN_ID;
+        const std::string tray = std::to_string(virtual_tray);
+        if (mapped->tray_id != virtual_tray || mapped->ams_id != tray ||
+            mapped->slot_id != tray || mapped->color != channel.color) {
+            mapped->tray_id = virtual_tray;
+            mapped->ams_id = tray;
+            mapped->slot_id = tray;
+            mapped->color = channel.color;
+            changed = true;
+        }
+    }
+    if (changed) sync_ams_mapping_result(m_ams_mapping_result);
+}
+
 void print_ams_mapping_result(std::vector<FilamentInfo>& result)
 {
     if (result.empty()) {
@@ -3744,7 +3785,7 @@ void SelectMachineDialog::on_send_print()
         }
     }
 
-    std::optional<BMCUSettingsPanel::Channel> ext_print_channel;
+    std::vector<BMCUSettingsPanel::Channel> ext_print_channels;
     if (m_print_type == PrintFromType::FROM_NORMAL && obj_->printer_agent_id == "bbl") {
         const auto channels = BMCUSettingsPanel::AvailableChannels();
         if (m_print_plate_idx == PLATE_ALL_IDX &&
@@ -3757,26 +3798,22 @@ void SelectMachineDialog::on_send_print()
             return;
         }
         auto& plates = m_plater->get_partplate_list();
-        const auto* plate = m_print_plate_idx >= 0 ? plates.get_plate(m_print_plate_idx) : plates.get_curr_plate();
+        auto* plate = m_print_plate_idx >= 0 ? plates.get_plate(m_print_plate_idx) : plates.get_curr_plate();
         if (plate && !channels.empty()) {
             const auto used = plate->get_used_filaments();
+            const auto runtime_text = BMCUSettingsPanel::PrintRuntime(m_printer_last_select, obj_->printer_type);
+            const auto runtime = json::parse(runtime_text, nullptr, false);
+            const bool dual_nozzle = obj_->GetExtderSystem() &&
+                obj_->GetExtderSystem()->GetTotalExtderCount() > 1;
+            const auto full_config = wxGetApp().preset_bundle->full_config();
             for (const auto filament_id : used) {
                 const auto channel = std::find_if(channels.begin(), channels.end(), [filament_id](const auto& candidate) {
                     return candidate.tool == static_cast<int>(filament_id) - 1;
                 });
-                if (channel != channels.end()) {
-                    ext_print_channel = *channel;
-                    break;
-                }
-            }
-            if (ext_print_channel) {
-                const bool dual_nozzle = obj_->GetExtderSystem() &&
-                    obj_->GetExtderSystem()->GetTotalExtderCount() > 1;
-                const auto full_config = wxGetApp().preset_bundle->full_config();
-                const int physical_nozzle = plate->get_physical_extruder_by_filament_id(
-                    full_config, ext_print_channel->tool + 1);
+                if (channel == channels.end()) continue;
+                const int physical_nozzle = plate->get_physical_extruder_by_filament_id(full_config, channel->tool + 1);
                 if (dual_nozzle && (physical_nozzle < 0 || physical_nozzle > 1 ||
-                    ext_print_channel->nozzle != (physical_nozzle == 1 ? 1 : 2))) {
+                    channel->nozzle != (physical_nozzle == 1 ? 1 : 2))) {
                     MessageDialog dialog(this,
                         _L("The BMCU-EXT channel nozzle does not match the project filament nozzle. Assign the left or right nozzle in BMCU-EXT and match it in the slicer before printing."),
                         "BMCU-EXT", wxOK | wxICON_ERROR);
@@ -3784,18 +3821,10 @@ void SelectMachineDialog::on_send_print()
                     Enable_Send_Button(true);
                     return;
                 }
-                if (used.size() != 1) {
-                    MessageDialog dialog(this,
-                        _L("BMCU-EXT does not yet support automatic filament changes during printing. Print only one filament with the external spool until motion and tool-change support is available."),
-                        "BMCU-EXT", wxOK | wxICON_ERROR);
-                    dialog.ShowModal();
-                    Enable_Send_Button(true);
-                    return;
-                }
                 const auto project = std::find_if(m_filaments.begin(), m_filaments.end(),
-                    [tool = ext_print_channel->tool](const FilamentInfo& filament) { return filament.id == tool; });
+                    [tool = channel->tool](const FilamentInfo& filament) { return filament.id == tool; });
                 if (project == m_filaments.end() ||
-                    (ext_print_channel->material != "OTHER" && project->type != ext_print_channel->material)) {
+                    (channel->material != "OTHER" && project->type != channel->material)) {
                     MessageDialog dialog(this,
                         _L("The BMCU-EXT channel material does not match the project filament. Update the channel in Prepare or Device before printing."),
                         "BMCU-EXT", wxOK | wxICON_ERROR);
@@ -3803,43 +3832,47 @@ void SelectMachineDialog::on_send_print()
                     Enable_Send_Button(true);
                     return;
                 }
-                MessageDialog dialog(this,
-                    wxString::Format("BMCU-EXT-%c / F%d (T%d) - ",
-                        'A' + ext_print_channel->unit, ext_print_channel->slot, ext_print_channel->tool) +
-                    _L("Printing will use the external spool. Load the filament into the toolhead manually before starting. BMCU-EXT does not yet perform automatic LOAD/UNLOAD."),
-                    "BMCU-EXT", wxYES_NO | wxICON_WARNING);
-                if (dialog.ShowModal() != wxID_YES) {
-                    Enable_Send_Button(true);
-                    return;
-                }
-                std::string bmcu_error;
-                if (!BMCUSettingsPanel::PreparePrint(ext_print_channel->unit, ext_print_channel->slot, bmcu_error)) {
-                    MessageDialog error_dialog(this, wxString::FromUTF8(bmcu_error),
+                const std::string key = std::to_string(channel->tool);
+                if (!runtime.is_object() || !runtime.contains("tools") || !runtime["tools"].is_object() ||
+                    !runtime["tools"].contains(key) || !runtime["tools"][key].is_object() ||
+                    runtime["tools"][key].value("load", std::string()).empty() ||
+                    runtime["tools"][key].value("unload", std::string()).empty() ||
+                    runtime["tools"][key].value("profile", std::string()).empty()) {
+                    MessageDialog dialog(this, _L("BMCU-EXT requires saved LOAD and UNLOAD macros for every used unit."),
                         "BMCU-EXT", wxOK | wxICON_ERROR);
-                    error_dialog.ShowModal();
+                    dialog.ShowModal();
                     Enable_Send_Button(true);
                     return;
                 }
-                int virtual_tray = VIRTUAL_TRAY_MAIN_ID;
-                if (dual_nozzle && physical_nozzle == 1)
-                    virtual_tray = VIRTUAL_TRAY_DEPUTY_ID;
-                auto mapped = std::find_if(m_ams_mapping_result.begin(), m_ams_mapping_result.end(),
-                    [tool = ext_print_channel->tool](const FilamentInfo& filament) { return filament.id == tool; });
-                if (mapped == m_ams_mapping_result.end()) {
-                    if (project != m_filaments.end()) {
-                        m_ams_mapping_result.push_back(*project);
-                        mapped = std::prev(m_ams_mapping_result.end());
+                ext_print_channels.push_back(*channel);
+            }
+            if (!ext_print_channels.empty()) {
+                for (const auto& channel : ext_print_channels) {
+                    std::string bmcu_error;
+                    if (!BMCUSettingsPanel::PreparePrint(channel.unit, channel.slot, bmcu_error)) {
+                        MessageDialog dialog(this, wxString::FromUTF8(bmcu_error),
+                            "BMCU-EXT", wxOK | wxICON_ERROR);
+                        dialog.ShowModal();
+                        Enable_Send_Button(true);
+                        return;
                     }
                 }
-                if (mapped == m_ams_mapping_result.end()) {
-                    Enable_Send_Button(true);
-                    return;
-                }
-                mapped->tray_id = virtual_tray;
-                mapped->ams_id = std::to_string(virtual_tray);
-                mapped->slot_id = std::to_string(virtual_tray);
-                mapped->color = ext_print_channel->color;
-                sync_ams_mapping_result(m_ams_mapping_result);
+                sync_bmcu_print_mapping();
+            }
+        }
+        if (plate) {
+            PrintBase* sliced_print = nullptr;
+            GCodeResult* sliced_gcode = nullptr;
+            plate->get_print(&sliced_print, &sliced_gcode, nullptr);
+            const auto* fff_print = dynamic_cast<const Print*>(sliced_print);
+            const std::string expected = BMCUSettingsPanel::PrintRuntime(m_printer_last_select, obj_->printer_type);
+            if (!fff_print || fff_print->config().bmcu_ext_runtime.value != expected) {
+                MessageDialog dialog(this,
+                    _L("BMCU-EXT settings changed after slicing. Slice the plate again before printing."),
+                    "BMCU-EXT", wxOK | wxICON_ERROR);
+                dialog.ShowModal();
+                Enable_Send_Button(true);
+                return;
             }
         }
     }
@@ -4035,8 +4068,6 @@ void SelectMachineDialog::on_send_print()
     }
 
     BOOST_LOG_TRIVIAL(info) << "print_job: timelapse_option = " << timelapse_option;
-    if (ext_print_channel)
-        m_print_job->task_use_ams = false;
 
     BOOST_LOG_TRIVIAL(info) << "print_job: use_ams = " << m_print_job->task_use_ams;
 
@@ -5141,6 +5172,7 @@ void SelectMachineDialog::update_show_status(MachineObject* obj_)
         do_ams_mapping(obj_, true);
         update_filament_change_count();
     }
+    sync_bmcu_print_mapping();
 
     /* multi color external change assist*/
     // A/P-series expose this via flag3 bit-16 (is_support_ext_change_assist_old)
@@ -5314,8 +5346,20 @@ void SelectMachineDialog::update_show_status(MachineObject* obj_)
         bool useAms = _HasAms(m_ams_mapping_result);
         bool useExt = _HasExt(m_ams_mapping_result);
         if (useAms && useExt) {
-             show_status(PrintDialogStatus::PrintStatusAmsMappingMixInvalid);
-             return;
+            const auto channels = m_print_type == PrintFromType::FROM_NORMAL ?
+                BMCUSettingsPanel::AvailableChannels() : std::vector<BMCUSettingsPanel::Channel>();
+            const bool bmcu_external_only = std::all_of(m_ams_mapping_result.begin(), m_ams_mapping_result.end(),
+                [&channels](const FilamentInfo& filament) {
+                    if (filament.tray_id != VIRTUAL_TRAY_MAIN_ID && filament.tray_id != VIRTUAL_TRAY_DEPUTY_ID)
+                        return true;
+                    return std::any_of(channels.begin(), channels.end(), [&filament](const auto& channel) {
+                        return channel.tool == filament.id;
+                    });
+                });
+            if (!bmcu_external_only) {
+                show_status(PrintDialogStatus::PrintStatusAmsMappingMixInvalid);
+                return;
+            }
         }
     }
 

@@ -11516,11 +11516,11 @@ unsigned int Plater::priv::update_background_process(bool force_validation, bool
         if (f_volume_maps.empty()) {
             f_volume_maps = preset_bundle->get_default_nozzle_volume_types_for_filaments(f_maps);
         }
-        invalidated = background_process.apply(this->model, preset_bundle->full_config(false, f_maps, f_volume_maps));
+        invalidated = background_process.apply(this->model, BMCUSettingsPanel::SlicingConfig(preset_bundle->full_config(false, f_maps, f_volume_maps)));
         background_process.fff_print()->set_extruder_filament_info(get_extruder_filament_info());
     }
     else
-        invalidated = background_process.apply(this->model, preset_bundle->full_config(false));
+        invalidated = background_process.apply(this->model, BMCUSettingsPanel::SlicingConfig(preset_bundle->full_config(false)));
 
     if ((invalidated == Print::APPLY_STATUS_CHANGED) || (invalidated == Print::APPLY_STATUS_INVALIDATED))
         // BBS: add only gcode mode
@@ -22797,10 +22797,10 @@ void Plater::apply_background_progress()
         if (f_volume_maps.empty()) {
             f_volume_maps = preset_bundle->get_default_nozzle_volume_types_for_filaments(f_maps);
         }
-        invalidated = p->background_process.apply(this->model(), preset_bundle->full_config(false, f_maps, f_volume_maps));
+        invalidated = p->background_process.apply(this->model(), BMCUSettingsPanel::SlicingConfig(preset_bundle->full_config(false, f_maps, f_volume_maps)));
     }
     else
-        invalidated = p->background_process.apply(this->model(), preset_bundle->full_config(false));
+        invalidated = p->background_process.apply(this->model(), BMCUSettingsPanel::SlicingConfig(preset_bundle->full_config(false)));
 
     BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(" %1%: plate %2%, after apply, invalidated= %3%, previous result_valid %4% ") % __LINE__ % plate_index % invalidated % result_valid;
     if (invalidated & PrintBase::APPLY_STATUS_INVALIDATED)
@@ -22846,10 +22846,10 @@ int Plater::select_plate(int plate_index, bool need_slice)
             if (f_volume_maps.empty()) {
                 f_volume_maps = preset_bundle->get_default_nozzle_volume_types_for_filaments(f_maps);
             }
-            invalidated = p->background_process.apply(this->model(), preset_bundle->full_config(false, f_maps, f_volume_maps));
+            invalidated = p->background_process.apply(this->model(), BMCUSettingsPanel::SlicingConfig(preset_bundle->full_config(false, f_maps, f_volume_maps)));
         }
         else
-            invalidated = p->background_process.apply(this->model(), preset_bundle->full_config(false));
+            invalidated = p->background_process.apply(this->model(), BMCUSettingsPanel::SlicingConfig(preset_bundle->full_config(false)));
         bool model_fits, validate_err;
 
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(" %1%: plate %2%, after apply, invalidated= %3%, previous result_valid %4% ")%__LINE__ %plate_index  %invalidated %result_valid;
@@ -23502,10 +23502,10 @@ int Plater::select_plate_by_hover_id(int hover_id, bool right_click, bool isModi
                 if (f_volume_maps.empty()) {
                     f_volume_maps = preset_bundle->get_default_nozzle_volume_types_for_filaments(f_maps);
                 }
-                invalidated = p->background_process.apply(this->model(), preset_bundle->full_config(false, f_maps, f_volume_maps));
+                invalidated = p->background_process.apply(this->model(), BMCUSettingsPanel::SlicingConfig(preset_bundle->full_config(false, f_maps, f_volume_maps)));
             }
             else
-                invalidated = p->background_process.apply(this->model(), preset_bundle->full_config(false));
+                invalidated = p->background_process.apply(this->model(), BMCUSettingsPanel::SlicingConfig(preset_bundle->full_config(false)));
             bool model_fits, validate_err;
             validate_current_plate(model_fits, validate_err);
 

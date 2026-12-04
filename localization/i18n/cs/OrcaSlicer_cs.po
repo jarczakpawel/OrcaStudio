@@ -39667,3 +39667,15 @@ msgstr "Makra nejsou dostupná - čekají na vývoj."
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
 msgstr "LOAD, řezání a UNLOAD jsou připraveny pro A1/A1 mini a P1/X1. Otestováno na hardwaru: A1 mini. BMCU používá F0-F3."
+
+msgid "BMCU-EXT requires saved LOAD and UNLOAD macros for every used unit."
+msgstr "BMCU-EXT vyžaduje uložená makra LOAD a UNLOAD pro každou použitou jednotku."
+
+msgid "BMCU-EXT settings changed after slicing. Slice the plate again before printing."
+msgstr "Nastavení BMCU-EXT se po slicování změnilo. Před tiskem znovu slicujte."
+
+msgid "Clear saved macros"
+msgstr "Vymazat uložená makra"
+
+msgid "Saved macros cleared for this printer and BMCU unit."
+msgstr "Uložená makra pro tuto tiskárnu a jednotku BMCU byla vymazána."

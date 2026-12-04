@@ -41412,3 +41412,15 @@ msgstr "Geen macro's beschikbaar - nog te ontwikkelen."
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
 msgstr "LOAD, snijden en UNLOAD zijn ingesteld voor A1/A1 mini en P1/X1. Op hardware getest: A1 mini. BMCU gebruikt F0-F3."
+
+msgid "BMCU-EXT requires saved LOAD and UNLOAD macros for every used unit."
+msgstr "BMCU-EXT vereist opgeslagen LOAD- en UNLOAD-macro's voor elke gebruikte eenheid."
+
+msgid "BMCU-EXT settings changed after slicing. Slice the plate again before printing."
+msgstr "De BMCU-EXT-instellingen zijn gewijzigd na het slicen. Slice opnieuw voordat je print."
+
+msgid "Clear saved macros"
+msgstr "Opgeslagen macro's wissen"
+
+msgid "Saved macros cleared for this printer and BMCU unit."
+msgstr "Opgeslagen macro's voor deze printer en BMCU-eenheid zijn gewist."

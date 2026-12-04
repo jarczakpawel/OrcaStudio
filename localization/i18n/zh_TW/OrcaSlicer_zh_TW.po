@@ -40606,3 +40606,15 @@ msgstr "尚無巨集 - 待開發。"
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
 msgstr "已為 A1/A1 mini 和 P1/X1 定義 LOAD、切斷和 UNLOAD。實機測試：A1 mini。BMCU 使用 F0-F3。"
+
+msgid "BMCU-EXT requires saved LOAD and UNLOAD macros for every used unit."
+msgstr "每個使用中的 BMCU-EXT 單元都需要儲存 LOAD 和 UNLOAD 巨集。"
+
+msgid "BMCU-EXT settings changed after slicing. Slice the plate again before printing."
+msgstr "切片後 BMCU-EXT 設定已變更。請重新切片再列印。"
+
+msgid "Clear saved macros"
+msgstr "清除已儲存的巨集"
+
+msgid "Saved macros cleared for this printer and BMCU unit."
+msgstr "已清除這台印表機和 BMCU 單元儲存的巨集。"

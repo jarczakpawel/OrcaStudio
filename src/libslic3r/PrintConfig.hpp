@@ -1711,6 +1711,7 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionFloats,              deretraction_speed))
     //BBS
     ((ConfigOptionEnum<ArcFittingMode>, enable_arc_fitting))
+    ((ConfigOptionString,              bmcu_ext_runtime))
     ((ConfigOptionString,              machine_end_gcode))
     ((ConfigOptionStrings,             filament_end_gcode))
     ((ConfigOptionFloatsNullable,      filament_flow_ratio))

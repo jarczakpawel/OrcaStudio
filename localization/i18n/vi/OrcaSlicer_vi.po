@@ -40163,3 +40163,15 @@ msgstr "Chưa có macro - cần phát triển."
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
 msgstr "Đã định nghĩa LOAD, cắt và UNLOAD cho A1/A1 mini và P1/X1. Đã thử trên phần cứng: A1 mini. BMCU sử dụng F0-F3."
+
+msgid "BMCU-EXT requires saved LOAD and UNLOAD macros for every used unit."
+msgstr "BMCU-EXT yêu cầu macro LOAD và UNLOAD đã lưu cho từng bộ đang sử dụng."
+
+msgid "BMCU-EXT settings changed after slicing. Slice the plate again before printing."
+msgstr "Cài đặt BMCU-EXT đã thay đổi sau khi cắt lớp. Hãy cắt lớp lại trước khi in."
+
+msgid "Clear saved macros"
+msgstr "Xóa macro đã lưu"
+
+msgid "Saved macros cleared for this printer and BMCU unit."
+msgstr "Đã xóa macro đã lưu cho máy in và bộ BMCU này."

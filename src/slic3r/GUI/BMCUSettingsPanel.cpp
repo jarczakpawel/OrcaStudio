@@ -2,6 +2,8 @@
 #include "GUI_App.hpp"
 #include "I18N.hpp"
 #include "libslic3r/AppConfig.hpp"
+#include "libslic3r/BMCUMotion.hpp"
+#include "libslic3r/PrintConfig.hpp"
 #include "slic3r/Utils/Http.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
 #include "slic3r/Utils/BBLNetworkPlugin.hpp"
@@ -163,26 +165,6 @@ std::string encode_bmcu_m1004(int unit, int slot, const std::string& material,
         " F" + std::to_string(packed & 65535);
 }
 
-std::string encode_bmcu_motion(int unit, int slot, int opcode, int sequence, int distance_mm = 0)
-{
-    const std::uint64_t data = (std::uint64_t(2) << 50) | (std::uint64_t(unit) << 48) |
-        (std::uint64_t(slot) << 46) | (std::uint64_t(opcode) << 42) |
-        (std::uint64_t(sequence & 255) << 34) | (std::uint64_t(distance_mm) << 18) | 0x2A55A;
-    std::uint8_t crc = 0;
-    for (int i = 6; i >= 0; --i) {
-        crc ^= static_cast<std::uint8_t>(data >> (i * 8));
-        for (int j = 0; j < 8; ++j)
-            crc = static_cast<std::uint8_t>((crc << 1) ^ ((crc & 0x80) ? 0x07 : 0));
-    }
-    const std::uint64_t packed = (data << 8) | crc;
-    const auto upper = packed >> 56;
-    return "M1004 S1 L" + std::to_string(upper / 3) + " M" + std::to_string(upper % 3) +
-        " B" + std::to_string((packed >> 48) & 255) +
-        " T" + std::to_string((packed >> 32) & 65535) +
-        " O" + std::to_string((packed >> 16) & 65535) +
-        " F" + std::to_string(packed & 65535);
-}
-
 bool bmcu_test_corexy(const std::string& model_id)
 {
     return model_id == "C11" || model_id == "C12" || model_id == "C13" ||
@@ -292,7 +274,7 @@ std::string bmcu_default_macro(const std::string& model_id, bool load)
     return bmcu_macro_lines(profile[load ? "load" : "unload"]);
 }
 
-std::string bmcu_saved_macro(const std::string& serial, const std::string& model_id, int unit, bool load)
+std::string bmcu_saved_macro(const std::string& serial, const std::string&, int unit, bool load)
 {
     const auto* cfg = wxGetApp().app_config;
     std::string stored;
@@ -301,47 +283,7 @@ std::string bmcu_saved_macro(const std::string& serial, const std::string& model
         const auto value = nlohmann::json::parse(stored, nullptr, false);
         if (value.is_string()) return value.get<std::string>();
     }
-    return bmcu_default_macro(model_id, load);
-}
-
-std::string bmcu_expand_macro(const std::string& macro, int unit, int slot, int nozzle, int temperature,
-                              int distance_mm, int wait_seconds, int load_wait_seconds, int& sequence)
-{
-    std::string lines;
-    size_t cursor = 0;
-    while (cursor < macro.size()) {
-        const size_t start = macro.find("{{", cursor);
-        if (start == std::string::npos) {
-            lines.append(macro, cursor);
-            break;
-        }
-        lines.append(macro, cursor, start - cursor);
-        const size_t end = macro.find("}}", start + 2);
-        if (end == std::string::npos) {
-            lines.append(macro, start);
-            break;
-        }
-        const std::string key = macro.substr(start + 2, end - start - 2);
-        int opcode = 0;
-        if (key == "bmcu_keepalive") opcode = 6;
-        else if (key == "bmcu_load") opcode = 9;
-        else if (key == "bmcu_on_use") opcode = 5;
-        else if (key == "bmcu_before_pull_back") opcode = 12;
-        else if (key == "bmcu_pull_back") opcode = 11;
-        else if (key == "bmcu_stop") opcode = 15;
-        if (opcode) lines += encode_bmcu_motion(unit, slot, opcode, ++sequence, opcode == 12 ? distance_mm : 0);
-        else if (key == "temperature") lines += std::to_string(temperature);
-        else if (key == "load_wait_s") lines += std::to_string(load_wait_seconds);
-        else if (key == "retract_wait_s") lines += std::to_string(wait_seconds);
-        else if (key == "retract_mm") lines += std::to_string(distance_mm);
-        else if (key == "unit") lines += std::to_string(unit);
-        else if (key == "channel") lines += std::to_string(slot);
-        else if (key == "nozzle") lines += std::to_string(nozzle);
-        else lines.append(macro, start, end + 2 - start);
-        cursor = end + 2;
-    }
-    if (!lines.empty() && lines.back() != '\n') lines += '\n';
-    return lines;
+    return {};
 }
 
 std::string bmcu_test_gcode(const std::string& model_id, int unit, int nozzle, int first_slot, int second_slot,
@@ -981,6 +923,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
             }
             UpdateControls();
             SendUnitSettings();
+            if (wxGetApp().plater()) wxGetApp().plater()->update(false, true);
         });
     }
 
@@ -1152,7 +1095,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     advanced->Add(macro_tokens, 0, wxEXPAND | wxBOTTOM, FromDIP(12));
     auto* macro_buttons = new wxWrapSizer(wxHORIZONTAL);
     m_macro_save = new wxButton(m_advanced_panel, wxID_ANY, _L("Save macros"));
-    m_macro_reset = new wxButton(m_advanced_panel, wxID_ANY, _L("Restore default macros"));
+    m_macro_reset = new wxButton(m_advanced_panel, wxID_ANY, _L("Clear saved macros"));
     m_macro_preview = new wxButton(m_advanced_panel, wxID_ANY, _L("Preview default macros"));
     m_macro_catalog = new wxButton(m_advanced_panel, wxID_ANY, _L("Printer macro catalog"));
     macro_buttons->Add(m_macro_save, 0, wxRIGHT, FromDIP(10));
@@ -1219,6 +1162,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
             cfg->save();
             m_status->SetLabel(_L("Custom macros saved for this printer and BMCU unit."));
             UpdateTestControls();
+            if (wxGetApp().plater()) wxGetApp().plater()->update(false, true);
         }
     });
     m_macro_reset->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
@@ -1231,8 +1175,9 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
             cfg->save();
         }
         LoadAdvancedMacros();
-        m_status->SetLabel(_L("Default macros restored for this printer and BMCU unit."));
+        m_status->SetLabel(_L("Saved macros cleared for this printer and BMCU unit."));
         UpdateTestControls();
+        if (wxGetApp().plater()) wxGetApp().plater()->update(false, true);
     });
     m_test_unit->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
         if (m_loading || m_serial.empty()) return;
@@ -1813,6 +1758,60 @@ void BMCUSettingsPanel::SaveSlot()
     cfg->save();
     m_profiles[index] = profile;
     SendSlot(index / 4, index % 4, profile);
+    if (wxGetApp().plater()) wxGetApp().plater()->update(false, true);
+}
+
+std::string BMCUSettingsPanel::PrintRuntime(const std::string& serial, const std::string& model_id)
+{
+    BMCUExtPrinter printer;
+    if (!active_bmcu_ext_printer(printer) || printer.serial != serial || printer.enabled.empty())
+        return {};
+    const auto* cfg = wxGetApp().app_config;
+    if (!cfg) return {};
+    const std::string section = "bmcu_" + serial;
+    nlohmann::json tools = nlohmann::json::object();
+    const auto settings = [](const std::string& value, int fallback, int minimum, int maximum) {
+        int result = 0;
+        const auto parsed = std::from_chars(value.data(), value.data() + value.size(), result);
+        return parsed.ec == std::errc{} && parsed.ptr == value.data() + value.size() &&
+            result >= minimum && result <= maximum ? result : fallback;
+    };
+    for (const auto& channel : AvailableChannels()) {
+        if (channel.tool < 0) continue;
+        const std::string suffix = std::to_string(channel.unit);
+        const std::string prefix = channel_key(channel.unit, channel.slot);
+        const auto read_macro = [&](const char* key) {
+            const auto value = nlohmann::json::parse(cfg->get(section, std::string(key) + suffix), nullptr, false);
+            return value.is_string() ? value.get<std::string>() : std::string();
+        };
+        const std::string material = cfg->get(section, prefix + "material");
+        const std::string color = cfg->get(section, prefix + "color");
+        const int low = settings(cfg->get(section, prefix + "min_temp"), 0, 0, 350);
+        const int high = settings(cfg->get(section, prefix + "max_temp"), 0, 0, 350);
+        tools[std::to_string(channel.tool)] = {
+            {"unit", channel.unit}, {"slot", channel.slot}, {"nozzle", channel.nozzle},
+            {"load", read_macro("macro_load_")}, {"unload", read_macro("macro_unload_")},
+            {"profile", encode_bmcu_m1004(channel.unit, channel.slot, material, color, low, high)},
+            {"material", material}, {"color", color}, {"min_temp", low}, {"max_temp", high},
+            {"distance", settings(cfg->get(section, "retract_mm_" + suffix), 115, 1, 65535)},
+            {"wait", settings(cfg->get(section, "retract_wait_s_" + suffix), 3, 1, 3600)},
+            {"load_wait", settings(cfg->get(section, "load_wait_s_" + suffix),
+                bmcu_test_corexy(model_id) ? 45 : 15, 1, 300)}
+        };
+    }
+    if (tools.empty()) return {};
+    return nlohmann::json({{"serial", serial}, {"model", model_id}, {"tools", std::move(tools)}}).dump();
+}
+
+DynamicPrintConfig BMCUSettingsPanel::SlicingConfig(DynamicPrintConfig config)
+{
+    auto* manager = wxGetApp().getDeviceManager();
+    const auto* device = manager ? manager->get_selected_machine() : nullptr;
+    const std::string runtime = device && device->printer_agent_id == "bbl" &&
+        wxGetApp().preset_bundle && wxGetApp().preset_bundle->is_bbl_vendor()
+        ? PrintRuntime(device->get_dev_id(), device->printer_type) : std::string();
+    config.set_key_value("bmcu_ext_runtime", new ConfigOptionString(runtime));
+    return config;
 }
 
 bool BMCUSettingsPanel::HasEnabledUnit()
@@ -2013,6 +2012,7 @@ bool BMCUSettingsPanel::AssignProjectFilament(int tool, int unit, int slot)
                             wxGetApp().plater()->get_notification_manager()->push_plater_warning_notification("BMCU-EXT: " + message);
                     });
             }
+    if (wxGetApp().plater()) wxGetApp().plater()->update(false, true);
     return true;
 }
 

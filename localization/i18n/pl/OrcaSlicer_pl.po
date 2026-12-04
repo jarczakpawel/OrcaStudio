@@ -39823,3 +39823,15 @@ msgstr "Brak makr - do opracowania."
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
 msgstr "LOAD, cięcie i UNLOAD są opracowane dla A1/A1 mini i P1/X1. Test sprzętowy: A1 mini. BMCU używa F0-F3."
+
+msgid "BMCU-EXT requires saved LOAD and UNLOAD macros for every used unit."
+msgstr "BMCU-EXT wymaga zapisanych makr LOAD i UNLOAD dla każdej używanej jednostki."
+
+msgid "BMCU-EXT settings changed after slicing. Slice the plate again before printing."
+msgstr "Ustawienia BMCU-EXT zmieniły się po cięciu. Ponownie potnij płytę przed drukowaniem."
+
+msgid "Clear saved macros"
+msgstr "Wyczyść zapisane makra"
+
+msgid "Saved macros cleared for this printer and BMCU unit."
+msgstr "Zapisane makra tej drukarki i jednostki BMCU zostały wyczyszczone."

@@ -40608,3 +40608,15 @@ msgstr "マクロなし - 今後開発予定。"
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
 msgstr "A1/A1 miniとP1/X1のLOAD、切断、UNLOADが定義されています。実機テスト済みはA1 miniです。BMCUはF0-F3を使用します。"
+
+msgid "BMCU-EXT requires saved LOAD and UNLOAD macros for every used unit."
+msgstr "使用する各BMCU-EXTユニットに、保存済みのLOADとUNLOADマクロが必要です。"
+
+msgid "BMCU-EXT settings changed after slicing. Slice the plate again before printing."
+msgstr "スライス後にBMCU-EXTの設定が変更されました。印刷前に再スライスしてください。"
+
+msgid "Clear saved macros"
+msgstr "保存済みマクロを消去"
+
+msgid "Saved macros cleared for this printer and BMCU unit."
+msgstr "このプリンターとBMCUユニットの保存済みマクロを消去しました。"

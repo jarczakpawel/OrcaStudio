@@ -39886,3 +39886,15 @@ msgstr "Макросів немає - потрібно розробити."
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
 msgstr "LOAD, різання та UNLOAD визначено для A1/A1 mini і P1/X1. Перевірено на обладнанні: A1 mini. BMCU використовує F0-F3."
+
+msgid "BMCU-EXT requires saved LOAD and UNLOAD macros for every used unit."
+msgstr "Для кожного використаного блока BMCU-EXT необхідно зберегти макроси LOAD і UNLOAD."
+
+msgid "BMCU-EXT settings changed after slicing. Slice the plate again before printing."
+msgstr "Налаштування BMCU-EXT змінилися після нарізання. Перед друком виконайте нарізання знову."
+
+msgid "Clear saved macros"
+msgstr "Очистити збережені макроси"
+
+msgid "Saved macros cleared for this printer and BMCU unit."
+msgstr "Збережені макроси для цього принтера та блока BMCU очищено."

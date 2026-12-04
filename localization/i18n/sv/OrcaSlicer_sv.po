@@ -41635,3 +41635,15 @@ msgstr "Makron saknas - ska utvecklas."
 
 msgid "LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3."
 msgstr "LOAD, klippning och UNLOAD finns för A1/A1 mini och P1/X1. Hårdvarutestat: A1 mini. BMCU använder F0-F3."
+
+msgid "BMCU-EXT requires saved LOAD and UNLOAD macros for every used unit."
+msgstr "BMCU-EXT kräver sparade LOAD- och UNLOAD-makron för varje enhet som används."
+
+msgid "BMCU-EXT settings changed after slicing. Slice the plate again before printing."
+msgstr "BMCU-EXT-inställningarna ändrades efter skivningen. Skiva om före utskrift."
+
+msgid "Clear saved macros"
+msgstr "Rensa sparade makron"
+
+msgid "Saved macros cleared for this printer and BMCU unit."
+msgstr "Sparade makron för skrivaren och BMCU-enheten har rensats."
