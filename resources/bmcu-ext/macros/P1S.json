@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "model_id": "C12",
+  "revision": 4,
+  "load": [
+    "G1 X65 Y265 F12000",
+    "M104 S{{temperature}}",
+    "M109 S{{temperature}}",
+    "{{bmcu_keepalive}}",
+    "{{bmcu_load}}",
+    "M400 S{{load_wait_s}}",
+    "M83",
+    "G1 E10 F180",
+    "G1 E10 F180",
+    "G1 E10 F180",
+    "M400 S3",
+    "{{bmcu_on_use}}"
+  ],
+  "unload": [
+    "{{bmcu_before_pull_back}}",
+    "G1 X70 Y245 F21000",
+    "G1 Y265 F3000",
+    "G1 X90 F3000",
+    "G1 Y255 F4000",
+    "G1 X100 F5000",
+    "G1 X120 F15000",
+    "G1 X20 Y50 F21000",
+    "G1 Y-3",
+    "G1 X5 F300",
+    "G1 X20 F12000",
+    "M400",
+    "M83",
+    "G1 E-13.5 F900",
+    "M400",
+    "{{bmcu_pull_back}}",
+    "M400 S{{retract_wait_s}}"
+  ]
+}
