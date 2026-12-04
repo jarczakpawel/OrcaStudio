@@ -32732,10 +32732,10 @@ msgstr ""
 msgid "Read-only preview. Closing this window does not change or delete your saved or unsaved macros."
 msgstr ""
 
-msgid "P2S manual non-AMS template"
+msgid "P2S - BMCU unload with manual cut"
 msgstr ""
 
-msgid "P2S manual non-AMS template loaded into the editor but not saved. UNLOAD pauses for a person to remove filament from the toolhead before BMCU retraction."
+msgid "P2S template loaded but not saved. UNLOAD pauses only for cutting or releasing filament at the toolhead; BMCU performs the retraction without manual pulling."
 msgstr ""
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."

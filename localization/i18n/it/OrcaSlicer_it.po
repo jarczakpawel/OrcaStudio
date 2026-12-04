@@ -39091,11 +39091,11 @@ msgstr "Macro BMCU-EXT predefinite"
 msgid "Read-only preview. Closing this window does not change or delete your saved or unsaved macros."
 msgstr "Anteprima di sola lettura. La chiusura non modifica né elimina le macro salvate o non salvate."
 
-msgid "P2S manual non-AMS template"
-msgstr "P2S - modello manuale senza AMS"
+msgid "P2S - BMCU unload with manual cut"
+msgstr "P2S - ritiro BMCU con taglio manuale"
 
-msgid "P2S manual non-AMS template loaded into the editor but not saved. UNLOAD pauses for a person to remove filament from the toolhead before BMCU retraction."
-msgstr "Modello manuale P2S caricato nell'editor ma non salvato. UNLOAD mette in pausa per rimuovere manualmente il filamento dalla testina prima della retrazione BMCU."
+msgid "P2S template loaded but not saved. UNLOAD pauses only for cutting or releasing filament at the toolhead; BMCU performs the retraction without manual pulling."
+msgstr "Modello P2S caricato ma non salvato. UNLOAD si ferma solo per tagliare o liberare il filamento nella testina. BMCU esegue il ritiro senza estrazione manuale."
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "Per questa stampante e unità BMCU sono attive macro LOAD/UNLOAD personalizzate. Il taglio, il caricamento della testina e la selezione dell'ugello dipendono dal G-code salvato e non vengono verificati automaticamente."

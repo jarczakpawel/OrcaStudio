@@ -39155,11 +39155,11 @@ msgstr "Varsayılan BMCU-EXT makroları"
 msgid "Read-only preview. Closing this window does not change or delete your saved or unsaved macros."
 msgstr "Salt okunur önizleme. Bu pencereyi kapatmak kaydedilmiş veya kaydedilmemiş makrolarınızı değiştirmez ya da silmez."
 
-msgid "P2S manual non-AMS template"
-msgstr "P2S - AMS olmadan manuel şablon"
+msgid "P2S - BMCU unload with manual cut"
+msgstr "P2S - elle kesme ile BMCU geri çekme"
 
-msgid "P2S manual non-AMS template loaded into the editor but not saved. UNLOAD pauses for a person to remove filament from the toolhead before BMCU retraction."
-msgstr "P2S manuel şablonu düzenleyiciye yüklendi ancak kaydedilmedi. UNLOAD, BMCU geri çekmeden önce filamentin baskı kafasından elle çıkarılması için duraklatılır."
+msgid "P2S template loaded but not saved. UNLOAD pauses only for cutting or releasing filament at the toolhead; BMCU performs the retraction without manual pulling."
+msgstr "P2S şablonu yüklendi ancak kaydedilmedi. UNLOAD yalnızca filamentin baskı kafasında kesilmesi veya serbest bırakılması için duraklar. BMCU elle çekmeden geri çeker."
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "Bu yazıcı ve BMCU ünitesi için özel LOAD/UNLOAD makroları etkin. Filament kesimi, baskı kafasına yükleme ve nozul seçimi kaydedilen G-code'a bağlıdır ve otomatik olarak doğrulanmaz."

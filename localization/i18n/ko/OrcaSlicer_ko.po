@@ -39582,11 +39582,11 @@ msgstr "BMCU-EXT 기본 매크로"
 msgid "Read-only preview. Closing this window does not change or delete your saved or unsaved macros."
 msgstr "읽기 전용 미리보기입니다. 창을 닫아도 저장되었거나 저장되지 않은 매크로는 변경되거나 삭제되지 않습니다."
 
-msgid "P2S manual non-AMS template"
-msgstr "P2S - AMS 없는 수동 템플릿"
+msgid "P2S - BMCU unload with manual cut"
+msgstr "P2S - 수동 절단 후 BMCU 회수"
 
-msgid "P2S manual non-AMS template loaded into the editor but not saved. UNLOAD pauses for a person to remove filament from the toolhead before BMCU retraction."
-msgstr "P2S 수동 템플릿을 편집기에 불러왔지만 저장하지 않았습니다. UNLOAD가 일시 중지되어 BMCU 회수 전에 사용자가 헤드에서 필라멘트를 직접 제거해야 합니다."
+msgid "P2S template loaded but not saved. UNLOAD pauses only for cutting or releasing filament at the toolhead; BMCU performs the retraction without manual pulling."
+msgstr "P2S 템플릿을 불러왔지만 저장하지 않았습니다. UNLOAD는 헤드에서 필라멘트를 절단하거나 풀어 주기 위해서만 일시 중지합니다. 손으로 당길 필요 없이 BMCU가 회수합니다."
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "이 프린터 및 BMCU 장치에는 사용자 정의 LOAD/UNLOAD 매크로가 적용됩니다. 절단, 헤드 로딩 및 노즐 선택은 저장된 G-code에 따라 달라지며 자동 검증되지 않습니다."

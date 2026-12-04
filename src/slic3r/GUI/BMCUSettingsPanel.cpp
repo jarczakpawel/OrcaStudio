@@ -235,7 +235,7 @@ std::string bmcu_p2s_manual_macro(bool load)
             "G1 X70 F5000\nG1 X90 F3000\nG1 Y255 F4000\nG1 X100 F5000\n"
             "G1 Y270 F5000\nG1 X70 F10000\n{{bmcu_on_use}}\n";
     return "G90\nG1 X55 F21000\nG1 Y255\nG1 Y270 F3000\n"
-        "M400 U1\n{{bmcu_before_pull_back}}\nM400 S3\n{{bmcu_pull_back}}\n"
+        "{{bmcu_before_pull_back}}\nM400 S3\nM400 U1\n{{bmcu_pull_back}}\n"
         "M400 S{{retract_wait_s}}\n{{bmcu_stop}}\n";
 }
 
@@ -811,7 +811,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     m_macro_save = new wxButton(m_advanced_panel, wxID_ANY, _L("Save macros"));
     m_macro_reset = new wxButton(m_advanced_panel, wxID_ANY, _L("Restore default macros"));
     m_macro_preview = new wxButton(m_advanced_panel, wxID_ANY, _L("Preview default macros"));
-    m_macro_p2s = new wxButton(m_advanced_panel, wxID_ANY, _L("P2S manual non-AMS template"));
+    m_macro_p2s = new wxButton(m_advanced_panel, wxID_ANY, _L("P2S - BMCU unload with manual cut"));
     m_macro_p2s->Hide();
     macro_buttons->Add(m_macro_save, 0, wxRIGHT, FromDIP(10));
     macro_buttons->Add(m_macro_reset, 0, wxRIGHT, FromDIP(10));
@@ -829,7 +829,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     m_macro_p2s->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         m_macro_load->ChangeValue(wxString::FromUTF8(bmcu_p2s_manual_macro(true)));
         m_macro_unload->ChangeValue(wxString::FromUTF8(bmcu_p2s_manual_macro(false)));
-        m_status->SetLabel(_L("P2S manual non-AMS template loaded into the editor but not saved. UNLOAD pauses for a person to remove filament from the toolhead before BMCU retraction."));
+        m_status->SetLabel(_L("P2S template loaded but not saved. UNLOAD pauses only for cutting or releasing filament at the toolhead; BMCU performs the retraction without manual pulling."));
     });
     m_macro_preview->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         const int unit = m_test_unit->GetSelection();

@@ -40472,11 +40472,11 @@ msgstr "BMCU-EXT 預設巨集"
 msgid "Read-only preview. Closing this window does not change or delete your saved or unsaved macros."
 msgstr "唯讀預覽。關閉此視窗不會變更或刪除已儲存或尚未儲存的巨集。"
 
-msgid "P2S manual non-AMS template"
-msgstr "P2S - 無 AMS 手動範本"
+msgid "P2S - BMCU unload with manual cut"
+msgstr "P2S - 手動切斷後由 BMCU 回抽"
 
-msgid "P2S manual non-AMS template loaded into the editor but not saved. UNLOAD pauses for a person to remove filament from the toolhead before BMCU retraction."
-msgstr "P2S 手動範本已載入編輯器但尚未儲存。UNLOAD 將暫停，須先手動從噴頭移除耗材，再由 BMCU 回抽。"
+msgid "P2S template loaded but not saved. UNLOAD pauses only for cutting or releasing filament at the toolhead; BMCU performs the retraction without manual pulling."
+msgstr "已載入 P2S 範本但尚未儲存。UNLOAD 僅在需要切斷或釋放噴頭處的耗材時暫停。隨後由 BMCU 自動回抽，無須手動拉出。"
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "已為此印表機和 BMCU 單元啟用自訂 LOAD/UNLOAD 巨集。耗材切斷、噴頭載入和噴嘴選擇取決於已儲存的 G-code，系統不會自動驗證。"

@@ -39094,11 +39094,11 @@ msgstr "Numatytosios BMCU-EXT makrokomandos"
 msgid "Read-only preview. Closing this window does not change or delete your saved or unsaved macros."
 msgstr "Peržiūra tik skaitymui. Uždarius langą išsaugotos ar neišsaugotos makrokomandos nebus pakeistos ar ištrintos."
 
-msgid "P2S manual non-AMS template"
-msgstr "P2S - rankinis šablonas be AMS"
+msgid "P2S - BMCU unload with manual cut"
+msgstr "P2S - BMCU atitraukimas su rankiniu pjovimu"
 
-msgid "P2S manual non-AMS template loaded into the editor but not saved. UNLOAD pauses for a person to remove filament from the toolhead before BMCU retraction."
-msgstr "Rankinis P2S šablonas įkeltas į redaktorių, bet neišsaugotas. UNLOAD pristabdo, kad prieš BMCU atitraukimą būtų galima rankiniu būdu išimti filamentą iš galvutės."
+msgid "P2S template loaded but not saved. UNLOAD pauses only for cutting or releasing filament at the toolhead; BMCU performs the retraction without manual pulling."
+msgstr "P2S šablonas įkeltas, bet neišsaugotas. UNLOAD pristabdo tik filamentui galvutėje nupjauti arba atlaisvinti. BMCU jį atitraukia be rankinio traukimo."
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "Šiam spausdintuvui ir BMCU įrenginiui aktyvios pasirinktinės LOAD/UNLOAD makrokomandos. Filamento pjovimas, galvutės įkrovimas ir purkštuko parinkimas priklauso nuo išsaugoto G-code ir automatiškai netikrinami."
