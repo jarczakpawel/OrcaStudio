@@ -4,6 +4,7 @@
 
 #include <boost/process/environment.hpp>
 #if defined(_WIN32)
+#include <boost/nowide/convert.hpp>
 #include <boost/process/windows.hpp>
 #endif
 
@@ -51,6 +52,15 @@ bool RpcClient::start_locked()
             return false;
         }
 
+#if defined(_WIN32)
+        bp::wenvironment env = boost::this_process::wenvironment();
+        for (const auto& kv : spec.env)
+            env[boost::nowide::widen(kv.first)] = boost::nowide::widen(kv.second);
+
+        std::vector<std::wstring> args;
+        for (std::size_t i = 1; i < spec.argv.size(); ++i)
+            args.push_back(boost::nowide::widen(spec.argv[i]));
+#else
         bp::environment env = boost::this_process::environment();
         for (const auto& kv : spec.env)
             env[kv.first] = kv.second;
@@ -58,6 +68,7 @@ bool RpcClient::start_locked()
         std::vector<std::string> args;
         for (std::size_t i = 1; i < spec.argv.size(); ++i)
             args.push_back(spec.argv[i]);
+#endif
 
         const auto preflight_error = launch_preflight_error();
         if (!preflight_error.empty()) {
@@ -67,7 +78,7 @@ bool RpcClient::start_locked()
 
         auto proc = std::make_shared<Proc>();
 #if defined(_WIN32)
-        proc->child = bp::child(spec.argv[0], bp::args(args), bp::std_in < proc->in, bp::std_out > proc->out,
+        proc->child = bp::child(boost::nowide::widen(spec.argv[0]), bp::args(args), bp::std_in < proc->in, bp::std_out > proc->out,
                                 bp::windows::create_no_window, bp::windows::hide, env);
 #else
         proc->child = bp::child(spec.argv[0], bp::args(args), bp::std_in < proc->in, bp::std_out > proc->out, env);
