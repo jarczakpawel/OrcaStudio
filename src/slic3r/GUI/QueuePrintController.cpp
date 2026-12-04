@@ -244,7 +244,7 @@ void XMLCALL start_element(void* user_data, const char* name, const char** attri
             }
         } else if (key == "nozzle_volume_type") {
             plate.nozzle_volume_types = value;
-            if (!parse_ints(value, 0, nvtCount - 1, staging.nozzle_volume_types) ||
+            if (!parse_ints(value, 0, nvtMaxNozzleVolumeType, staging.nozzle_volume_types) ||
                 !std::all_of(staging.nozzle_volume_types.begin(), staging.nozzle_volume_types.end(), is_valid_volume_type)) {
                 fail(staging, "The selected queue nozzle volume type is invalid.");
                 return;

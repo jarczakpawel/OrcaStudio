@@ -13932,7 +13932,7 @@ void Plater::priv::on_action_print_plate(SimpleEvent&)
 
 bool Plater::show_print_queue_dialog(std::shared_ptr<QueuePrintContext> context, std::function<void()> on_opened)
 {
-    if (!context || !p || !wxGetApp().check_send_print_version_policy())
+    if (!context || !p)
         return false;
     if (!p->m_select_machine_dlg)
         p->m_select_machine_dlg = new SelectMachineDialog(p->q);

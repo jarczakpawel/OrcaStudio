@@ -6,6 +6,7 @@
 #include "slic3r/Utils/NetworkAgent.hpp"
 #include "slic3r/Utils/BBLNetworkPlugin.hpp"
 #include "slic3r/GUI/DeviceManager.hpp"
+#include "slic3r/GUI/DeviceCore/DevManager.h"
 #include "slic3r/GUI/DeviceCore/DevFilaSystem.h"
 #include "slic3r/GUI/DeviceCore/DevExtruderSystem.h"
 #include "slic3r/Utils/IPrinterAgent.hpp"
@@ -528,7 +529,7 @@ public:
         });
     }
 
-    void Update(std::string material, const std::string& color, int tool, int nozzle, bool active, bool selected)
+    void UpdateProfile(std::string material, const std::string& color, int tool, int nozzle, bool active, bool selected)
     {
         const wxColour next(wxString::FromUTF8(color));
         if (m_material == material && m_color == next && m_tool == tool && m_nozzle == nozzle &&
@@ -1470,7 +1471,7 @@ void BMCUSettingsPanel::UpdateControls()
         for (int slot = 0; slot < 4; ++slot) {
             const int index = unit * 4 + slot;
             const auto& profile = m_profiles[index];
-            m_cards[index]->Update(profile.material, profile.color, profile.tool,
+            m_cards[index]->UpdateProfile(profile.material, profile.color, profile.tool,
                 dual_nozzle ? m_unit_nozzle[unit]->GetSelection() : 0,
                 active, index == m_selected_slot && active);
         }
