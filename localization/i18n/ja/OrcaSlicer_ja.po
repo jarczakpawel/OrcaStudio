@@ -40227,3 +40227,258 @@ msgid ""
 msgstr ""
 "反りを避ける\n"
 "ABSのような反りやすい素材を印刷する場合、ヒートベッドの温度を適切に上げることで、反りが発生する確率を下げることができることをご存知ですか？"
+
+msgid "Automatic test G-code is currently verified only on A1 mini with BMCU channels 3 and 4 (F2/F3). Other channels and printers are not supported yet."
+msgstr "自動テスト G コードは現在、BMCU チャネル 3 および 4 (F2/F3) を備えた A1 mini でのみ検証されています。他のチャネルとプリンターはまだサポートされていません。"
+
+msgid "BMCU-EXT loading and unloading test"
+msgstr "BMCU-EXTのロードおよびアンロードテスト"
+
+msgid "BMCU-EXT only receives commands from the printer. The printer cannot tell when retraction has finished, so you must set the distance and waiting time."
+msgstr "BMCU-EXT はプリンターからのコマンドのみを受け取ります。プリンターは退避がいつ終了したかを認識できないため、距離と待ち時間を設定する必要があります。"
+
+msgid "BMCU-EXT test could not be uploaded or started. Check the LAN connection and printer status."
+msgstr "BMCU-EXT テストをアップロードまたは開始できませんでした。 LAN接続やプリンターの状態を確認してください。"
+
+msgid "Channel"
+msgstr "チャンネル"
+
+msgid "Configure the material and nozzle temperature range for both test channels first."
+msgstr "まず、両方のテスト チャネルの材料とノズルの温度範囲を設定します。"
+
+msgid "First channel"
+msgstr "最初のチャンネル"
+
+msgid "Only channels 3 and 4 (F2/F3) are supported by the current BMCU-EXT motion firmware."
+msgstr "現在の BMCU-EXT モーション ファームウェアでは、チャネル 3 と 4 (F2/F3) のみがサポートされています。"
+
+msgid "Preparing and sending BMCU-EXT test to the printer..."
+msgstr "BMCU-EXT テストを準備してプリンターに送信しています..."
+
+msgid "Second channel"
+msgstr "2番目のチャンネル"
+
+msgid "Start with about 2 seconds per 10 cm of retraction, plus 2 seconds spare time. Different BMCU gear ratios may need different times. Example: 100 cm = 20 + 2 seconds."
+msgstr "10 cm 後退するごとに約 2 秒、さらに 2 秒の余裕時間から始めてください。 BMCU ギア比が異なると、必要な時間も異なる場合があります。例: 100 cm = 20 + 2 秒。"
+
+msgid "Step 1 - Set the retraction distance"
+msgstr "ステップ 1 - 後退距離を設定する"
+
+msgid "Step 2 - Set the changeover time"
+msgstr "ステップ 2 - 切り替え時間を設定する"
+
+msgid "Suggested starting point for A1 / A1 mini: 115 mm and 3 seconds. Other printers may need about 750 mm; determine their settings individually."
+msgstr "A1 / A1 mini の推奨開始点: 115 mm、3 秒。他のプリンタでは約 750 mm が必要になる場合があります。設定を個別に決定します。"
+
+msgid "Test BMCU unit"
+msgstr "テストBMCUユニット"
+
+msgid "Test sent. Verify the actual filament movement before continuing to the next step."
+msgstr "テストが送信されました。次のステップに進む前に、実際のフィラメントの動きを確認してください。"
+
+msgid "Test step 1"
+msgstr "テストステップ1"
+
+msgid "Test step 2"
+msgstr "テストステップ2"
+
+msgid "The first channel loads and unloads. After the wait, the second channel starts loading. Nozzle heating may add delay. The distance comes from step 1."
+msgstr "最初のチャネルはロードおよびアンロードを行います。待機後、2 番目のチャネルのロードが開始されます。ノズルの加熱により遅延が増加する可能性があります。距離はステップ 1 から取得されます。"
+
+msgid "The printer will heat the nozzle and physically move filament. Verify the filament path, then start test %d?"
+msgstr "プリンターはノズルを加熱し、フィラメントを物理的に動かします。フィラメント パスを確認してから、テスト %d を開始しますか?"
+
+msgid "The selected channel loads and then unloads. Adjust the distance until the filament retracts to the desired position."
+msgstr "選択したチャネルがロードされ、その後アンロードされます。フィラメントが希望の位置に後退するまで距離を調整します。"
+
+msgid "The test requires an idle A1 mini in LAN mode and an enabled BMCU unit."
+msgstr "テストには、LAN モードのアイドル状態の A1 mini と有効な BMCU ユニットが必要です。"
+
+msgid "BMCU-EXT communication is one-way (printer to BMCU). The printer cannot detect when filament retraction finishes. Set the retraction distance and a sufficient waiting time for each BMCU unit."
+msgstr "BMCU-EXT 通信は一方向 (プリンターから BMCU) です。プリンターはフィラメントのリトラクトがいつ終了したかを検出できません。 BMCU ユニットごとに後退距離と十分な待ち時間を設定します。"
+
+msgid "Filament retraction (mm)"
+msgstr "フィラメント後退量 (mm)"
+
+msgid "Wait for retraction (s)"
+msgstr "撤回を待ちます (秒)"
+
+msgid "The 1-65535 mm range is the protocol limit, not a guaranteed travel distance. Firmware may stop a pull-back after 20 seconds."
+msgstr "1 ～ 65535 mm の範囲はプロトコルの制限であり、保証された移動距離ではありません。ファームウェアは 20 秒後にプルバックを停止する場合があります。"
+
+msgid "Confirm step 1"
+msgstr "ステップ1を確認する"
+
+msgid "Finish the first test on the printer before confirming the calibrated distance."
+msgstr "校正された距離を確認する前に、プリンタでの最初のテストを完了してください。"
+
+msgid "Did the first channel load and unload correctly, with the filament ending at the chosen position?"
+msgstr "最初のチャネルは正しくロードおよびアンロードされ、フィラメントは選択された位置で終了しましたか?"
+
+msgid "Distance confirmed and saved for this printer and BMCU unit. Step 2 is available."
+msgstr "本プリンターとBMCUユニットの距離を確認・保存しました。ステップ2が利用可能です。"
+
+msgid "Test sent. Wait for it to finish, verify the filament position, then confirm step 1."
+msgstr "テストが送信されました。完了するまで待ち、フィラメントの位置を確認して、ステップ 1 を確認します。"
+
+msgid "Not assigned"
+msgstr "未割り当て"
+
+msgid "Independent filament units for Bambu Lab printers. Each enabled unit has four channels."
+msgstr "Bambu Labプリンター用の独立したフィラメントユニットです。有効な各ユニットには4つのチャンネルがあります。"
+
+msgid "Split Filament (experimental)"
+msgstr "Split Filament（実験的機能）"
+
+msgid "Split Filament cannot be enabled: M1004 S4 F0-F3 controls expansion fans."
+msgstr "Split Filamentを有効にできません。M1004 S4 F0-F3は拡張ファンを制御します。"
+
+msgid "Selected filament channel"
+msgstr "選択中のフィラメントチャンネル"
+
+msgid "Select a channel above"
+msgstr "上でチャンネルを選択してください"
+
+msgid "Choose color"
+msgstr "色を選択"
+
+msgid "Project filament"
+msgstr "プロジェクトのフィラメント"
+
+msgid "Save and send"
+msgstr "保存して送信"
+
+msgid "BMCU-EXT automatic test provides experimental A1 and A1 mini G-code for channels 3 and 4 (F2/F3). Other models need their own sequences."
+msgstr "BMCU-EXTの自動テストは、A1とA1 miniのチャンネル3と4（F2/F3）向けの実験的なG-codeを提供します。他のモデルには専用のシーケンスが必要です。"
+
+msgid "Split Filament is currently unavailable. M1004 S4 F0-F3 is used by expansion fans, so it cannot be used as an independent Split control channel. A separate verified command and compatible BMCU firmware are required. Keep Split OFF when printing."
+msgstr "Split Filamentは現在利用できません。M1004 S4 F0-F3は拡張ファンで使用されているため、独立したSplit制御チャンネルとしては使用できません。検証済みの別のコマンドと対応するBMCUファームウェアが必要です。印刷中はSplitをオフにしてください。"
+
+msgid "Select a Bambu Lab printer to configure BMCU-EXT."
+msgstr "BMCU-EXTを設定するBambu Labプリンターを選択してください。"
+
+msgid "BMCU-EXT uses M1004 and does not emulate AMS. Sending a profile does not confirm filament loading."
+msgstr "BMCU-EXTはM1004を使用し、AMSをエミュレートしません。プロファイルを送信してもフィラメントのロード完了は確認できません。"
+
+msgid "Select a Bambu printer to configure BMCU-EXT."
+msgstr "BMCU-EXTを設定するBambuプリンターを選択してください。"
+
+msgid "BMCU-EXT settings are stored per printer. M1004 uses signed Bambu Network or the BMCU Bridge."
+msgstr "BMCU-EXTの設定はプリンターごとに保存されます。M1004は署名付きBambu Network通信またはBMCU Bridgeを使用します。"
+
+msgid "The test requires an A1 or A1 mini in LAN mode and an enabled BMCU unit."
+msgstr "テストにはLANモードのA1またはA1 miniと、有効なBMCUユニットが必要です。"
+
+msgid "Enable a unit and select a channel"
+msgstr "ユニットを有効にしてチャンネルを選択"
+
+msgid "Invalid filament material, color or temperature range."
+msgstr "フィラメントの材質、色、または温度範囲が無効です。"
+
+msgid "Saving BMCU-EXT units to Bridge..."
+msgstr "BMCU-EXTユニットをBridgeに保存しています..."
+
+msgid "Saved locally. Sending M1004 to selected printer..."
+msgstr "ローカルに保存しました。選択したプリンターにM1004を送信しています..."
+
+msgid "Queue printing with BMCU-EXT is not supported. Use a single-plate print from Prepare to select the external spool safely."
+msgstr "BMCU-EXTを使用したキュー印刷には対応していません。外部スプールを使う場合は、準備画面から単一プレートの印刷を選択してください。"
+
+msgid "BMCU-EXT print mapping supports one plate at a time. Select a single plate before sending."
+msgstr "BMCU-EXTの印刷割り当ては一度に1プレートのみ対応します。送信前に1つのプレートを選択してください。"
+
+msgid "BMCU-EXT does not yet support automatic filament changes during printing. Print only one filament with the external spool until motion and tool-change support is available."
+msgstr "BMCU-EXTは印刷中の自動フィラメント交換にはまだ対応していません。モーション制御とツール交換に対応するまでは、外部スプールで単一のフィラメントのみを使用してください。"
+
+msgid "The BMCU-EXT channel material does not match the project filament. Update the channel in Prepare or Device before printing."
+msgstr "BMCU-EXTチャンネルの材質がプロジェクトのフィラメントと一致しません。印刷前に準備またはデバイス画面でチャンネルを更新してください。"
+
+msgid "Printing will use the external spool. Load the filament into the toolhead manually before starting. BMCU-EXT does not yet perform automatic LOAD/UNLOAD."
+msgstr "印刷には外部スプールを使用します。開始前にフィラメントをツールヘッドへ手動でロードしてください。BMCU-EXTはまだ自動ロード・アンロードに対応していません。"
+
+msgid "Assign this project filament to a BMCU-EXT channel"
+msgstr "このプロジェクトのフィラメントをBMCU-EXTチャンネルに割り当てる"
+
+msgid "Target nozzle"
+msgstr "対象ノズル"
+
+msgid "Select the left or right nozzle for this BMCU-EXT channel."
+msgstr "このBMCU-EXTチャンネルに左または右のノズルを割り当ててください。"
+
+msgid "The BMCU-EXT channel nozzle does not match the project filament nozzle. Assign the left or right nozzle in BMCU-EXT and match it in the slicer before printing."
+msgstr "BMCU-EXTチャンネルのノズルがプロジェクトフィラメントのノズルと一致しません。BMCU-EXTで左または右のノズルを割り当て、印刷前にスライサーでも同じノズルを選択してください。"
+
+msgid "Wait for loading (s)"
+msgstr "ロード待機時間 (秒)"
+
+msgid "Configure retraction distance, retraction wait and loading wait separately for each printer and BMCU unit."
+msgstr "引き戻し距離、引き戻し待機時間、ロード待機時間をプリンターとBMCUユニットごとに設定してください。"
+
+msgid "BMCU-EXT tests use experimental A1/A1 mini and P1/X1 family G-code for channels F2/F3. Other models require separate sequences."
+msgstr "BMCU-EXTテストでは、A1/A1 miniおよびP1/X1シリーズのF2/F3チャンネル向けの試験的なG-codeを使用します。その他のモデルには個別のシーケンスが必要です。"
+
+msgid "The test requires an A1, A1 mini, P1 or X1 family printer in LAN mode and an enabled BMCU unit."
+msgstr "テストには、LANモードのA1、A1 mini、またはP1/X1シリーズのプリンターと、有効なBMCUユニットが必要です。"
+
+msgid "Distance confirmation saved for this printer and BMCU unit."
+msgstr "このプリンターとBMCUユニットの距離確認を保存しました。"
+
+msgid "Test 1 sent. Check the filament position after it finishes. You may confirm the distance if you wish."
+msgstr "テスト1を送信しました。終了後にフィラメント位置を確認してください。必要であれば距離を確定できます。"
+
+msgid "Test 2 sent. After it finishes, check whether the second channel is loaded."
+msgstr "テスト2を送信しました。終了後に2番目のチャンネルがロードされているか確認してください。"
+
+msgid "BMCU feeder-only test: channels F2/F3 are fed and retracted without heating, cutting or loading the printer toolhead. Full automatic toolhead loading is not supported on this model yet."
+msgstr "BMCUフィーダーのみのテスト: F2/F3チャンネルでフィラメントを送り戻します。プリンターのヘッドの加熱、切断、ロードは行いません。このモデルでヘッドへの完全自動ロードはまだ未対応です。"
+
+msgid "Experimental full-path test for A1/A1 mini and P1/X1 printers. Physical cutting and toolhead extrusion are included. Only BMCU channels F2/F3 are supported."
+msgstr "A1/A1 miniおよびP1/X1用の試験的なフィラメント経路全体のテストです。物理的な切断とヘッドでの押し出しが含まれます。BMCU F2/F3チャンネルのみ対応です。"
+
+msgid "The test requires a supported Bambu printer in LAN mode and an enabled BMCU unit."
+msgstr "テストには、LANモードの対応Bambuプリンターと有効なBMCUユニットが必要です。"
+
+msgid "The test moves filament in the BMCU feeder only. The printer will not heat, cut or extrude. Verify that the filament is not held by the toolhead, then start test %d?"
+msgstr "このテストはBMCUフィーダー内でのみフィラメントを動かします。プリンターの加熱、切断、押し出しは行いません。ヘッドにフィラメントが固定されていないことを確認し、テスト%dを開始しますか？"
+
+msgid "Test 2 sent. After it finishes, check whether the second channel is fed to the BMCU output, not the toolhead."
+msgstr "テスト2を送信しました。終了後、2番目のチャンネルがヘッドではなくBMCU出口までフィラメントを送ったか確認してください。"
+
+msgid "Custom LOAD and UNLOAD macros for the selected printer and BMCU unit. Changes affect tests 1 and 2. BMCU motion placeholders are replaced with M1004 commands."
+msgstr "選択したプリンターとBMCUユニット用のカスタムLOAD/UNLOADマクロです。変更はテスト1と2に適用されます。BMCU動作のプレースホルダーはM1004コマンドに置換されます。"
+
+msgid "LOAD macro"
+msgstr "LOADマクロ"
+
+msgid "UNLOAD macro"
+msgstr "UNLOADマクロ"
+
+msgid "Save macros"
+msgstr "マクロを保存"
+
+msgid "Restore default macros"
+msgstr "既定のマクロに戻す"
+
+msgid "Custom macros saved for this printer and BMCU unit."
+msgstr "このプリンターとBMCUユニットのカスタムマクロを保存しました。"
+
+msgid "Default macros restored for this printer and BMCU unit."
+msgstr "このプリンターとBMCUユニットの既定のマクロを復元しました。"
+
+msgid "Preview default macros"
+msgstr "既定のマクロを表示"
+
+msgid "Default BMCU-EXT macros"
+msgstr "BMCU-EXTの既定マクロ"
+
+msgid "Read-only preview. Closing this window does not change or delete your saved or unsaved macros."
+msgstr "読み取り専用のプレビューです。閉じても保存済みまたは未保存のマクロは変更・削除されません。"
+
+msgid "P2S manual non-AMS template"
+msgstr "P2S - AMSなしの手動テンプレート"
+
+msgid "P2S manual non-AMS template loaded into the editor but not saved. UNLOAD pauses for a person to remove filament from the toolhead before BMCU retraction."
+msgstr "P2Sの手動テンプレートをエディターに読み込みましたが、保存していません。UNLOADは一時停止し、BMCUが引き戻す前にユーザーがヘッドからフィラメントを取り除きます。"
+
+msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
+msgstr "このプリンターとBMCUユニットではカスタムLOAD/UNLOADマクロが有効です。切断、ヘッドへの供給、ノズル選択は保存されたG-codeに依存し、自動検証は行われません。"

@@ -40225,3 +40225,258 @@ msgid ""
 msgstr ""
 "避免翹曲\n"
 "您知道嗎？當列印容易翹曲的材料（如 ABS）時，適當提高熱床溫度可以降低翹曲的機率。"
+
+msgid "Automatic test G-code is currently verified only on A1 mini with BMCU channels 3 and 4 (F2/F3). Other channels and printers are not supported yet."
+msgstr "自動測試 G 程式碼目前僅在具有 BMCU 通道 3 和 4 (F2/F3) 的 A1 mini 上進行驗證。尚不支援其他通道和印表機。"
+
+msgid "BMCU-EXT loading and unloading test"
+msgstr "BMCU-EXT加卸載測試"
+
+msgid "BMCU-EXT only receives commands from the printer. The printer cannot tell when retraction has finished, so you must set the distance and waiting time."
+msgstr "BMCU-EXT 僅接收來自印表機的指令。印表機無法判斷回縮何時完成，因此您必須設定距離和等待時間。"
+
+msgid "BMCU-EXT test could not be uploaded or started. Check the LAN connection and printer status."
+msgstr "無法上傳或啟動 BMCU-EXT 測試。檢查 LAN 連線和印表機狀態。"
+
+msgid "Channel"
+msgstr "頻道"
+
+msgid "Configure the material and nozzle temperature range for both test channels first."
+msgstr "首先配置兩個測試通道的材料和噴嘴溫度範圍。"
+
+msgid "First channel"
+msgstr "第一頻道"
+
+msgid "Only channels 3 and 4 (F2/F3) are supported by the current BMCU-EXT motion firmware."
+msgstr "目前 BMCU-EXT 運動韌體僅支援通道 3 和 4 (F2/F3)。"
+
+msgid "Preparing and sending BMCU-EXT test to the printer..."
+msgstr "正在準備 BMCU-EXT 測試並將其傳送到印表機..."
+
+msgid "Second channel"
+msgstr "第二通道"
+
+msgid "Start with about 2 seconds per 10 cm of retraction, plus 2 seconds spare time. Different BMCU gear ratios may need different times. Example: 100 cm = 20 + 2 seconds."
+msgstr "開始時每縮回 10 公分約 2 秒，再加上 2 秒的空閒時間。不同的BMCU齒輪比可能需要不同的時間。例：100 公分 = 20 + 2 秒。"
+
+msgid "Step 1 - Set the retraction distance"
+msgstr "步驟 1 - 設定縮回距離"
+
+msgid "Step 2 - Set the changeover time"
+msgstr "第 2 步 - 設定轉換時間"
+
+msgid "Suggested starting point for A1 / A1 mini: 115 mm and 3 seconds. Other printers may need about 750 mm; determine their settings individually."
+msgstr "A1 / A1 mini 的建議起點：115 毫米和 3 秒。其他印表機可能需要750毫米左右；單獨確定它們的設定。"
+
+msgid "Test BMCU unit"
+msgstr "測試 BMCU 單元"
+
+msgid "Test sent. Verify the actual filament movement before continuing to the next step."
+msgstr "測試已發送。在繼續下一步之前驗證實際的燈絲運動。"
+
+msgid "Test step 1"
+msgstr "測試步驟1"
+
+msgid "Test step 2"
+msgstr "測試步驟2"
+
+msgid "The first channel loads and unloads. After the wait, the second channel starts loading. Nozzle heating may add delay. The distance comes from step 1."
+msgstr "第一個通道載入和卸載。等待後，第二個通道開始載入。噴嘴加熱可能會增加延遲。距離來自步驟 1。"
+
+msgid "The printer will heat the nozzle and physically move filament. Verify the filament path, then start test %d?"
+msgstr "印表機將加熱噴嘴並物理移動燈絲。驗證燈絲路徑，然後開始測試 %d？"
+
+msgid "The selected channel loads and then unloads. Adjust the distance until the filament retracts to the desired position."
+msgstr "所選通道載入然後卸載。調整距離，直到燈絲縮回到所需位置。"
+
+msgid "The test requires an idle A1 mini in LAN mode and an enabled BMCU unit."
+msgstr "此測試需要 LAN 模式下的空閒 A1 mini 和啟用的 BMCU 單元。"
+
+msgid "BMCU-EXT communication is one-way (printer to BMCU). The printer cannot detect when filament retraction finishes. Set the retraction distance and a sufficient waiting time for each BMCU unit."
+msgstr "BMCU-EXT 通訊是單向的（印表機到 BMCU）。印表機無法偵測耗材回縮何時完成。為每個 BMCU 單元設定縮回距離和足夠的等待時間。"
+
+msgid "Filament retraction (mm)"
+msgstr "燈絲回縮(mm)"
+
+msgid "Wait for retraction (s)"
+msgstr "等待撤回"
+
+msgid "The 1-65535 mm range is the protocol limit, not a guaranteed travel distance. Firmware may stop a pull-back after 20 seconds."
+msgstr "1-65535 mm 範圍是協定限制，不是保證的行程距離。韌體可能會在 20 秒後停止回拉。"
+
+msgid "Confirm step 1"
+msgstr "確認步驟 1"
+
+msgid "Finish the first test on the printer before confirming the calibrated distance."
+msgstr "請先在印表機上完成第一階段測試，再確認校準後的回抽距離。"
+
+msgid "Did the first channel load and unload correctly, with the filament ending at the chosen position?"
+msgstr "第一個通道是否已正確進料及退料，且耗材停在指定位置？"
+
+msgid "Distance confirmed and saved for this printer and BMCU unit. Step 2 is available."
+msgstr "此印表機及 BMCU 單元的距離已確認並儲存。現在可進行步驟 2。"
+
+msgid "Test sent. Wait for it to finish, verify the filament position, then confirm step 1."
+msgstr "測試已傳送。請等待測試完成、確認耗材位置，然後確認步驟 1。"
+
+msgid "Not assigned"
+msgstr "未指派"
+
+msgid "Independent filament units for Bambu Lab printers. Each enabled unit has four channels."
+msgstr "適用於 Bambu Lab 印表機的獨立耗材單元。每個啟用的單元都有四個通道。"
+
+msgid "Split Filament (experimental)"
+msgstr "Split Filament（實驗性功能）"
+
+msgid "Split Filament cannot be enabled: M1004 S4 F0-F3 controls expansion fans."
+msgstr "無法啟用 Split Filament：M1004 S4 F0-F3 控制擴充風扇。"
+
+msgid "Selected filament channel"
+msgstr "已選取的耗材通道"
+
+msgid "Select a channel above"
+msgstr "請在上方選取通道"
+
+msgid "Choose color"
+msgstr "選擇顏色"
+
+msgid "Project filament"
+msgstr "專案耗材"
+
+msgid "Save and send"
+msgstr "儲存並傳送"
+
+msgid "BMCU-EXT automatic test provides experimental A1 and A1 mini G-code for channels 3 and 4 (F2/F3). Other models need their own sequences."
+msgstr "BMCU-EXT 自動測試為 A1 與 A1 mini 的第 3、4 通道（F2/F3）提供實驗性 G-code。其他機型需要各自的指令序列。"
+
+msgid "Split Filament is currently unavailable. M1004 S4 F0-F3 is used by expansion fans, so it cannot be used as an independent Split control channel. A separate verified command and compatible BMCU firmware are required. Keep Split OFF when printing."
+msgstr "Split Filament 目前無法使用。M1004 S4 F0-F3 已用於擴充風扇，因此無法作為獨立的 Split 控制通道。需要另行驗證的指令與相容的 BMCU 韌體。列印時請保持 Split 關閉。"
+
+msgid "Select a Bambu Lab printer to configure BMCU-EXT."
+msgstr "請選取 Bambu Lab 印表機以設定 BMCU-EXT。"
+
+msgid "BMCU-EXT uses M1004 and does not emulate AMS. Sending a profile does not confirm filament loading."
+msgstr "BMCU-EXT 使用 M1004，不模擬 AMS。傳送耗材設定檔不代表耗材已成功載入。"
+
+msgid "Select a Bambu printer to configure BMCU-EXT."
+msgstr "請選取 Bambu 印表機以設定 BMCU-EXT。"
+
+msgid "BMCU-EXT settings are stored per printer. M1004 uses signed Bambu Network or the BMCU Bridge."
+msgstr "BMCU-EXT 設定會依印表機分別儲存。M1004 使用已簽署的 Bambu Network 通訊或 BMCU Bridge。"
+
+msgid "The test requires an A1 or A1 mini in LAN mode and an enabled BMCU unit."
+msgstr "測試需要處於 LAN 模式的 A1 或 A1 mini，以及已啟用的 BMCU 單元。"
+
+msgid "Enable a unit and select a channel"
+msgstr "啟用單元並選取通道"
+
+msgid "Invalid filament material, color or temperature range."
+msgstr "耗材材料、顏色或溫度範圍無效。"
+
+msgid "Saving BMCU-EXT units to Bridge..."
+msgstr "正在將 BMCU-EXT 單元儲存至 Bridge..."
+
+msgid "Saved locally. Sending M1004 to selected printer..."
+msgstr "已在本機儲存。正在向選取的印表機傳送 M1004..."
+
+msgid "Queue printing with BMCU-EXT is not supported. Use a single-plate print from Prepare to select the external spool safely."
+msgstr "BMCU-EXT 不支援佇列列印。若要使用外部料盤，請從準備頁面選擇單盤列印。"
+
+msgid "BMCU-EXT print mapping supports one plate at a time. Select a single plate before sending."
+msgstr "BMCU-EXT 列印對應一次只支援一個列印盤。傳送前請選取單個列印盤。"
+
+msgid "BMCU-EXT does not yet support automatic filament changes during printing. Print only one filament with the external spool until motion and tool-change support is available."
+msgstr "BMCU-EXT 尚不支援列印期間自動換料。在支援運動控制與工具切換前，請只使用外部料盤的一種耗材列印。"
+
+msgid "The BMCU-EXT channel material does not match the project filament. Update the channel in Prepare or Device before printing."
+msgstr "BMCU-EXT 通道材料與專案耗材不符。請在列印前於準備或裝置頁面更新此通道。"
+
+msgid "Printing will use the external spool. Load the filament into the toolhead manually before starting. BMCU-EXT does not yet perform automatic LOAD/UNLOAD."
+msgstr "列印將使用外部料盤。開始前請手動將耗材載入列印頭。BMCU-EXT 尚不支援自動載入與卸載。"
+
+msgid "Assign this project filament to a BMCU-EXT channel"
+msgstr "將此專案耗材指派給 BMCU-EXT 通道"
+
+msgid "Target nozzle"
+msgstr "目標噴嘴"
+
+msgid "Select the left or right nozzle for this BMCU-EXT channel."
+msgstr "請為此 BMCU-EXT 通道選擇左側或右側噴嘴。"
+
+msgid "The BMCU-EXT channel nozzle does not match the project filament nozzle. Assign the left or right nozzle in BMCU-EXT and match it in the slicer before printing."
+msgstr "BMCU-EXT 通道的噴嘴與專案耗材的噴嘴不符。請在 BMCU-EXT 中指定左側或右側噴嘴，並在列印前於切片軟體中選擇相同的噴嘴。"
+
+msgid "Wait for loading (s)"
+msgstr "載入等待時間（秒）"
+
+msgid "Configure retraction distance, retraction wait and loading wait separately for each printer and BMCU unit."
+msgstr "請分別為每台印表機和每個 BMCU 單元設定回抽距離、回抽等待時間與載入等待時間。"
+
+msgid "BMCU-EXT tests use experimental A1/A1 mini and P1/X1 family G-code for channels F2/F3. Other models require separate sequences."
+msgstr "BMCU-EXT 測試在 F2/F3 通道使用適用於 A1/A1 mini 與 P1/X1 系列的實驗性 G-code。其他機型需要獨立的指令序列。"
+
+msgid "The test requires an A1, A1 mini, P1 or X1 family printer in LAN mode and an enabled BMCU unit."
+msgstr "測試需要處於 LAN 模式的 A1、A1 mini 或 P1/X1 系列印表機，以及已啟用的 BMCU 單元。"
+
+msgid "Distance confirmation saved for this printer and BMCU unit."
+msgstr "已為此印表機和 BMCU 單元儲存距離確認。"
+
+msgid "Test 1 sent. Check the filament position after it finishes. You may confirm the distance if you wish."
+msgstr "測試 1 已傳送。完成後請檢查耗材位置。您可以視需要確認距離。"
+
+msgid "Test 2 sent. After it finishes, check whether the second channel is loaded."
+msgstr "測試 2 已傳送。完成後請檢查第二通道是否已載入。"
+
+msgid "BMCU feeder-only test: channels F2/F3 are fed and retracted without heating, cutting or loading the printer toolhead. Full automatic toolhead loading is not supported on this model yet."
+msgstr "僅測試 BMCU 送料器：F2/F3 通道送料與回抽，不加熱、不切斷，也不將耗材載入印表機工具頭。此機型尚不支援完整的自動工具頭載入。"
+
+msgid "Experimental full-path test for A1/A1 mini and P1/X1 printers. Physical cutting and toolhead extrusion are included. Only BMCU channels F2/F3 are supported."
+msgstr "A1/A1 mini 與 P1/X1 的實驗性完整送料路徑測試，包含實體切料及工具頭擠出。僅支援 BMCU F2/F3 通道。"
+
+msgid "The test requires a supported Bambu printer in LAN mode and an enabled BMCU unit."
+msgstr "測試需要處於 LAN 模式的支援 Bambu 印表機和已啟用的 BMCU 單元。"
+
+msgid "The test moves filament in the BMCU feeder only. The printer will not heat, cut or extrude. Verify that the filament is not held by the toolhead, then start test %d?"
+msgstr "本測試僅在 BMCU 送料器中移動耗材。印表機不會加熱、切料或擠出。請確認耗材未被工具頭夾住，然後開始測試 %d？"
+
+msgid "Test 2 sent. After it finishes, check whether the second channel is fed to the BMCU output, not the toolhead."
+msgstr "測試 2 已傳送。完成後請確認第二通道將耗材送至 BMCU 出口，而非印表機工具頭。"
+
+msgid "Custom LOAD and UNLOAD macros for the selected printer and BMCU unit. Changes affect tests 1 and 2. BMCU motion placeholders are replaced with M1004 commands."
+msgstr "所選印表機及 BMCU 單元的自訂 LOAD 和 UNLOAD 巨集。修改套用至測試 1 與測試 2。BMCU 動作佔位符將取代為 M1004 命令。"
+
+msgid "LOAD macro"
+msgstr "LOAD 巨集"
+
+msgid "UNLOAD macro"
+msgstr "UNLOAD 巨集"
+
+msgid "Save macros"
+msgstr "儲存巨集"
+
+msgid "Restore default macros"
+msgstr "還原預設巨集"
+
+msgid "Custom macros saved for this printer and BMCU unit."
+msgstr "已儲存此印表機和 BMCU 單元的自訂巨集。"
+
+msgid "Default macros restored for this printer and BMCU unit."
+msgstr "已還原此印表機和 BMCU 單元的預設巨集。"
+
+msgid "Preview default macros"
+msgstr "預覽預設巨集"
+
+msgid "Default BMCU-EXT macros"
+msgstr "BMCU-EXT 預設巨集"
+
+msgid "Read-only preview. Closing this window does not change or delete your saved or unsaved macros."
+msgstr "唯讀預覽。關閉此視窗不會變更或刪除已儲存或尚未儲存的巨集。"
+
+msgid "P2S manual non-AMS template"
+msgstr "P2S - 無 AMS 手動範本"
+
+msgid "P2S manual non-AMS template loaded into the editor but not saved. UNLOAD pauses for a person to remove filament from the toolhead before BMCU retraction."
+msgstr "P2S 手動範本已載入編輯器但尚未儲存。UNLOAD 將暫停，須先手動從噴頭移除耗材，再由 BMCU 回抽。"
+
+msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
+msgstr "已為此印表機和 BMCU 單元啟用自訂 LOAD/UNLOAD 巨集。耗材切斷、噴頭載入和噴嘴選擇取決於已儲存的 G-code，系統不會自動驗證。"

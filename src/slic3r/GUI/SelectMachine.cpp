@@ -3770,6 +3770,20 @@ void SelectMachineDialog::on_send_print()
                 }
             }
             if (ext_print_channel) {
+                const bool dual_nozzle = obj_->GetExtderSystem() &&
+                    obj_->GetExtderSystem()->GetTotalExtderCount() > 1;
+                const auto full_config = wxGetApp().preset_bundle->full_config();
+                const int physical_nozzle = plate->get_physical_extruder_by_filament_id(
+                    full_config, ext_print_channel->tool + 1);
+                if (dual_nozzle && (physical_nozzle < 0 || physical_nozzle > 1 ||
+                    ext_print_channel->nozzle != (physical_nozzle == 1 ? 1 : 2))) {
+                    MessageDialog dialog(this,
+                        _L("The BMCU-EXT channel nozzle does not match the project filament nozzle. Assign the left or right nozzle in BMCU-EXT and match it in the slicer before printing."),
+                        "BMCU-EXT", wxOK | wxICON_ERROR);
+                    dialog.ShowModal();
+                    Enable_Send_Button(true);
+                    return;
+                }
                 if (used.size() != 1) {
                     MessageDialog dialog(this,
                         _L("BMCU-EXT does not yet support automatic filament changes during printing. Print only one filament with the external spool until motion and tool-change support is available."),
@@ -3807,10 +3821,7 @@ void SelectMachineDialog::on_send_print()
                     return;
                 }
                 int virtual_tray = VIRTUAL_TRAY_MAIN_ID;
-                const auto filament_maps = plate->get_real_filament_maps(wxGetApp().preset_bundle->project_config);
-                if (obj_->GetExtderSystem() && obj_->GetExtderSystem()->GetTotalExtderCount() > 1 &&
-                    static_cast<size_t>(ext_print_channel->tool) < filament_maps.size() &&
-                    filament_maps[ext_print_channel->tool] == 1)
+                if (dual_nozzle && physical_nozzle == 1)
                     virtual_tray = VIRTUAL_TRAY_DEPUTY_ID;
                 auto mapped = std::find_if(m_ams_mapping_result.begin(), m_ams_mapping_result.end(),
                     [tool = ext_print_channel->tool](const FilamentInfo& filament) { return filament.id == tool; });

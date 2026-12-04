@@ -304,6 +304,7 @@
 #include "PurgeModeDialog.hpp"
 
 #include "DeviceCore/DevFilaSystem.h"
+#include "DeviceCore/DevExtruderSystem.h"
 #include "DeviceCore/DevManager.h"
 #include "DeviceCore/DevConfigUtil.h"
 #include "DeviceCore/DevDefs.h"
@@ -3783,13 +3784,24 @@ void Sidebar::init_filament_combo(PlaterPresetComboBox **combo, const int filame
         if (ext_btn->GetLabel() != label)
             ext_btn->SetLabel(label);
         if (current != channels.end())
-            ext_btn->SetToolTip(wxString::Format("BMCU-EXT-%c / F%d", 'A' + current->unit, current->slot));
+            ext_btn->SetToolTip(wxString::Format("BMCU-EXT-%c / F%d", 'A' + current->unit, current->slot) +
+                (current->nozzle == 1 ? " - " + _L("Left nozzle") :
+                 current->nozzle == 2 ? " - " + _L("Right nozzle") : wxString()));
         evt.Enable(!channels.empty());
     });
     ext_btn->Bind(wxEVT_BUTTON, [this, filament_idx](wxCommandEvent&) {
         const auto channels = BMCUSettingsPanel::AvailableChannels();
         if (channels.empty())
             return;
+        auto* manager = wxGetApp().getDeviceManager();
+        const auto* device = manager ? manager->get_selected_machine() : nullptr;
+        const bool dual_nozzle = device && device->GetExtderSystem() &&
+            device->GetExtderSystem()->GetTotalExtderCount() > 1;
+        const auto* plate = wxGetApp().plater()->get_partplate_list().get_curr_plate();
+        const auto* bundle = wxGetApp().preset_bundle;
+        const int physical_nozzle = dual_nozzle && plate && bundle
+            ? plate->get_physical_extruder_by_filament_id(bundle->full_config(), filament_idx + 1)
+            : -1;
         wxMenu menu;
         auto* none = menu.AppendRadioItem(wxID_ANY, _L("Not assigned"));
         menu.Bind(wxEVT_MENU, [filament_idx](wxCommandEvent&) {
@@ -3799,10 +3811,14 @@ void Sidebar::init_filament_combo(PlaterPresetComboBox **combo, const int filame
         for (const auto& channel : channels) {
             wxString label = wxString::Format("BMCU-EXT-%c / F%d - ", 'A' + channel.unit, channel.slot) +
                 wxString::FromUTF8(channel.material) + " " + wxString::FromUTF8(channel.color);
+            if (channel.nozzle > 0)
+                label += wxString(" - ") + (channel.nozzle == 1 ? _L("Left nozzle") : _L("Right nozzle"));
             if (channel.tool >= 0)
                 label += wxString::Format(" (T%d)", channel.tool);
             auto* item = menu.AppendRadioItem(wxID_ANY, label);
-            item->Enable(channel.tool < 0 || channel.tool == filament_idx);
+            item->Enable((channel.tool < 0 || channel.tool == filament_idx) &&
+                (!dual_nozzle || (physical_nozzle >= 0 && physical_nozzle <= 1 &&
+                    channel.nozzle == (physical_nozzle == 1 ? 1 : 2))));
             if (channel.tool == filament_idx) {
                 item->Check(true);
                 assigned = true;

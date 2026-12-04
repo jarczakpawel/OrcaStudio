@@ -39782,3 +39782,258 @@ msgid ""
 msgstr ""
 "Tránh cong vênh\n"
 "Bạn có biết rằng khi in vật liệu dễ cong vênh như ABS, tăng nhiệt độ bàn nóng một cách thích hợp có thể giảm xác suất cong vênh không?"
+
+msgid "Automatic test G-code is currently verified only on A1 mini with BMCU channels 3 and 4 (F2/F3). Other channels and printers are not supported yet."
+msgstr "Kiểm tra tự động mã G hiện chỉ được xác minh trên A1 mini với kênh BMCU 3 và 4 (F2/F3). Các kênh và máy in khác chưa được hỗ trợ."
+
+msgid "BMCU-EXT loading and unloading test"
+msgstr "Thử nghiệm tải và dỡ tải BMCU-EXT"
+
+msgid "BMCU-EXT only receives commands from the printer. The printer cannot tell when retraction has finished, so you must set the distance and waiting time."
+msgstr "BMCU-EXT chỉ nhận lệnh từ máy in. Máy in không thể biết khi nào quá trình rút lại kết thúc, vì vậy bạn phải đặt khoảng cách và thời gian chờ."
+
+msgid "BMCU-EXT test could not be uploaded or started. Check the LAN connection and printer status."
+msgstr "Không thể tải lên hoặc bắt đầu bài kiểm tra BMCU-EXT. Kiểm tra kết nối mạng LAN và trạng thái máy in."
+
+msgid "Channel"
+msgstr "Kênh"
+
+msgid "Configure the material and nozzle temperature range for both test channels first."
+msgstr "Trước tiên, hãy định cấu hình phạm vi nhiệt độ vật liệu và vòi phun cho cả hai kênh thử nghiệm."
+
+msgid "First channel"
+msgstr "Kênh đầu tiên"
+
+msgid "Only channels 3 and 4 (F2/F3) are supported by the current BMCU-EXT motion firmware."
+msgstr "Chỉ các kênh 3 và 4 (F2/F3) được hỗ trợ bởi chương trình cơ sở chuyển động BMCU-EXT hiện tại."
+
+msgid "Preparing and sending BMCU-EXT test to the printer..."
+msgstr "Đang chuẩn bị và gửi bài kiểm tra BMCU-EXT tới máy in..."
+
+msgid "Second channel"
+msgstr "Kênh thứ hai"
+
+msgid "Start with about 2 seconds per 10 cm of retraction, plus 2 seconds spare time. Different BMCU gear ratios may need different times. Example: 100 cm = 20 + 2 seconds."
+msgstr "Bắt đầu với khoảng 2 giây cho mỗi 10 cm rút lại, cộng thêm 2 giây thời gian rảnh. Các tỷ số truyền BMCU khác nhau có thể cần thời gian khác nhau. Ví dụ: 100 cm = 20 + 2 giây."
+
+msgid "Step 1 - Set the retraction distance"
+msgstr "Bước 1 - Đặt khoảng cách rút lại"
+
+msgid "Step 2 - Set the changeover time"
+msgstr "Bước 2 - Đặt thời gian chuyển đổi"
+
+msgid "Suggested starting point for A1 / A1 mini: 115 mm and 3 seconds. Other printers may need about 750 mm; determine their settings individually."
+msgstr "Điểm bắt đầu đề xuất cho A1/A1 mini: 115 mm và 3 giây. Các máy in khác có thể cần khoảng 750 mm; xác định cài đặt của họ một cách riêng lẻ."
+
+msgid "Test BMCU unit"
+msgstr "Kiểm tra đơn vị BMCU"
+
+msgid "Test sent. Verify the actual filament movement before continuing to the next step."
+msgstr "Đã gửi bài kiểm tra. Xác minh chuyển động thực tế của dây tóc trước khi tiếp tục bước tiếp theo."
+
+msgid "Test step 1"
+msgstr "Kiểm tra bước 1"
+
+msgid "Test step 2"
+msgstr "Kiểm tra bước 2"
+
+msgid "The first channel loads and unloads. After the wait, the second channel starts loading. Nozzle heating may add delay. The distance comes from step 1."
+msgstr "Kênh đầu tiên tải và dỡ tải. Sau khi chờ đợi, kênh thứ hai bắt đầu tải. Làm nóng vòi phun có thể tăng thêm độ trễ. Khoảng cách đến từ bước 1."
+
+msgid "The printer will heat the nozzle and physically move filament. Verify the filament path, then start test %d?"
+msgstr "Máy in sẽ làm nóng vòi phun và di chuyển dây tóc. Xác minh đường dẫn dây tóc, sau đó bắt đầu kiểm tra %d?"
+
+msgid "The selected channel loads and then unloads. Adjust the distance until the filament retracts to the desired position."
+msgstr "Kênh đã chọn tải và sau đó dỡ tải. Điều chỉnh khoảng cách cho đến khi dây tóc rút về vị trí mong muốn."
+
+msgid "The test requires an idle A1 mini in LAN mode and an enabled BMCU unit."
+msgstr "Thử nghiệm yêu cầu một chiếc A1 mini nhàn rỗi ở chế độ LAN và một thiết bị BMCU được bật."
+
+msgid "BMCU-EXT communication is one-way (printer to BMCU). The printer cannot detect when filament retraction finishes. Set the retraction distance and a sufficient waiting time for each BMCU unit."
+msgstr "Giao tiếp BMCU-EXT là một chiều (máy in tới BMCU). Máy in không thể phát hiện khi quá trình rút dây tóc kết thúc. Đặt khoảng cách rút lại và thời gian chờ đủ cho mỗi đơn vị BMCU."
+
+msgid "Filament retraction (mm)"
+msgstr "Độ rút sợi tóc (mm)"
+
+msgid "Wait for retraction (s)"
+msgstr "Chờ rút lại (các)"
+
+msgid "The 1-65535 mm range is the protocol limit, not a guaranteed travel distance. Firmware may stop a pull-back after 20 seconds."
+msgstr "Phạm vi 1-65535 mm là giới hạn giao thức, không phải khoảng cách di chuyển được đảm bảo. Phần sụn có thể ngừng kéo lại sau 20 giây."
+
+msgid "Confirm step 1"
+msgstr "Xác nhận bước 1"
+
+msgid "Finish the first test on the printer before confirming the calibrated distance."
+msgstr "Hoàn thành bài kiểm tra đầu tiên trên máy in trước khi xác nhận khoảng cách đã hiệu chỉnh."
+
+msgid "Did the first channel load and unload correctly, with the filament ending at the chosen position?"
+msgstr "Kênh đầu tiên có tải và dỡ tải chính xác không, với dây tóc kết thúc ở vị trí đã chọn?"
+
+msgid "Distance confirmed and saved for this printer and BMCU unit. Step 2 is available."
+msgstr "Khoảng cách được xác nhận và lưu cho máy in này và thiết bị BMCU. Bước 2 có sẵn."
+
+msgid "Test sent. Wait for it to finish, verify the filament position, then confirm step 1."
+msgstr "Đã gửi bài kiểm tra. Đợi quá trình hoàn tất, xác minh vị trí dây tóc, sau đó xác nhận bước 1."
+
+msgid "Not assigned"
+msgstr "Chưa gán"
+
+msgid "Independent filament units for Bambu Lab printers. Each enabled unit has four channels."
+msgstr "Các bộ cấp sợi nhựa độc lập dành cho máy in Bambu Lab. Mỗi bộ được bật có bốn kênh."
+
+msgid "Split Filament (experimental)"
+msgstr "Split Filament (thử nghiệm)"
+
+msgid "Split Filament cannot be enabled: M1004 S4 F0-F3 controls expansion fans."
+msgstr "Không thể bật Split Filament: M1004 S4 F0-F3 điều khiển các quạt mở rộng."
+
+msgid "Selected filament channel"
+msgstr "Kênh sợi nhựa đã chọn"
+
+msgid "Select a channel above"
+msgstr "Chọn một kênh ở phía trên"
+
+msgid "Choose color"
+msgstr "Chọn màu"
+
+msgid "Project filament"
+msgstr "Sợi nhựa của dự án"
+
+msgid "Save and send"
+msgstr "Lưu và gửi"
+
+msgid "BMCU-EXT automatic test provides experimental A1 and A1 mini G-code for channels 3 and 4 (F2/F3). Other models need their own sequences."
+msgstr "Bài kiểm tra tự động BMCU-EXT cung cấp G-code thử nghiệm cho A1 và A1 mini trên kênh 3 và 4 (F2/F3). Các mẫu khác cần chuỗi lệnh riêng."
+
+msgid "Split Filament is currently unavailable. M1004 S4 F0-F3 is used by expansion fans, so it cannot be used as an independent Split control channel. A separate verified command and compatible BMCU firmware are required. Keep Split OFF when printing."
+msgstr "Split Filament hiện chưa khả dụng. M1004 S4 F0-F3 đang được dùng cho quạt mở rộng nên không thể làm kênh điều khiển Split độc lập. Cần một lệnh riêng đã xác minh và firmware BMCU tương thích. Hãy tắt Split trong khi in."
+
+msgid "Select a Bambu Lab printer to configure BMCU-EXT."
+msgstr "Chọn máy in Bambu Lab để cấu hình BMCU-EXT."
+
+msgid "BMCU-EXT uses M1004 and does not emulate AMS. Sending a profile does not confirm filament loading."
+msgstr "BMCU-EXT sử dụng M1004 và không giả lập AMS. Gửi cấu hình không xác nhận rằng sợi nhựa đã được nạp."
+
+msgid "Select a Bambu printer to configure BMCU-EXT."
+msgstr "Chọn máy in Bambu để cấu hình BMCU-EXT."
+
+msgid "BMCU-EXT settings are stored per printer. M1004 uses signed Bambu Network or the BMCU Bridge."
+msgstr "Cài đặt BMCU-EXT được lưu riêng cho từng máy in. M1004 sử dụng Bambu Network có chữ ký hoặc BMCU Bridge."
+
+msgid "The test requires an A1 or A1 mini in LAN mode and an enabled BMCU unit."
+msgstr "Bài kiểm tra cần A1 hoặc A1 mini ở chế độ LAN và một bộ BMCU đã bật."
+
+msgid "Enable a unit and select a channel"
+msgstr "Bật bộ cấp và chọn kênh"
+
+msgid "Invalid filament material, color or temperature range."
+msgstr "Vật liệu, màu sắc hoặc dải nhiệt độ sợi nhựa không hợp lệ."
+
+msgid "Saving BMCU-EXT units to Bridge..."
+msgstr "Đang lưu các bộ BMCU-EXT vào Bridge..."
+
+msgid "Saved locally. Sending M1004 to selected printer..."
+msgstr "Đã lưu cục bộ. Đang gửi M1004 đến máy in được chọn..."
+
+msgid "Queue printing with BMCU-EXT is not supported. Use a single-plate print from Prepare to select the external spool safely."
+msgstr "Không hỗ trợ in từ hàng đợi với BMCU-EXT. Hãy in một bàn in từ mục Chuẩn bị để sử dụng cuộn sợi bên ngoài."
+
+msgid "BMCU-EXT print mapping supports one plate at a time. Select a single plate before sending."
+msgstr "Ánh xạ in BMCU-EXT chỉ hỗ trợ một bàn in mỗi lần. Chọn một bàn in trước khi gửi."
+
+msgid "BMCU-EXT does not yet support automatic filament changes during printing. Print only one filament with the external spool until motion and tool-change support is available."
+msgstr "BMCU-EXT chưa hỗ trợ tự động đổi sợi nhựa trong khi in. Chỉ sử dụng một sợi từ cuộn bên ngoài cho đến khi có hỗ trợ điều khiển chuyển động và đổi công cụ."
+
+msgid "The BMCU-EXT channel material does not match the project filament. Update the channel in Prepare or Device before printing."
+msgstr "Vật liệu trong kênh BMCU-EXT không khớp với sợi nhựa của dự án. Cập nhật kênh trong Chuẩn bị hoặc Thiết bị trước khi in."
+
+msgid "Printing will use the external spool. Load the filament into the toolhead manually before starting. BMCU-EXT does not yet perform automatic LOAD/UNLOAD."
+msgstr "Máy in sẽ sử dụng cuộn sợi bên ngoài. Hãy nạp sợi vào đầu in bằng tay trước khi bắt đầu. BMCU-EXT chưa hỗ trợ tự động nạp và rút sợi."
+
+msgid "Assign this project filament to a BMCU-EXT channel"
+msgstr "Gán sợi nhựa dự án này cho một kênh BMCU-EXT"
+
+msgid "Target nozzle"
+msgstr "Đầu phun đích"
+
+msgid "Select the left or right nozzle for this BMCU-EXT channel."
+msgstr "Chọn đầu phun bên trái hoặc bên phải cho kênh BMCU-EXT này."
+
+msgid "The BMCU-EXT channel nozzle does not match the project filament nozzle. Assign the left or right nozzle in BMCU-EXT and match it in the slicer before printing."
+msgstr "Đầu phun gán cho kênh BMCU-EXT không trùng với đầu phun của sợi nhựa trong dự án. Gán đầu phun trái hoặc phải trong BMCU-EXT và chọn cùng đầu phun trong phần mềm cắt lớp trước khi in."
+
+msgid "Wait for loading (s)"
+msgstr "Thời gian chờ nạp (giây)"
+
+msgid "Configure retraction distance, retraction wait and loading wait separately for each printer and BMCU unit."
+msgstr "Thiết lập riêng khoảng cách rút, thời gian chờ rút và thời gian chờ nạp cho từng máy in và từng bộ BMCU."
+
+msgid "BMCU-EXT tests use experimental A1/A1 mini and P1/X1 family G-code for channels F2/F3. Other models require separate sequences."
+msgstr "Thử nghiệm BMCU-EXT dùng G-code thử nghiệm cho các dòng A1/A1 mini và P1/X1 trên kênh F2/F3. Các mẫu khác cần chuỗi lệnh riêng."
+
+msgid "The test requires an A1, A1 mini, P1 or X1 family printer in LAN mode and an enabled BMCU unit."
+msgstr "Cần máy in A1, A1 mini hoặc dòng P1/X1 ở chế độ LAN và một bộ BMCU đã được bật để chạy thử nghiệm."
+
+msgid "Distance confirmation saved for this printer and BMCU unit."
+msgstr "Đã lưu xác nhận khoảng cách cho máy in và bộ BMCU này."
+
+msgid "Test 1 sent. Check the filament position after it finishes. You may confirm the distance if you wish."
+msgstr "Đã gửi thử nghiệm 1. Kiểm tra vị trí sợi nhựa sau khi hoàn tất. Bạn có thể xác nhận khoảng cách nếu muốn."
+
+msgid "Test 2 sent. After it finishes, check whether the second channel is loaded."
+msgstr "Đã gửi thử nghiệm 2. Sau khi hoàn tất, kiểm tra xem kênh thứ hai đã được nạp chưa."
+
+msgid "BMCU feeder-only test: channels F2/F3 are fed and retracted without heating, cutting or loading the printer toolhead. Full automatic toolhead loading is not supported on this model yet."
+msgstr "Thử nghiệm chỉ bộ nạp BMCU: kênh F2/F3 nạp và rút sợi nhựa mà không làm nóng, cắt hoặc nạp vào đầu in. Nạp hoàn toàn tự động vào đầu in chưa được hỗ trợ trên mẫu máy này."
+
+msgid "Experimental full-path test for A1/A1 mini and P1/X1 printers. Physical cutting and toolhead extrusion are included. Only BMCU channels F2/F3 are supported."
+msgstr "Thử nghiệm toàn bộ đường dẫn sợi nhựa cho A1/A1 mini và P1/X1. Bao gồm cắt vật lý và đùn tại đầu in. Chỉ hỗ trợ kênh BMCU F2/F3."
+
+msgid "The test requires a supported Bambu printer in LAN mode and an enabled BMCU unit."
+msgstr "Thử nghiệm yêu cầu máy in Bambu được hỗ trợ ở chế độ LAN và bộ BMCU đã bật."
+
+msgid "The test moves filament in the BMCU feeder only. The printer will not heat, cut or extrude. Verify that the filament is not held by the toolhead, then start test %d?"
+msgstr "Thử nghiệm chỉ di chuyển sợi nhựa trong bộ nạp BMCU. Máy in sẽ không làm nóng, cắt hoặc đùn. Hãy đảm bảo sợi nhựa không bị giữ trong đầu in, rồi bắt đầu thử nghiệm %d?"
+
+msgid "Test 2 sent. After it finishes, check whether the second channel is fed to the BMCU output, not the toolhead."
+msgstr "Đã gửi thử nghiệm 2. Sau khi hoàn tất, kiểm tra xem kênh thứ hai đã nạp sợi nhựa đến đầu ra BMCU chứ không phải đầu in."
+
+msgid "Custom LOAD and UNLOAD macros for the selected printer and BMCU unit. Changes affect tests 1 and 2. BMCU motion placeholders are replaced with M1004 commands."
+msgstr "Macro LOAD và UNLOAD tùy chỉnh cho máy in và bộ BMCU đã chọn. Các thay đổi áp dụng cho thử nghiệm 1 và 2. Mã giữ chỗ chuyển động BMCU được thay bằng lệnh M1004."
+
+msgid "LOAD macro"
+msgstr "Macro LOAD"
+
+msgid "UNLOAD macro"
+msgstr "Macro UNLOAD"
+
+msgid "Save macros"
+msgstr "Lưu macro"
+
+msgid "Restore default macros"
+msgstr "Khôi phục macro mặc định"
+
+msgid "Custom macros saved for this printer and BMCU unit."
+msgstr "Đã lưu macro tùy chỉnh cho máy in và bộ BMCU này."
+
+msgid "Default macros restored for this printer and BMCU unit."
+msgstr "Đã khôi phục macro mặc định cho máy in và bộ BMCU này."
+
+msgid "Preview default macros"
+msgstr "Xem trước macro mặc định"
+
+msgid "Default BMCU-EXT macros"
+msgstr "Macro BMCU-EXT mặc định"
+
+msgid "Read-only preview. Closing this window does not change or delete your saved or unsaved macros."
+msgstr "Chỉ xem, không chỉnh sửa. Đóng cửa sổ này không thay đổi hay xóa macro đã lưu hoặc chưa lưu."
+
+msgid "P2S manual non-AMS template"
+msgstr "P2S - mẫu thủ công không dùng AMS"
+
+msgid "P2S manual non-AMS template loaded into the editor but not saved. UNLOAD pauses for a person to remove filament from the toolhead before BMCU retraction."
+msgstr "Đã tải mẫu P2S thủ công vào trình chỉnh sửa nhưng chưa lưu. UNLOAD tạm dừng để người dùng tháo sợi nhựa khỏi đầu in trước khi BMCU thu hồi."
+
+msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
+msgstr "Macro LOAD/UNLOAD tùy chỉnh đang hoạt động cho máy in và bộ BMCU này. Việc cắt, nạp đầu in và chọn đầu phun phụ thuộc vào G-code đã lưu và không được xác minh tự động."

@@ -210,7 +210,7 @@ void PrintJob::process_queue_print(Ctl& ctl)
     ctl.update_status(20, _u8L("Sending print job through cloud service"));
     const int result = agent->start_print_queue_task(
         {m_queue_print_context->model_id, m_queue_print_context->profile_id, params},
-        [this, &ctl](int stage, int code, std::string info) {
+        [&ctl](int stage, int code, std::string info) {
             if (code < 0 || code > 100 || stage == SendingPrintJobStage::PrintingStageERROR) {
                 ctl.update_status(0, _u8L("Print queue job failed.") + " " + info);
                 return;

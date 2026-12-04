@@ -36880,3 +36880,258 @@ msgid ""
 msgstr ""
 "Evitar empenamento\n"
 "Você sabia que ao imprimir materiais propensos ao empenamento como ABS, aumentar adequadamente a temperatura da mesa aquecida pode reduzir a probabilidade de empenamento?"
+
+msgid "Automatic test G-code is currently verified only on A1 mini with BMCU channels 3 and 4 (F2/F3). Other channels and printers are not supported yet."
+msgstr "O código G de teste automático é verificado atualmente apenas no A1 mini com canais BMCU 3 e 4 (F2/F3). Outros canais e impressoras ainda não são suportados."
+
+msgid "BMCU-EXT loading and unloading test"
+msgstr "Teste de carga e descarga BMCU-EXT"
+
+msgid "BMCU-EXT only receives commands from the printer. The printer cannot tell when retraction has finished, so you must set the distance and waiting time."
+msgstr "BMCU-EXT recebe apenas comandos da impressora. A impressora não consegue dizer quando a retração terminou, portanto você deve definir a distância e o tempo de espera."
+
+msgid "BMCU-EXT test could not be uploaded or started. Check the LAN connection and printer status."
+msgstr "O teste BMCU-EXT não pôde ser carregado ou iniciado. Verifique a conexão LAN e o status da impressora."
+
+msgid "Channel"
+msgstr "Canal"
+
+msgid "Configure the material and nozzle temperature range for both test channels first."
+msgstr "Configure primeiro a faixa de temperatura do material e do bico para ambos os canais de teste."
+
+msgid "First channel"
+msgstr "Primeiro canal"
+
+msgid "Only channels 3 and 4 (F2/F3) are supported by the current BMCU-EXT motion firmware."
+msgstr "Somente os canais 3 e 4 (F2/F3) são suportados pelo firmware de movimento BMCU-EXT atual."
+
+msgid "Preparing and sending BMCU-EXT test to the printer..."
+msgstr "Preparando e enviando teste BMCU-EXT para a impressora..."
+
+msgid "Second channel"
+msgstr "Segundo canal"
+
+msgid "Start with about 2 seconds per 10 cm of retraction, plus 2 seconds spare time. Different BMCU gear ratios may need different times. Example: 100 cm = 20 + 2 seconds."
+msgstr "Comece com cerca de 2 segundos para cada 10 cm de retração, mais 2 segundos de tempo livre. Diferentes relações de transmissão BMCU podem precisar de tempos diferentes. Exemplo: 100 cm = 20 + 2 segundos."
+
+msgid "Step 1 - Set the retraction distance"
+msgstr "Passo 1 - Defina a distância de retração"
+
+msgid "Step 2 - Set the changeover time"
+msgstr "Passo 2 - Defina o tempo de mudança"
+
+msgid "Suggested starting point for A1 / A1 mini: 115 mm and 3 seconds. Other printers may need about 750 mm; determine their settings individually."
+msgstr "Ponto de partida sugerido para A1/A1 mini: 115 mm e 3 segundos. Outras impressoras podem precisar de cerca de 750 mm; determinar suas configurações individualmente."
+
+msgid "Test BMCU unit"
+msgstr "Testar unidade BMCU"
+
+msgid "Test sent. Verify the actual filament movement before continuing to the next step."
+msgstr "Teste enviado. Verifique o movimento real do filamento antes de prosseguir para a próxima etapa."
+
+msgid "Test step 1"
+msgstr "Etapa de teste 1"
+
+msgid "Test step 2"
+msgstr "Etapa de teste 2"
+
+msgid "The first channel loads and unloads. After the wait, the second channel starts loading. Nozzle heating may add delay. The distance comes from step 1."
+msgstr "O primeiro canal carrega e descarrega. Após a espera, o segundo canal começa a carregar. O aquecimento do bico pode causar atraso. A distância vem da etapa 1."
+
+msgid "The printer will heat the nozzle and physically move filament. Verify the filament path, then start test %d?"
+msgstr "A impressora aquecerá o bico e moverá fisicamente o filamento. Verifique o caminho do filamento e inicie o teste %d?"
+
+msgid "The selected channel loads and then unloads. Adjust the distance until the filament retracts to the desired position."
+msgstr "O canal selecionado é carregado e descarregado. Ajuste a distância até que o filamento se retraia para a posição desejada."
+
+msgid "The test requires an idle A1 mini in LAN mode and an enabled BMCU unit."
+msgstr "O teste requer um mini A1 ocioso no modo LAN e uma unidade BMCU habilitada."
+
+msgid "BMCU-EXT communication is one-way (printer to BMCU). The printer cannot detect when filament retraction finishes. Set the retraction distance and a sufficient waiting time for each BMCU unit."
+msgstr "A comunicação BMCU-EXT é unidirecional (impressora para BMCU). A impressora não consegue detectar quando a retração do filamento termina. Defina a distância de retração e um tempo de espera suficiente para cada unidade BMCU."
+
+msgid "Filament retraction (mm)"
+msgstr "Retração do filamento (mm)"
+
+msgid "Wait for retraction (s)"
+msgstr "Aguarde a(s) retração(ões)"
+
+msgid "The 1-65535 mm range is the protocol limit, not a guaranteed travel distance. Firmware may stop a pull-back after 20 seconds."
+msgstr "A faixa de 1 a 65.535 mm é o limite do protocolo e não uma distância de viagem garantida. O firmware pode interromper o retrocesso após 20 segundos."
+
+msgid "Confirm step 1"
+msgstr "Confirme o passo 1"
+
+msgid "Finish the first test on the printer before confirming the calibrated distance."
+msgstr "Conclua o primeiro teste na impressora antes de confirmar a distância calibrada."
+
+msgid "Did the first channel load and unload correctly, with the filament ending at the chosen position?"
+msgstr "O primeiro canal carregou e descarregou corretamente, com o filamento terminando na posição escolhida?"
+
+msgid "Distance confirmed and saved for this printer and BMCU unit. Step 2 is available."
+msgstr "Distância confirmada e salva para esta impressora e unidade BMCU. A etapa 2 está disponível."
+
+msgid "Test sent. Wait for it to finish, verify the filament position, then confirm step 1."
+msgstr "Teste enviado. Espere terminar, verifique a posição do filamento e confirme o passo 1."
+
+msgid "Not assigned"
+msgstr "Não atribuído"
+
+msgid "Independent filament units for Bambu Lab printers. Each enabled unit has four channels."
+msgstr "Unidades independentes de filamento para impressoras Bambu Lab. Cada unidade ativada possui quatro canais."
+
+msgid "Split Filament (experimental)"
+msgstr "Split Filament (experimental)"
+
+msgid "Split Filament cannot be enabled: M1004 S4 F0-F3 controls expansion fans."
+msgstr "Não é possível ativar Split Filament: M1004 S4 F0-F3 controla as ventoinhas de expansão."
+
+msgid "Selected filament channel"
+msgstr "Canal de filamento selecionado"
+
+msgid "Select a channel above"
+msgstr "Selecione um canal acima"
+
+msgid "Choose color"
+msgstr "Escolher cor"
+
+msgid "Project filament"
+msgstr "Filamento do projeto"
+
+msgid "Save and send"
+msgstr "Salvar e enviar"
+
+msgid "BMCU-EXT automatic test provides experimental A1 and A1 mini G-code for channels 3 and 4 (F2/F3). Other models need their own sequences."
+msgstr "O teste automático do BMCU-EXT oferece G-code experimental para A1 e A1 mini nos canais 3 e 4 (F2/F3). Outros modelos precisam de sequências próprias."
+
+msgid "Split Filament is currently unavailable. M1004 S4 F0-F3 is used by expansion fans, so it cannot be used as an independent Split control channel. A separate verified command and compatible BMCU firmware are required. Keep Split OFF when printing."
+msgstr "Split Filament não está disponível no momento. M1004 S4 F0-F3 é utilizado pelas ventoinhas de expansão e não pode servir como canal independente de controle Split. São necessários um comando separado verificado e um firmware BMCU compatível. Mantenha Split desativado durante a impressão."
+
+msgid "Select a Bambu Lab printer to configure BMCU-EXT."
+msgstr "Selecione uma impressora Bambu Lab para configurar o BMCU-EXT."
+
+msgid "BMCU-EXT uses M1004 and does not emulate AMS. Sending a profile does not confirm filament loading."
+msgstr "O BMCU-EXT usa M1004 e não emula o AMS. Enviar um perfil não confirma o carregamento do filamento."
+
+msgid "Select a Bambu printer to configure BMCU-EXT."
+msgstr "Selecione uma impressora Bambu para configurar o BMCU-EXT."
+
+msgid "BMCU-EXT settings are stored per printer. M1004 uses signed Bambu Network or the BMCU Bridge."
+msgstr "As configurações do BMCU-EXT são salvas por impressora. M1004 usa Bambu Network assinado ou BMCU Bridge."
+
+msgid "The test requires an A1 or A1 mini in LAN mode and an enabled BMCU unit."
+msgstr "O teste requer uma A1 ou A1 mini no modo LAN e uma unidade BMCU ativada."
+
+msgid "Enable a unit and select a channel"
+msgstr "Ative uma unidade e selecione um canal"
+
+msgid "Invalid filament material, color or temperature range."
+msgstr "Material, cor ou faixa de temperatura do filamento inválidos."
+
+msgid "Saving BMCU-EXT units to Bridge..."
+msgstr "Salvando as unidades BMCU-EXT no Bridge..."
+
+msgid "Saved locally. Sending M1004 to selected printer..."
+msgstr "Salvo localmente. Enviando M1004 para a impressora selecionada..."
+
+msgid "Queue printing with BMCU-EXT is not supported. Use a single-plate print from Prepare to select the external spool safely."
+msgstr "Impressão pela fila com BMCU-EXT não é compatível. Imprima uma única placa em Preparar para usar o carretel externo."
+
+msgid "BMCU-EXT print mapping supports one plate at a time. Select a single plate before sending."
+msgstr "O mapeamento de impressão do BMCU-EXT aceita uma placa por vez. Selecione uma placa antes de enviar."
+
+msgid "BMCU-EXT does not yet support automatic filament changes during printing. Print only one filament with the external spool until motion and tool-change support is available."
+msgstr "O BMCU-EXT ainda não oferece troca automática de filamento durante a impressão. Use apenas um filamento do carretel externo até que o controle de movimento e a troca de ferramenta estejam disponíveis."
+
+msgid "The BMCU-EXT channel material does not match the project filament. Update the channel in Prepare or Device before printing."
+msgstr "O material do canal BMCU-EXT não corresponde ao filamento do projeto. Atualize o canal em Preparar ou Dispositivo antes de imprimir."
+
+msgid "Printing will use the external spool. Load the filament into the toolhead manually before starting. BMCU-EXT does not yet perform automatic LOAD/UNLOAD."
+msgstr "A impressão usará o carretel externo. Carregue o filamento manualmente no cabeçote antes de começar. O BMCU-EXT ainda não executa carga e descarga automáticas."
+
+msgid "Assign this project filament to a BMCU-EXT channel"
+msgstr "Atribuir este filamento do projeto a um canal BMCU-EXT"
+
+msgid "Target nozzle"
+msgstr "Bico de destino"
+
+msgid "Select the left or right nozzle for this BMCU-EXT channel."
+msgstr "Selecione o bico esquerdo ou direito para este canal BMCU-EXT."
+
+msgid "The BMCU-EXT channel nozzle does not match the project filament nozzle. Assign the left or right nozzle in BMCU-EXT and match it in the slicer before printing."
+msgstr "O bico do canal BMCU-EXT não corresponde ao bico do filamento do projeto. Atribua o bico esquerdo ou direito no BMCU-EXT e selecione o mesmo no fatiador antes de imprimir."
+
+msgid "Wait for loading (s)"
+msgstr "Espera para carregamento (s)"
+
+msgid "Configure retraction distance, retraction wait and loading wait separately for each printer and BMCU unit."
+msgstr "Configure a distância de retração, a espera da retração e a espera do carregamento separadamente para cada impressora e unidade BMCU."
+
+msgid "BMCU-EXT tests use experimental A1/A1 mini and P1/X1 family G-code for channels F2/F3. Other models require separate sequences."
+msgstr "Os testes BMCU-EXT usam G-code experimental para as famílias A1/A1 mini e P1/X1 nos canais F2/F3. Outros modelos exigem sequências próprias."
+
+msgid "The test requires an A1, A1 mini, P1 or X1 family printer in LAN mode and an enabled BMCU unit."
+msgstr "O teste requer uma impressora A1, A1 mini ou da família P1/X1 em modo LAN e uma unidade BMCU habilitada."
+
+msgid "Distance confirmation saved for this printer and BMCU unit."
+msgstr "Confirmação da distância salva para esta impressora e unidade BMCU."
+
+msgid "Test 1 sent. Check the filament position after it finishes. You may confirm the distance if you wish."
+msgstr "Teste 1 enviado. Verifique a posição do filamento após a conclusão. Você pode confirmar a distância se desejar."
+
+msgid "Test 2 sent. After it finishes, check whether the second channel is loaded."
+msgstr "Teste 2 enviado. Após a conclusão, verifique se o segundo canal está carregado."
+
+msgid "BMCU feeder-only test: channels F2/F3 are fed and retracted without heating, cutting or loading the printer toolhead. Full automatic toolhead loading is not supported on this model yet."
+msgstr "Teste apenas do alimentador BMCU: os canais F2/F3 alimentam e retraem o filamento sem aquecer, cortar ou carregar o cabeçote. O carregamento automático completo do cabeçote ainda não é suportado neste modelo."
+
+msgid "Experimental full-path test for A1/A1 mini and P1/X1 printers. Physical cutting and toolhead extrusion are included. Only BMCU channels F2/F3 are supported."
+msgstr "Teste experimental do caminho completo para A1/A1 mini e P1/X1. Inclui corte físico e extrusão no cabeçote. Apenas os canais BMCU F2/F3 são suportados."
+
+msgid "The test requires a supported Bambu printer in LAN mode and an enabled BMCU unit."
+msgstr "O teste exige uma impressora Bambu compatível no modo LAN e uma unidade BMCU habilitada."
+
+msgid "The test moves filament in the BMCU feeder only. The printer will not heat, cut or extrude. Verify that the filament is not held by the toolhead, then start test %d?"
+msgstr "O teste movimenta o filamento somente no alimentador BMCU. A impressora não aquecerá, cortará nem extrudará. Verifique se o filamento não está preso no cabeçote e inicie o teste %d."
+
+msgid "Test 2 sent. After it finishes, check whether the second channel is fed to the BMCU output, not the toolhead."
+msgstr "Teste 2 enviado. Ao terminar, verifique se o segundo canal levou o filamento até a saída do BMCU, não até o cabeçote."
+
+msgid "Custom LOAD and UNLOAD macros for the selected printer and BMCU unit. Changes affect tests 1 and 2. BMCU motion placeholders are replaced with M1004 commands."
+msgstr "Macros LOAD e UNLOAD personalizados para a impressora e a unidade BMCU selecionadas. As alterações afetam os testes 1 e 2. Os marcadores de movimento BMCU são substituídos por comandos M1004."
+
+msgid "LOAD macro"
+msgstr "Macro LOAD"
+
+msgid "UNLOAD macro"
+msgstr "Macro UNLOAD"
+
+msgid "Save macros"
+msgstr "Salvar macros"
+
+msgid "Restore default macros"
+msgstr "Restaurar macros padrão"
+
+msgid "Custom macros saved for this printer and BMCU unit."
+msgstr "Macros personalizados salvos para esta impressora e unidade BMCU."
+
+msgid "Default macros restored for this printer and BMCU unit."
+msgstr "Macros padrão restaurados para esta impressora e unidade BMCU."
+
+msgid "Preview default macros"
+msgstr "Visualizar macros padrão"
+
+msgid "Default BMCU-EXT macros"
+msgstr "Macros padrão do BMCU-EXT"
+
+msgid "Read-only preview. Closing this window does not change or delete your saved or unsaved macros."
+msgstr "Visualização somente leitura. Fechar esta janela não altera nem exclui macros salvos ou não salvos."
+
+msgid "P2S manual non-AMS template"
+msgstr "P2S - modelo manual sem AMS"
+
+msgid "P2S manual non-AMS template loaded into the editor but not saved. UNLOAD pauses for a person to remove filament from the toolhead before BMCU retraction."
+msgstr "Modelo manual P2S carregado no editor, mas não salvo. UNLOAD pausa para permitir remover o filamento do cabeçote antes da retração pelo BMCU."
+
+msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
+msgstr "Macros LOAD/UNLOAD personalizados estão ativos para esta impressora e unidade BMCU. Corte, carregamento do cabeçote e seleção do bico dependem do G-code salvo e não são verificados automaticamente."

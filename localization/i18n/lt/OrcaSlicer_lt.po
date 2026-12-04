@@ -38847,3 +38847,258 @@ msgid ""
 msgstr ""
 "Venkite deformacijų (warping)\n"
 "Ar žinojote, kad spausdinant medžiagas, kurios yra linkusios trauktis ir riestis (pvz., ABS), tinkamas kaitinamojo pagrindo temperatūros padidinimas gali sumažinti deformacijų (warping) tikimybę?"
+
+msgid "Automatic test G-code is currently verified only on A1 mini with BMCU channels 3 and 4 (F2/F3). Other channels and printers are not supported yet."
+msgstr "Šiuo metu automatinis G-kodas tikrinamas tik A1 mini su 3 ir 4 BMCU kanalais (F2/F3). Kiti kanalai ir spausdintuvai dar nepalaikomi."
+
+msgid "BMCU-EXT loading and unloading test"
+msgstr "BMCU-EXT pakrovimo ir iškrovimo testas"
+
+msgid "BMCU-EXT only receives commands from the printer. The printer cannot tell when retraction has finished, so you must set the distance and waiting time."
+msgstr "BMCU-EXT gauna komandas tik iš spausdintuvo. Spausdintuvas negali pasakyti, kada atitraukimas baigtas, todėl turite nustatyti atstumą ir laukimo laiką."
+
+msgid "BMCU-EXT test could not be uploaded or started. Check the LAN connection and printer status."
+msgstr "BMCU-EXT testo nepavyko įkelti arba pradėti. Patikrinkite LAN ryšį ir spausdintuvo būseną."
+
+msgid "Channel"
+msgstr "Kanalas"
+
+msgid "Configure the material and nozzle temperature range for both test channels first."
+msgstr "Pirmiausia sukonfigūruokite abiejų bandymo kanalų medžiagos ir purkštukų temperatūros diapazoną."
+
+msgid "First channel"
+msgstr "Pirmasis kanalas"
+
+msgid "Only channels 3 and 4 (F2/F3) are supported by the current BMCU-EXT motion firmware."
+msgstr "Dabartinė BMCU-EXT judesio programinė įranga palaiko tik 3 ir 4 kanalus (F2/F3)."
+
+msgid "Preparing and sending BMCU-EXT test to the printer..."
+msgstr "Ruošiamas ir siunčiamas BMCU-EXT testas į spausdintuvą..."
+
+msgid "Second channel"
+msgstr "Antrasis kanalas"
+
+msgid "Start with about 2 seconds per 10 cm of retraction, plus 2 seconds spare time. Different BMCU gear ratios may need different times. Example: 100 cm = 20 + 2 seconds."
+msgstr "Pradėkite nuo maždaug 2 sekundžių kas 10 cm atitraukimo ir 2 sekundes laisvo laiko. Skirtingiems BMCU pavarų skaičiams gali prireikti skirtingo laiko. Pavyzdys: 100 cm = 20 + 2 sekundės."
+
+msgid "Step 1 - Set the retraction distance"
+msgstr "1 veiksmas – nustatykite atitraukimo atstumą"
+
+msgid "Step 2 - Set the changeover time"
+msgstr "2 veiksmas – nustatykite perjungimo laiką"
+
+msgid "Suggested starting point for A1 / A1 mini: 115 mm and 3 seconds. Other printers may need about 750 mm; determine their settings individually."
+msgstr "Siūlomas A1 / A1 mini pradžios taškas: 115 mm ir 3 sekundės. Kitiems spausdintuvams gali prireikti apie 750 mm; nustatyti jų nustatymus individualiai."
+
+msgid "Test BMCU unit"
+msgstr "Išbandykite BMCU įrenginį"
+
+msgid "Test sent. Verify the actual filament movement before continuing to the next step."
+msgstr "Testas išsiųstas. Prieš tęsdami kitą veiksmą, patikrinkite tikrąjį kaitinamojo siūlelio judėjimą."
+
+msgid "Test step 1"
+msgstr "1 bandymo veiksmas"
+
+msgid "Test step 2"
+msgstr "2 bandymo veiksmas"
+
+msgid "The first channel loads and unloads. After the wait, the second channel starts loading. Nozzle heating may add delay. The distance comes from step 1."
+msgstr "Pirmasis kanalas įkeliamas ir iškraunamas. Po laukimo pradedamas įkelti antrasis kanalas. Purkštukų šildymas gali padidinti vėlavimą. Atstumas gaunamas iš 1 veiksmo."
+
+msgid "The printer will heat the nozzle and physically move filament. Verify the filament path, then start test %d?"
+msgstr "Spausdintuvas įkaitins purkštuką ir fiziškai judins siūlą. Patikrinkite kaitinamojo siūlelio kelią, tada pradėkite testą %d?"
+
+msgid "The selected channel loads and then unloads. Adjust the distance until the filament retracts to the desired position."
+msgstr "Pasirinktas kanalas įkeliamas ir iškraunamas. Sureguliuokite atstumą, kol siūlas atsitrauks į norimą padėtį."
+
+msgid "The test requires an idle A1 mini in LAN mode and an enabled BMCU unit."
+msgstr "Bandymui reikalingas neveikiantis A1 mini įrenginys LAN režimu ir įjungtas BMCU įrenginys."
+
+msgid "BMCU-EXT communication is one-way (printer to BMCU). The printer cannot detect when filament retraction finishes. Set the retraction distance and a sufficient waiting time for each BMCU unit."
+msgstr "BMCU-EXT ryšys yra vienpusis (spausdintuvas į BMCU). Spausdintuvas negali aptikti, kada baigiasi siūlelio įtraukimas. Nustatykite kiekvieno BMCU įrenginio įtraukimo atstumą ir pakankamą laukimo laiką."
+
+msgid "Filament retraction (mm)"
+msgstr "Kaitinamojo siūlelio įtraukimas (mm)"
+
+msgid "Wait for retraction (s)"
+msgstr "Palaukite atitraukimo (-ų)"
+
+msgid "The 1-65535 mm range is the protocol limit, not a guaranteed travel distance. Firmware may stop a pull-back after 20 seconds."
+msgstr "1-65535 mm diapazonas yra protokolo riba, o ne garantuotas kelionės atstumas. Programinė įranga gali sustabdyti atsitraukimą po 20 sekundžių."
+
+msgid "Confirm step 1"
+msgstr "Patvirtinkite 1 veiksmą"
+
+msgid "Finish the first test on the printer before confirming the calibrated distance."
+msgstr "Prieš patvirtindami kalibruotą atstumą, užbaikite pirmąjį spausdintuvo bandymą."
+
+msgid "Did the first channel load and unload correctly, with the filament ending at the chosen position?"
+msgstr "Ar pirmasis kanalas buvo tinkamai įkeltas ir iškraunamas, kai siūlas baigiasi pasirinktoje vietoje?"
+
+msgid "Distance confirmed and saved for this printer and BMCU unit. Step 2 is available."
+msgstr "Atstumas patvirtintas ir išsaugotas šiam spausdintuvui ir BMCU įrenginiui. Galimas 2 veiksmas."
+
+msgid "Test sent. Wait for it to finish, verify the filament position, then confirm step 1."
+msgstr "Testas išsiųstas. Palaukite, kol baigsis, patikrinkite kaitinimo siūlelio padėtį, tada patvirtinkite 1 veiksmą."
+
+msgid "Not assigned"
+msgstr "Nepriskirta"
+
+msgid "Independent filament units for Bambu Lab printers. Each enabled unit has four channels."
+msgstr "Nepriklausomi filamento įrenginiai Bambu Lab spausdintuvams. Kiekvienas įjungtas įrenginys turi keturis kanalus."
+
+msgid "Split Filament (experimental)"
+msgstr "Split Filament (eksperimentinis)"
+
+msgid "Split Filament cannot be enabled: M1004 S4 F0-F3 controls expansion fans."
+msgstr "Nepavyksta įjungti Split Filament: M1004 S4 F0-F3 valdo išplėtimo ventiliatorius."
+
+msgid "Selected filament channel"
+msgstr "Pasirinktas filamento kanalas"
+
+msgid "Select a channel above"
+msgstr "Pasirinkite kanalą aukščiau"
+
+msgid "Choose color"
+msgstr "Pasirinkti spalvą"
+
+msgid "Project filament"
+msgstr "Projekto filamentas"
+
+msgid "Save and send"
+msgstr "Išsaugoti ir siųsti"
+
+msgid "BMCU-EXT automatic test provides experimental A1 and A1 mini G-code for channels 3 and 4 (F2/F3). Other models need their own sequences."
+msgstr "Automatinis BMCU-EXT bandymas siūlo eksperimentinį G-code A1 ir A1 mini 3 ir 4 kanalams (F2/F3). Kitiems modeliams reikia atskirų komandų sekų."
+
+msgid "Split Filament is currently unavailable. M1004 S4 F0-F3 is used by expansion fans, so it cannot be used as an independent Split control channel. A separate verified command and compatible BMCU firmware are required. Keep Split OFF when printing."
+msgstr "Split Filament šiuo metu nepasiekiamas. M1004 S4 F0-F3 naudoja išplėtimo ventiliatoriai, todėl jo negalima naudoti kaip nepriklausomo Split valdymo kanalo. Reikia atskiros patvirtintos komandos ir suderinamos BMCU programinės aparatinės įrangos. Spausdinant palikite Split išjungtą."
+
+msgid "Select a Bambu Lab printer to configure BMCU-EXT."
+msgstr "Pasirinkite Bambu Lab spausdintuvą BMCU-EXT konfigūravimui."
+
+msgid "BMCU-EXT uses M1004 and does not emulate AMS. Sending a profile does not confirm filament loading."
+msgstr "BMCU-EXT naudoja M1004 ir neemuliuoja AMS. Profilio siuntimas nepatvirtina filamento įkėlimo."
+
+msgid "Select a Bambu printer to configure BMCU-EXT."
+msgstr "Pasirinkite Bambu spausdintuvą BMCU-EXT konfigūravimui."
+
+msgid "BMCU-EXT settings are stored per printer. M1004 uses signed Bambu Network or the BMCU Bridge."
+msgstr "BMCU-EXT nustatymai saugomi atskirai kiekvienam spausdintuvui. M1004 naudoja pasirašytą Bambu Network ryšį arba BMCU Bridge."
+
+msgid "The test requires an A1 or A1 mini in LAN mode and an enabled BMCU unit."
+msgstr "Bandymui reikia A1 arba A1 mini LAN režimu ir įjungto BMCU įrenginio."
+
+msgid "Enable a unit and select a channel"
+msgstr "Įjunkite įrenginį ir pasirinkite kanalą"
+
+msgid "Invalid filament material, color or temperature range."
+msgstr "Netinkama filamento medžiaga, spalva arba temperatūros intervalas."
+
+msgid "Saving BMCU-EXT units to Bridge..."
+msgstr "BMCU-EXT įrenginiai išsaugomi Bridge..."
+
+msgid "Saved locally. Sending M1004 to selected printer..."
+msgstr "Išsaugota vietoje. M1004 siunčiamas pasirinktam spausdintuvui..."
+
+msgid "Queue printing with BMCU-EXT is not supported. Use a single-plate print from Prepare to select the external spool safely."
+msgstr "Spausdinimas iš eilės su BMCU-EXT nepalaikomas. Pasirinkite vienos plokštės spausdinimą paruošimo lange, kad naudotumėte išorinę ritę."
+
+msgid "BMCU-EXT print mapping supports one plate at a time. Select a single plate before sending."
+msgstr "BMCU-EXT spausdinimo susiejimas palaiko tik vieną plokštę vienu metu. Prieš siųsdami pasirinkite vieną plokštę."
+
+msgid "BMCU-EXT does not yet support automatic filament changes during printing. Print only one filament with the external spool until motion and tool-change support is available."
+msgstr "BMCU-EXT kol kas nepalaiko automatinio filamento keitimo spausdinant. Naudokite tik vieną filamentą iš išorinės ritės, kol bus palaikomas judėjimas ir įrankių keitimas."
+
+msgid "The BMCU-EXT channel material does not match the project filament. Update the channel in Prepare or Device before printing."
+msgstr "BMCU-EXT kanalo medžiaga neatitinka projekto filamento. Prieš spausdindami atnaujinkite kanalą paruošimo arba įrenginio lange."
+
+msgid "Printing will use the external spool. Load the filament into the toolhead manually before starting. BMCU-EXT does not yet perform automatic LOAD/UNLOAD."
+msgstr "Spausdinimui bus naudojama išorinė ritė. Prieš pradėdami rankiniu būdu įkelkite filamentą į spausdinimo galvutę. BMCU-EXT dar neatlieka automatinio įkėlimo ir iškrovimo."
+
+msgid "Assign this project filament to a BMCU-EXT channel"
+msgstr "Priskirti šį projekto filamentą BMCU-EXT kanalui"
+
+msgid "Target nozzle"
+msgstr "Tikslinis purkštukas"
+
+msgid "Select the left or right nozzle for this BMCU-EXT channel."
+msgstr "Pasirinkite kairįjį arba dešinįjį šio BMCU-EXT kanalo purkštuką."
+
+msgid "The BMCU-EXT channel nozzle does not match the project filament nozzle. Assign the left or right nozzle in BMCU-EXT and match it in the slicer before printing."
+msgstr "BMCU-EXT kanalo purkštukas nesutampa su projekto filamento purkštuku. Priskirkite kairįjį arba dešinįjį purkštuką BMCU-EXT ir prieš spausdindami pasirinkite tą patį pjaustymo programoje."
+
+msgid "Wait for loading (s)"
+msgstr "Įkėlimo laukimas (s)"
+
+msgid "Configure retraction distance, retraction wait and loading wait separately for each printer and BMCU unit."
+msgstr "Kiekvienam spausdintuvui ir BMCU įrenginiui atskirai nustatykite atitraukimo atstumą, atitraukimo laukimą ir įkėlimo laukimą."
+
+msgid "BMCU-EXT tests use experimental A1/A1 mini and P1/X1 family G-code for channels F2/F3. Other models require separate sequences."
+msgstr "BMCU-EXT bandymams naudojamas eksperimentinis G-kodas, skirtas A1/A1 mini ir P1/X1 šeimoms F2/F3 kanaluose. Kitiems modeliams reikia atskirų sekų."
+
+msgid "The test requires an A1, A1 mini, P1 or X1 family printer in LAN mode and an enabled BMCU unit."
+msgstr "Bandymui reikia A1, A1 mini arba P1/X1 šeimos spausdintuvo LAN režimu ir įjungto BMCU įrenginio."
+
+msgid "Distance confirmation saved for this printer and BMCU unit."
+msgstr "Atstumo patvirtinimas išsaugotas šiam spausdintuvui ir BMCU įrenginiui."
+
+msgid "Test 1 sent. Check the filament position after it finishes. You may confirm the distance if you wish."
+msgstr "1 bandymas išsiųstas. Jam pasibaigus patikrinkite filamento padėtį. Jei norite, galite patvirtinti atstumą."
+
+msgid "Test 2 sent. After it finishes, check whether the second channel is loaded."
+msgstr "2 bandymas išsiųstas. Jam pasibaigus patikrinkite, ar antrasis kanalas įkeltas."
+
+msgid "BMCU feeder-only test: channels F2/F3 are fed and retracted without heating, cutting or loading the printer toolhead. Full automatic toolhead loading is not supported on this model yet."
+msgstr "Tik BMCU tiektuvo bandymas: F2/F3 kanalai tiekia ir atitraukia filamentą nekaitindami, nepjaudami ir neįkeldami jo į spausdinimo galvutę. Pilnas automatinis galvutės įkėlimas šiame modelyje dar nepalaikomas."
+
+msgid "Experimental full-path test for A1/A1 mini and P1/X1 printers. Physical cutting and toolhead extrusion are included. Only BMCU channels F2/F3 are supported."
+msgstr "Eksperimentinis viso filamento kelio bandymas A1/A1 mini ir P1/X1 spausdintuvams. Apima fizinį kirpimą ir ekstruziją galvutėje. Palaikomi tik BMCU F2/F3 kanalai."
+
+msgid "The test requires a supported Bambu printer in LAN mode and an enabled BMCU unit."
+msgstr "Bandymui reikia palaikomo Bambu spausdintuvo LAN režimu ir įjungto BMCU įrenginio."
+
+msgid "The test moves filament in the BMCU feeder only. The printer will not heat, cut or extrude. Verify that the filament is not held by the toolhead, then start test %d?"
+msgstr "Bandymas judina filamentą tik BMCU tiektuve. Spausdintuvas nekaitins, nekirps ir neekstruzuos. Patikrinkite, ar galvutė nelaiko filamento, tada pradėkite %d bandymą."
+
+msgid "Test 2 sent. After it finishes, check whether the second channel is fed to the BMCU output, not the toolhead."
+msgstr "2 bandymas išsiųstas. Baigę patikrinkite, ar antrasis kanalas padavė filamentą iki BMCU išėjimo, o ne į galvutę."
+
+msgid "Custom LOAD and UNLOAD macros for the selected printer and BMCU unit. Changes affect tests 1 and 2. BMCU motion placeholders are replaced with M1004 commands."
+msgstr "Pasirinktinės LOAD ir UNLOAD makrokomandos pasirinktame spausdintuve ir BMCU įrenginyje. Pakeitimai taikomi 1 ir 2 bandymams. BMCU judesio žymekliai pakeičiami M1004 komandomis."
+
+msgid "LOAD macro"
+msgstr "LOAD makrokomanda"
+
+msgid "UNLOAD macro"
+msgstr "UNLOAD makrokomanda"
+
+msgid "Save macros"
+msgstr "Išsaugoti makrokomandas"
+
+msgid "Restore default macros"
+msgstr "Atkurti numatytąsias makrokomandas"
+
+msgid "Custom macros saved for this printer and BMCU unit."
+msgstr "Pasirinktinės makrokomandos išsaugotos šiam spausdintuvui ir BMCU įrenginiui."
+
+msgid "Default macros restored for this printer and BMCU unit."
+msgstr "Numatytosios makrokomandos atkurtos šiam spausdintuvui ir BMCU įrenginiui."
+
+msgid "Preview default macros"
+msgstr "Peržiūrėti numatytąsias makrokomandas"
+
+msgid "Default BMCU-EXT macros"
+msgstr "Numatytosios BMCU-EXT makrokomandos"
+
+msgid "Read-only preview. Closing this window does not change or delete your saved or unsaved macros."
+msgstr "Peržiūra tik skaitymui. Uždarius langą išsaugotos ar neišsaugotos makrokomandos nebus pakeistos ar ištrintos."
+
+msgid "P2S manual non-AMS template"
+msgstr "P2S - rankinis šablonas be AMS"
+
+msgid "P2S manual non-AMS template loaded into the editor but not saved. UNLOAD pauses for a person to remove filament from the toolhead before BMCU retraction."
+msgstr "Rankinis P2S šablonas įkeltas į redaktorių, bet neišsaugotas. UNLOAD pristabdo, kad prieš BMCU atitraukimą būtų galima rankiniu būdu išimti filamentą iš galvutės."
+
+msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
+msgstr "Šiam spausdintuvui ir BMCU įrenginiui aktyvios pasirinktinės LOAD/UNLOAD makrokomandos. Filamento pjovimas, galvutės įkrovimas ir purkštuko parinkimas priklauso nuo išsaugoto G-code ir automatiškai netikrinami."
