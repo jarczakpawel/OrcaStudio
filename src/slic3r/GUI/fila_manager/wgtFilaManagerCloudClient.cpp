@@ -64,8 +64,9 @@ void dispatch_agent_request(const std::string& action,
                     "Dispatching filament cloud request through NetworkAgent",
                     request_detail);
 
-    std::thread([action, request_detail, request = std::move(request), on_ok = std::move(on_ok), on_err = std::move(on_err)]() mutable {
-        auto agent = get_agent();
+    auto cloud = get_agent();
+    std::thread([action, request_detail, request = std::move(request), on_ok = std::move(on_ok),
+                 on_err = std::move(on_err), agent = std::move(cloud)]() mutable {
         if (!agent) {
             wxGetApp().CallAfter([on_err, action]() {
                 emit_http_debug("error",
@@ -78,12 +79,18 @@ void dispatch_agent_request(const std::string& action,
             return;
         }
 
+        const std::string user_id = agent->get_user_id();
         std::string response_body;
         int ret = request(agent.get(), response_body);
 
         if (ret == BAMBU_NETWORK_SUCCESS) {
             auto parsed = parse_json_response(response_body);
-            wxGetApp().CallAfter([on_ok, action, parsed = std::move(parsed), response_body]() mutable {
+            wxGetApp().CallAfter([on_ok, on_err, user_id, action, parsed = std::move(parsed), response_body]() mutable {
+                auto current = get_agent();
+                if (!current || !current->is_user_login() || current->get_user_id() != user_id) {
+                    if (on_err) on_err(BAMBU_NETWORK_ERR_CANCELED, "Bambu account changed during request");
+                    return;
+                }
                 emit_http_debug("info",
                                 "NetworkAgent " + action + " success",
                                 "Filament cloud request completed via NetworkAgent",
@@ -94,7 +101,12 @@ void dispatch_agent_request(const std::string& action,
             return;
         }
 
-        wxGetApp().CallAfter([on_err, action, ret, response_body]() {
+        wxGetApp().CallAfter([on_err, user_id, action, ret, response_body]() {
+            auto current = get_agent();
+            if (!current || !current->is_user_login() || current->get_user_id() != user_id) {
+                if (on_err) on_err(BAMBU_NETWORK_ERR_CANCELED, "Bambu account changed during request");
+                return;
+            }
             emit_http_debug("error",
                             "NetworkAgent " + action + " failed",
                             "Filament cloud request failed in NetworkAgent",

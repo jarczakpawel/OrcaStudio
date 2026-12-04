@@ -58,7 +58,7 @@ public:
     // --- Queue entry points (UI thread) -------------------------------------
 
     // Trigger a full pull from cloud.  If already syncing, no-op.
-    void enqueue_pull();
+    void enqueue_pull(bool after_account_change = false);
 
     // Push a single spool create body. Local store is updated only after the
     // cloud accepts the operation and the follow-up pull reconciles the list.

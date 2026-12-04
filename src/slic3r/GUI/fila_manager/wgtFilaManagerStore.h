@@ -135,6 +135,7 @@ public:
 
     void load();
     void save();
+    void clear();
 
     std::string add_spool(const FilamentSpool& spool);
     void update_spool(const FilamentSpool& spool);

@@ -85,9 +85,9 @@ wgtFilaManagerCloudDispatcher::wgtFilaManagerCloudDispatcher(
 // Public entry points (UI thread)
 // ---------------------------------------------------------------------------
 
-void wgtFilaManagerCloudDispatcher::enqueue_pull()
+void wgtFilaManagerCloudDispatcher::enqueue_pull(bool after_account_change)
 {
-    if (m_pulling) {
+    if (m_pulling && !after_account_change) {
         BOOST_LOG_TRIVIAL(info) << "[CloudDispatcher] enqueue_pull skipped: already pulling";
         return;
     }

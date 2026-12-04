@@ -3729,6 +3729,8 @@ bool GUI_App::on_init_inner()
         m_fila_manager_cloud_client = new wgtFilaManagerCloudClient();
         m_fila_manager_cloud_sync = new wgtFilaManagerCloudSync(m_fila_manager_store, m_fila_manager_cloud_client);
         m_fila_manager_cloud_disp = new wgtFilaManagerCloudDispatcher(m_fila_manager_cloud_sync, m_fila_manager_cloud_client);
+        if (m_agent && m_agent->is_user_login(BBL_CLOUD_PROVIDER))
+            m_fila_manager_cloud_disp->enqueue_pull();
     }
 #endif
 
@@ -5690,6 +5692,15 @@ void GUI_App::request_user_logout(const std::string& provider/* = ORCA_CLOUD_PRO
             GUI::wxGetApp().stop_sync_user_preset();
         }
 
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+        if (provider == BBL_CLOUD_PROVIDER && !m_disable_fila_manager) {
+            if (m_fila_manager_cloud_disp) m_fila_manager_cloud_disp->clear_pending();
+            if (m_fila_manager_cloud_sync) m_fila_manager_cloud_sync->throttle().clear_all();
+            if (m_fila_manager_store) m_fila_manager_store->clear();
+            if (auto* monitor = MonitorPanel::if_built())
+                monitor->notify_filament_session_changed();
+        }
+#endif
         post_logout_to_webview(provider);
     }
 }
@@ -6423,6 +6434,16 @@ void GUI_App::on_user_login_handle(wxCommandEvent &evt)
     if (WebViewPanel* home = WebViewPanel::if_built())
         if (home->cloud_mode_active())
             home->set_cloud_mode(true, cloud_webview_handoff(m_cloud_open_path));
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+    if (provider == BBL_CLOUD_PROVIDER && !m_disable_fila_manager) {
+        if (m_fila_manager_cloud_disp) m_fila_manager_cloud_disp->clear_pending();
+        if (m_fila_manager_store) m_fila_manager_store->clear();
+        if (m_agent->is_user_login(BBL_CLOUD_PROVIDER) && m_fila_manager_cloud_disp)
+            m_fila_manager_cloud_disp->enqueue_pull(true);
+        if (auto* monitor = MonitorPanel::if_built())
+            monitor->notify_filament_session_changed();
+    }
+#endif
 }
 
 

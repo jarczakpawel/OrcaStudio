@@ -249,6 +249,12 @@ void wgtFilaManagerStore::load()
     // local persistence removed — store starts empty, populated by cloud pull after login
 }
 
+void wgtFilaManagerStore::clear()
+{
+    m_spools.clear();
+    m_dirty = false;
+}
+
 void wgtFilaManagerStore::save()
 {
     // local persistence removed
