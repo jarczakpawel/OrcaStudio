@@ -96,13 +96,26 @@ long PrintQueuePanel::selected_index() const
 void PrintQueuePanel::update_actions()
 {
     const long index = selected_index();
-    const bool selected = !m_busy && index >= 0 && static_cast<size_t>(index) < m_items.size();
-    m_refresh->Enable(!m_busy && !m_device_id.empty());
-    m_clean->Enable(!m_busy && !m_device_id.empty());
-    for (auto* button : {m_rename, m_delete, m_up, m_down})
-        button->Enable(selected && !m_device_id.empty());
-    m_extract->Enable(selected && !m_device_id.empty() && m_items[index].plate);
+    const bool selected = !m_busy && !m_preparing_print && index >= 0 && static_cast<size_t>(index) < m_items.size();
+    m_refresh->Enable(!m_busy && !m_preparing_print && !m_device_id.empty());
+    m_clean->Enable(!m_busy && !m_preparing_print && !m_device_id.empty());
     const auto& item = selected ? m_items[index] : Item{};
+    bool may_delete = selected && (item.plate ? item.status != 2 : true);
+    bool may_reorder = selected && (item.plate ? item.status == 1 : true);
+    if (selected && !item.plate) {
+        bool found_plate = false;
+        for (size_t i = static_cast<size_t>(index) + 1; i < m_items.size() && m_items[i].plate; ++i) {
+            found_plate = true;
+            if (m_items[i].status == 2) may_delete = false;
+            if (m_items[i].status != 1) may_reorder = false;
+        }
+        may_reorder = may_reorder && found_plate;
+    }
+    m_rename->Enable(selected && !m_device_id.empty());
+    m_delete->Enable(may_delete && !m_device_id.empty());
+    m_up->Enable(may_reorder && !m_device_id.empty());
+    m_down->Enable(may_reorder && !m_device_id.empty());
+    m_extract->Enable(selected && item.plate && item.status == 1 && !m_device_id.empty());
     m_print->Enable(selected && item.plate && item.available && item.status != 2 && item.status != 3 &&
         item.status >= 0 && !item.model_id.empty() && !item.profile_id.empty() &&
         item.plate_index >= 1 && item.plate_index <= 255 && !item.device_id.empty() &&
@@ -112,7 +125,7 @@ void PrintQueuePanel::update_actions()
 
 void PrintQueuePanel::refresh(std::function<int(std::string&)> task)
 {
-    if (m_busy || m_device_id.empty())
+    if (m_busy || m_preparing_print || m_device_id.empty())
         return;
     m_busy = true;
     update_actions();
@@ -210,7 +223,9 @@ void PrintQueuePanel::update_list(const std::string& response)
             if (plate_id <= 0)
                 continue;
             const std::string title = plate.contains("title") && plate["title"].is_string()
-                ? plate["title"].get<std::string>() : std::string();
+                ? plate["title"].get<std::string>()
+                : plate.contains("plateName") && plate["plateName"].is_string()
+                    ? plate["plateName"].get<std::string>() : std::string();
             const std::string cover = plate.contains("cover") && plate["cover"].is_string()
                 ? plate["cover"].get<std::string>() : std::string();
             const auto as_text = [&plate](const char* key) -> std::string {
@@ -222,13 +237,25 @@ void PrintQueuePanel::update_list(const std::string& response)
                 return {};
             };
             int plate_index = -1;
-            if (plate.contains("plateIndex") && plate["plateIndex"].is_number_integer()) {
-                const auto value = plate["plateIndex"].get<int64_t>();
-                if (value >= 1 && value <= 255) plate_index = static_cast<int>(value);
+            if (const auto it = plate.find("plateIndex"); it != plate.end() && it->is_number_integer()) {
+                if (it->is_number_unsigned()) {
+                    const uint64_t value = it->get<uint64_t>();
+                    if (value >= 1 && value <= 255) plate_index = static_cast<int>(value);
+                } else {
+                    const int64_t value = it->get<int64_t>();
+                    if (value >= 1 && value <= 255) plate_index = static_cast<int>(value);
+                }
             }
-            const int status = plate.contains("status") && plate["status"].is_number_integer() &&
-                plate["status"].get<int64_t>() >= 0 && plate["status"].get<int64_t>() <= 100
-                ? plate["status"].get<int>() : -1;
+            int status = -1;
+            if (const auto it = plate.find("status"); it != plate.end() && it->is_number_integer()) {
+                if (it->is_number_unsigned()) {
+                    const uint64_t value = it->get<uint64_t>();
+                    if (value <= 100) status = static_cast<int>(value);
+                } else {
+                    const int64_t value = it->get<int64_t>();
+                    if (value >= 0 && value <= 100) status = static_cast<int>(value);
+                }
+            }
             const bool available = !plate.contains("available") || plate["available"].is_null() ||
                 (plate["available"].is_boolean() && plate["available"].get<bool>());
             const std::string device_id = as_text("deviceId").empty()
@@ -249,14 +276,22 @@ void PrintQueuePanel::print_selected()
     const long index = selected_index();
     if (!m_print->IsEnabled() || index < 0 || static_cast<size_t>(index) >= m_items.size()) return;
     const auto item = m_items[index];
-    if (item.device_id != m_device_id) return;
+    if (item.device_id != m_device_id || m_preparing_print) return;
+    m_preparing_print = true;
+    update_actions();
     const std::weak_ptr<int> alive = m_alive;
     QueuePrintController::Get().PrepareAndShow({
         std::to_string(item.id), item.model_id, item.profile_id, item.plate_index,
         item.title, item.device_id, item.cover
-    }, [this, alive](int result, const std::string& message) {
-        if (alive.expired() || result == 0) return;
-        wxMessageBox(wxString::FromUTF8(message), _L("Print queue"), wxOK | wxICON_ERROR, this);
+    }, [this, alive, device_id = item.device_id](int result, const std::string& message) {
+        if (alive.expired()) return;
+        m_preparing_print = false;
+        update_actions();
+        if (m_device_id != device_id && !m_device_id.empty()) refresh();
+        if (result != BAMBU_NETWORK_SUCCESS && result != BAMBU_NETWORK_ERR_CANCELED)
+            wxMessageBox(wxString::FromUTF8(message), _L("Print queue"), wxOK | wxICON_ERROR, this);
+    }, [this, alive, device_id = item.device_id] {
+        return !alive.expired() && m_preparing_print && m_device_id == device_id;
     });
 }
 
@@ -279,7 +314,8 @@ void PrintQueuePanel::rename_selected()
 void PrintQueuePanel::delete_selected()
 {
     const long index = selected_index();
-    if (m_busy || index < 0 || static_cast<size_t>(index) >= m_items.size())
+    if (!m_delete->IsEnabled() || m_busy || m_preparing_print ||
+        index < 0 || static_cast<size_t>(index) >= m_items.size())
         return;
     if (wxMessageBox(_L("Delete the selected queue item?"), _L("Print queue"),
                      wxYES_NO | wxICON_WARNING, this) != wxYES)
@@ -294,7 +330,8 @@ void PrintQueuePanel::delete_selected()
 void PrintQueuePanel::extract_selected()
 {
     const long index = selected_index();
-    if (m_busy || index < 0 || static_cast<size_t>(index) >= m_items.size() || !m_items[index].plate)
+    if (!m_extract->IsEnabled() || m_busy || m_preparing_print ||
+        index < 0 || static_cast<size_t>(index) >= m_items.size() || !m_items[index].plate)
         return;
     const Item item = m_items[index];
     if (wxMessageBox(_L("Move this plate into a separate queue project?"), _L("Print queue"),
@@ -319,7 +356,8 @@ void PrintQueuePanel::remove_unavailable()
 void PrintQueuePanel::move_selected(bool up)
 {
     const long index = selected_index();
-    if (m_busy || index < 0 || static_cast<size_t>(index) >= m_items.size())
+    if (!(up ? m_up : m_down)->IsEnabled() || m_busy || m_preparing_print ||
+        index < 0 || static_cast<size_t>(index) >= m_items.size())
         return;
     const auto item = m_items[index];
     const auto same_level = [&item](const Item& other) {

@@ -2056,8 +2056,10 @@ bool SelectMachineDialog::set_queue_print_context(std::shared_ptr<QueuePrintCont
 
 void SelectMachineDialog::set_print_type(PrintFromType type)
 {
-    if (type != PrintFromType::FROM_PRINT_QUEUE)
+    if (type != PrintFromType::FROM_PRINT_QUEUE && m_queue_print_context) {
+        m_required_data_plate_data_list.clear();
         m_queue_print_context.reset();
+    }
     m_print_type = type;
     const bool queue = type == PrintFromType::FROM_PRINT_QUEUE;
     SetTitle(queue ? _L("Print immediately") : _L("Send print job"));
@@ -3698,11 +3700,15 @@ void SelectMachineDialog::on_send_print()
 
     int result = 0;
     if (m_printer_last_select.empty()) {
+        Enable_Send_Button(true);
         return;
     }
 
     DeviceManager* dev = Slic3r::GUI::wxGetApp().getDeviceManager();
-    if (!dev) return;
+    if (!dev) {
+        Enable_Send_Button(true);
+        return;
+    }
 
     MachineObject* obj_ = dev->get_selected_machine();
     if (!obj_ || obj_->get_dev_id() != m_printer_last_select) {
@@ -3719,6 +3725,29 @@ void SelectMachineDialog::on_send_print()
         dialog.ShowModal();
         Enable_Send_Button(true);
         return;
+    }
+
+    if (obj_->printer_agent_id == "bbl" && BMCUSettingsPanel::SplitEnabled()) {
+        size_t used_count = 0;
+        if (m_print_type == PrintFromType::FROM_NORMAL) {
+            auto& plates = m_plater->get_partplate_list();
+            const auto* plate = m_print_plate_idx >= 0 ? plates.get_plate(m_print_plate_idx) : plates.get_curr_plate();
+            used_count = m_print_plate_idx == PLATE_ALL_IDX || !plate ? 0u : plate->get_used_filaments().size();
+        } else if (m_print_type == PrintFromType::FROM_PRINT_QUEUE) {
+            used_count = m_queue_print_context && m_queue_print_context->plate_data
+                ? m_queue_print_context->plate_data->slice_filaments_info.size() : 0u;
+        } else if (m_print_type == PrintFromType::FROM_SDCARD_VIEW &&
+                   m_print_plate_idx >= 0 && static_cast<size_t>(m_print_plate_idx) < m_required_data_plate_data_list.size()) {
+            used_count = m_required_data_plate_data_list[m_print_plate_idx]->slice_filaments_info.size();
+        }
+        if (used_count != 1) {
+            MessageDialog dialog(this,
+                _L("Experimental BMCU-EXT Split Filament can only be used with one filament on one plate. Disable Split or choose a single-filament print."),
+                "BMCU-EXT", wxOK | wxICON_ERROR);
+            dialog.ShowModal();
+            Enable_Send_Button(true);
+            return;
+        }
     }
 
     std::optional<BMCUSettingsPanel::Channel> ext_print_channel;
@@ -3802,8 +3831,7 @@ void SelectMachineDialog::on_send_print()
         }
     }
 
-    if ((m_print_type == PrintFromType::FROM_NORMAL || m_print_type == PrintFromType::FROM_PRINT_QUEUE) &&
-        obj_->printer_agent_id == "bbl" && !BMCUSettingsPanel::AvailableChannels().empty()) {
+    if (obj_->printer_agent_id == "bbl" && !BMCUSettingsPanel::AvailableChannels().empty()) {
         std::string bmcu_error;
         if (!BMCUSettingsPanel::PreparePrint(bmcu_error)) {
             MessageDialog dialog(this, wxString::FromUTF8(bmcu_error),
@@ -4309,8 +4337,22 @@ void SelectMachineDialog::update_user_printer()
     m_printer_box->SetPrinters(m_list);
     if (!m_list.empty())
     {
-        m_printer_last_select = m_list.front()->get_dev_id();
-        m_printer_box->GetPrinterComboBox()->SetSelection(0);
+        size_t selection = 0;
+        if (m_print_type == PrintFromType::FROM_PRINT_QUEUE && m_queue_print_context) {
+            const auto target = std::find_if(m_list.begin(), m_list.end(), [this](const MachineObject* obj) {
+                return obj && obj->get_dev_id() == m_queue_print_context->device_id;
+            });
+            if (target == m_list.end()) {
+                m_printer_last_select.clear();
+                update_select_layout(nullptr);
+                m_printer_box->GetPrinterComboBox()->SetSelection(-1);
+                Enable_Send_Button(false);
+                return;
+            }
+            selection = static_cast<size_t>(std::distance(m_list.begin(), target));
+        }
+        m_printer_last_select = m_list[selection]->get_dev_id();
+        m_printer_box->GetPrinterComboBox()->SetSelection(static_cast<int>(selection));
         wxCommandEvent event(wxEVT_COMBOBOX);
         event.SetEventObject(m_printer_box->GetPrinterComboBox());
         wxPostEvent(m_printer_box->GetPrinterComboBox(), event);

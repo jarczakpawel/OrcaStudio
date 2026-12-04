@@ -738,10 +738,10 @@ QueuePrintController& QueuePrintController::Get()
     return controller;
 }
 
-void QueuePrintController::PrepareAndShow(QueuePrintRequest request, Completion completion)
+void QueuePrintController::PrepareAndShow(QueuePrintRequest request, Completion completion, std::function<bool()> can_show)
 {
     std::weak_ptr<int> alive = m_alive;
-    std::thread([request = std::move(request), completion = std::move(completion), alive]() mutable {
+    std::thread([request = std::move(request), completion = std::move(completion), can_show = std::move(can_show), alive]() mutable {
         std::string response;
         int64_t profile_id = 0;
         if (alive.expired() || !wxTheApp) return;
@@ -814,15 +814,19 @@ void QueuePrintController::PrepareAndShow(QueuePrintRequest request, Completion 
         }
         if (alive.expired() || !wxTheApp) return;
         wxApp* app = wxTheApp;
-        app->CallAfter([context = std::move(context), completion = std::move(completion), error = std::move(error), alive]() mutable {
+        app->CallAfter([context = std::move(context), completion = std::move(completion),
+                        can_show = std::move(can_show), error = std::move(error), alive]() mutable {
             if (alive.expired() || !wxTheApp) return;
+            if (can_show && !can_show()) {
+                if (completion) completion(BAMBU_NETWORK_ERR_CANCELED, "The queue print request is no longer active.");
+                return;
+            }
             if (context) {
-                if (wxGetApp().plater()->show_print_queue_dialog(context, [&completion]() {
+                auto* plater = wxGetApp().plater();
+                if ((!plater || !plater->show_print_queue_dialog(context, [&completion]() {
                     if (completion) completion(BAMBU_NETWORK_SUCCESS, {});
-                })) {
-                } else if (completion) {
+                })) && completion)
                     completion(BAMBU_NETWORK_ERR_INVALID_HANDLE, "Unable to open the queue print dialog.");
-                }
             } else {
                 BOOST_LOG_TRIVIAL(warning) << "Queue print preparation failed: " << error;
                 if (completion) completion(BAMBU_NETWORK_ERR_INVALID_RESULT, error);

@@ -201,6 +201,12 @@ void PrintJob::process_queue_print(Ctl& ctl)
     params.nozzles_info = task_nozzles_info;
     params.print_type = m_print_type;
 
+    LifecycleEventContext start_ctx;
+    start_ctx.name = m_project_name;
+    start_ctx.device_id = m_dev_id;
+    start_ctx.source = "print_queue";
+    fire_lifecycle_event(LifecycleEvent::PrintJobStarted, start_ctx);
+    m_lifecycle_started = true;
     ctl.update_status(20, _u8L("Sending print job through cloud service"));
     const int result = agent->start_print_queue_task(
         {m_queue_print_context->model_id, m_queue_print_context->profile_id, params},
@@ -220,6 +226,7 @@ void PrintJob::process_queue_print(Ctl& ctl)
     }
     if (ctl.was_canceled()) return;
     m_job_finished = true;
+    m_lifecycle_success = true;
     ctl.update_status(100, _u8L("Print queue job sent."));
     auto* evt = new wxCommandEvent(m_print_job_completed_id);
     evt->SetString(m_dev_id);

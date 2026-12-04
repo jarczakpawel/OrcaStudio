@@ -33,6 +33,7 @@ public:
         std::string color;
     };
     static std::vector<Channel> AvailableChannels();
+    static bool SplitEnabled();
     static bool PreparePrint(std::string& error);
     static bool AssignProjectFilament(int tool, int unit, int slot);
     static void SyncProjectFilament(int tool, bool force = false);

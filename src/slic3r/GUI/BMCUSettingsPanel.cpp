@@ -368,14 +368,13 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     layout->Add(editor, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
 
     auto* split_help = new wxStaticText(this, wxID_ANY,
-        wxString::FromUTF8("Split Filament - funkcja eksperymentalna. Zalecana do wydruków z jednym filamentem. "
-            "Gdy BMCU wykryje koniec aktywnej szpuli, spróbuje automatycznie podać filament "
-            "z innego kanału o identycznym typie i kolorze, bez pauzowania druku. "
-            "Po SEND_OUT i osiągnięciu docelowego nacisku bufora przechodzi na ON_USE. "
-            "Przy zmianach kolorów pozostaw Split OFF: stary odcinek filamentu może nie dać się już wycofać. "
-            "LED systemowa BMCU: biały - OFF, żółty - ON, czerwony - brak heartbeat. "
-            "Na początku każdego wydruku wysyłamy ON/OFF dla BMCU A-D. "
-            "Automatyczne przełączanie wymaga zgodnego firmware i weryfikacji fizycznej."));
+        _L("Split Filament is experimental and intended for single-filament prints. "
+           "When the active spool runs out, BMCU tries to feed a spare with the same material and color "
+           "without pausing the printer. It advances from SEND_OUT to ON_USE when the buffer is ready. "
+           "Do not enable it for multicolor prints: remaining filament may no longer be retractable. "
+           "BMCU main-board LED: white - OFF, yellow - ON, red - heartbeat lost. "
+           "Each print sends Split ON or OFF separately to BMCU A-D. "
+           "Automatic switching requires compatible firmware and physical verification."));
     split_help->Wrap(FromDIP(900));
     layout->Add(split_help, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
     m_status = new wxStaticText(this, wxID_ANY, _L("Select a Bambu Lab printer to configure BMCU-EXT."));
@@ -585,6 +584,17 @@ std::vector<BMCUSettingsPanel::Channel> BMCUSettingsPanel::AvailableChannels()
     return result;
 }
 
+bool BMCUSettingsPanel::SplitEnabled()
+{
+    BMCUExtPrinter printer;
+    if (!active_bmcu_ext_printer(printer)) return false;
+    const auto* cfg = wxGetApp().app_config;
+    const std::string section = "bmcu_" + printer.serial;
+    return std::any_of(printer.enabled.begin(), printer.enabled.end(), [&](int unit) {
+        return cfg->get_bool(section, "split_" + std::to_string(unit));
+    });
+}
+
 bool BMCUSettingsPanel::PreparePrint(std::string& error)
 {
     BMCUExtPrinter printer;
@@ -701,6 +711,8 @@ bool BMCUSettingsPanel::PreparePrint(std::string& error)
         }
         if (sent)
             return true;
+        error = "BMCU-EXT: Bambu Network failed to transmit the complete profile and Split flags. Printing was stopped to avoid inconsistent state.";
+        return false;
     }
     bool matched = false;
     Slic3r::Http::get("http://127.0.0.1:18766/api/state")

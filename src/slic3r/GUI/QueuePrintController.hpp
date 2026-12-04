@@ -26,7 +26,7 @@ public:
     using Completion = std::function<void(int, const std::string&)>;
 
     static QueuePrintController& Get();
-    void PrepareAndShow(QueuePrintRequest request, Completion completion = {});
+    void PrepareAndShow(QueuePrintRequest request, Completion completion = {}, std::function<bool()> can_show = {});
 
 private:
     QueuePrintController() = default;

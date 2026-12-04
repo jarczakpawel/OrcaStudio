@@ -1030,7 +1030,7 @@ std::string AppConfig::load(bool read_only)
         // Default for new installs
         if (get(SETTING_CLOUD_PROVIDERS).empty()) {
             // Migrate add bbl cloud if installed_networking is true
-            bool enable_bbl_cloud = get_bool("installed_networking");
+            bool enable_bbl_cloud = get_bool("installed_networking") || get("installed_networking").empty();
             if (enable_bbl_cloud) {
                 // Legacy Bambu-only user: give them both providers
                 set(SETTING_CLOUD_PROVIDERS, "orca;bbl");
