@@ -32884,3 +32884,9 @@ msgstr ""
 
 msgid "Full Retract"
 msgstr ""
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr ""
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr ""

@@ -40181,3 +40181,9 @@ msgstr "Nạp DM"
 
 msgid "Full Retract"
 msgstr "Rút hoàn toàn"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "Đã gửi lệnh tới máy in; chưa có xác nhận từ BMCU."
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "Không thể gửi lệnh BMCU-EXT đã ký."

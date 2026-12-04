@@ -38786,3 +38786,9 @@ msgstr "Загрузка DM"
 
 msgid "Full Retract"
 msgstr "Полная выгрузка"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "Команда отправлена принтеру; подтверждения от BMCU нет."
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "Не удалось отправить подписанную команду BMCU-EXT."

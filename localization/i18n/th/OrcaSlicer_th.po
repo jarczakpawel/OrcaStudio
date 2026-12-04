@@ -39206,3 +39206,9 @@ msgstr "โหลด DM"
 
 msgid "Full Retract"
 msgstr "ดึงกลับทั้งหมด"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "ส่งคำสั่งไปยังเครื่องพิมพ์แล้ว แต่ยังไม่ได้รับการยืนยันจาก BMCU"
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "ไม่สามารถส่งคำสั่ง BMCU-EXT ที่ลงนามแล้วได้"

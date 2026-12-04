@@ -39540,3 +39540,9 @@ msgstr "Càrrega DM"
 
 msgid "Full Retract"
 msgstr "Retracció completa"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "Ordre enviada a la impressora; sense confirmació del BMCU."
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "No s'ha pogut enviar l'ordre BMCU-EXT signada."

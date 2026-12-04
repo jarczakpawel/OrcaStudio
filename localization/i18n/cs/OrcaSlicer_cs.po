@@ -39685,3 +39685,9 @@ msgstr "DM načíst"
 
 msgid "Full Retract"
 msgstr "Úplné vytažení"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "Příkaz odeslán tiskárně; bez potvrzení z BMCU."
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "Nepodařilo se odeslat podepsaný příkaz BMCU-EXT."

@@ -41653,3 +41653,9 @@ msgstr "DM-laddning"
 
 msgid "Full Retract"
 msgstr "Full tillbakadragning"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "Kommandot skickat till skrivaren; ingen bekräftelse från BMCU."
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "Det signerade BMCU-EXT-kommandot kunde inte skickas."

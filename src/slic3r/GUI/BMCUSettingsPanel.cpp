@@ -2276,7 +2276,6 @@ void BMCUSettingsPanel::SendMotionCommand(int opcode)
                  request = std::move(request), lan_mode, alive] {
         std::lock_guard<std::mutex> guard(bmcu_publish_mutex);
         bool sent = false;
-        std::string message;
         if (agent && !request.empty()) {
             const int flags = static_cast<int>(MessageFlag::MSG_SIGN) | static_cast<int>(MessageFlag::MSG_ENCRYPT);
             const int result = lan_mode ? agent->send_message_to_printer(serial, request, 0, flags)
@@ -2308,15 +2307,15 @@ void BMCUSettingsPanel::SendMotionCommand(int opcode)
                     }).perform_sync();
             }
         }
-        message = sent ? "G-code submitted to printer; BMCU acknowledgement unavailable."
-                       : "Unable to submit signed BMCU-EXT G-code.";
-        if (wxTheApp) wxTheApp->CallAfter([this, alive, serial, unit, slot, opcode, message = std::move(message)] {
+        if (wxTheApp) wxTheApp->CallAfter([this, alive, serial, unit, slot, opcode, sent] {
             if (alive.expired() || wxGetApp().is_closing()) return;
             m_sending = false;
             UpdateControls();
             if (serial == m_serial)
                 m_status->SetLabel(wxString::Format("BMCU-EXT-%c / F%d: ", 'A' + unit, slot) +
-                    (opcode == 10 ? _L("DM Load") : _L("Full Retract")) + " - " + wxString::FromUTF8(message));
+                    (opcode == 10 ? _L("DM Load") : _L("Full Retract")) + " - " +
+                    (sent ? _L("Command submitted to printer; BMCU confirmation unavailable.")
+                          : _L("Could not send signed BMCU-EXT command.")));
         });
     }).detach();
 }

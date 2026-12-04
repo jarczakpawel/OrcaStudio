@@ -39409,3 +39409,9 @@ msgstr "DM betöltés"
 
 msgid "Full Retract"
 msgstr "Teljes visszahúzás"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "Parancs elküldve a nyomtatónak; nincs BMCU-visszaigazolás."
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "Az aláírt BMCU-EXT parancs küldése sikertelen."

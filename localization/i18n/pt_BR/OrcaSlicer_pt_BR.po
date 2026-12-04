@@ -37279,3 +37279,9 @@ msgstr "Carregar DM"
 
 msgid "Full Retract"
 msgstr "Retração completa"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "Comando enviado à impressora; sem confirmação do BMCU."
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "Não foi possível enviar o comando BMCU-EXT assinado."

@@ -38430,3 +38430,9 @@ msgstr "Charger DM"
 
 msgid "Full Retract"
 msgstr "Rétraction complète"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "Commande envoyée à l'imprimante ; aucune confirmation du BMCU."
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "Impossible d'envoyer la commande BMCU-EXT signée."

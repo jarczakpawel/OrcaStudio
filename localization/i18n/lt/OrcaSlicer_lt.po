@@ -39246,3 +39246,9 @@ msgstr "DM įkėlimas"
 
 msgid "Full Retract"
 msgstr "Visiškas atitraukimas"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "Komanda išsiųsta spausdintuvui; BMCU patvirtinimo nėra."
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "Nepavyko išsiųsti pasirašytos BMCU-EXT komandos."

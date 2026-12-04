@@ -40626,3 +40626,9 @@ msgstr "DMロード"
 
 msgid "Full Retract"
 msgstr "完全引き戻し"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "コマンドをプリンターに送信しました。BMCUからの確認はありません。"
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "署名付きBMCU-EXTコマンドを送信できませんでした。"

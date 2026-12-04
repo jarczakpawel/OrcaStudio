@@ -39734,3 +39734,9 @@ msgstr "DM 로드"
 
 msgid "Full Retract"
 msgstr "전체 되감기"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "명령을 프린터에 전송했습니다. BMCU 확인은 없습니다."
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "서명된 BMCU-EXT 명령을 전송하지 못했습니다."

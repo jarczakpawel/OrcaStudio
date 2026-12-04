@@ -39307,3 +39307,9 @@ msgstr "DM yükle"
 
 msgid "Full Retract"
 msgstr "Tam geri çekme"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "Komut yazıcıya gönderildi; BMCU onayı yok."
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "İmzalı BMCU-EXT komutu gönderilemedi."

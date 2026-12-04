@@ -38749,3 +38749,9 @@ msgstr "DM kargatu"
 
 msgid "Full Retract"
 msgstr "Erretiratze osoa"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "Komandoa inprimagailura bidali da; BMCUren baieztapenik ez."
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "Ezin izan da BMCU-EXT komando sinatua bidali."

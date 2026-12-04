@@ -40624,3 +40624,9 @@ msgstr "DM 載入"
 
 msgid "Full Retract"
 msgstr "完全回抽"
+
+msgid "Command submitted to printer; BMCU confirmation unavailable."
+msgstr "指令已傳送至印表機；尚無 BMCU 確認。"
+
+msgid "Could not send signed BMCU-EXT command."
+msgstr "無法傳送已簽署的 BMCU-EXT 指令。"
