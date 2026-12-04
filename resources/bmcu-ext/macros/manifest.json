@@ -33,35 +33,35 @@
       "model_id": "C11",
       "model": "P1P",
       "file": "P1P.json",
-      "revision": 1,
+      "revision": 2,
       "status": "experimental",
       "verified": false,
       "phases": {
         "load": "experimental",
-        "cut": "experimental",
+        "cut": "community_verified",
         "unload": "experimental"
       },
-      "sha256": "aebe0e6cfc9ad352fd392e9a0caba213ec074f54ad7aff04e718c26f957a8701"
+      "sha256": "0199fecc24b556529da8b8ab7fb375dbbeb97a36991d31e85a87fa2bf845921b"
     },
     {
       "model_id": "C12",
       "model": "P1S",
       "file": "P1S.json",
-      "revision": 1,
+      "revision": 2,
       "status": "experimental",
       "verified": false,
       "phases": {
         "load": "experimental",
-        "cut": "experimental",
+        "cut": "community_verified",
         "unload": "experimental"
       },
-      "sha256": "6a70cd5414fe812eea256e331cf5686795b96a2e588a63c6074c7e6fdc2821c7"
+      "sha256": "20935c20822e130b9bc102db1ec0283e673db33a702c021f07602c8e1ee48c16"
     },
     {
       "model_id": "BL-P002",
       "model": "X1",
       "file": "X1.json",
-      "revision": 1,
+      "revision": 2,
       "status": "experimental",
       "verified": false,
       "phases": {
@@ -69,13 +69,13 @@
         "cut": "experimental",
         "unload": "experimental"
       },
-      "sha256": "2131ef4bfa06ee82a8ca3a4f905e05f41c97ca6cbc10af82d3c4898c6f33c0e7"
+      "sha256": "874993894002457fa7122f7bfb23194c6aa107d0d0fe44a9b26aeafb365be02e"
     },
     {
       "model_id": "BL-P001",
       "model": "X1 Carbon",
       "file": "X1-Carbon.json",
-      "revision": 1,
+      "revision": 2,
       "status": "experimental",
       "verified": false,
       "phases": {
@@ -83,13 +83,13 @@
         "cut": "experimental",
         "unload": "experimental"
       },
-      "sha256": "235fdfe9431f132ed1be2c088df99dba8579cafa20c0d4fa9c71587a075d1926"
+      "sha256": "82b07a5203f8283d5b5328225fbf68097821d9b5b62037a2d530b5723533ae71"
     },
     {
       "model_id": "C13",
       "model": "X1E",
       "file": "X1E.json",
-      "revision": 1,
+      "revision": 2,
       "status": "experimental",
       "verified": false,
       "phases": {
@@ -97,13 +97,13 @@
         "cut": "experimental",
         "unload": "experimental"
       },
-      "sha256": "236257e869f443df0c271abc7bbdba821b8530fa7abb50b650e11a496a7e889a"
+      "sha256": "485c000a859ba4e2cee7d2c242460cf02234713bf45fc7ccc84146382c14f9da"
     },
     {
       "model_id": "N7",
       "model": "P2S",
       "file": "P2S.json",
-      "revision": 1,
+      "revision": 2,
       "status": "manual_cut",
       "verified": false,
       "phases": {
@@ -111,7 +111,7 @@
         "cut": "manual",
         "unload": "manual"
       },
-      "sha256": "396794d362b4bd60c4a470d43f26b380493ccf0749dbe64767e81814bf9402de"
+      "sha256": "b0d1fac578a0c9074889e3e87f6bbe8f7065c8233425777197dbcfd343d84e1a"
     },
     {
       "model_id": "N9",

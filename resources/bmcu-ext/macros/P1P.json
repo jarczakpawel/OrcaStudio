@@ -2,16 +2,17 @@
   "schema": 1,
   "model_id": "C11",
   "model": "P1P",
-  "revision": 1,
+  "revision": 2,
   "status": "experimental",
   "verified": false,
   "phases": {
     "load": "experimental",
-    "cut": "experimental",
+    "cut": "community_verified",
     "unload": "experimental"
   },
   "source_urls": [
-    "https://github.com/eukatree/Bambu_CustomGCode"
+    "https://github.com/eukatree/Bambu_CustomGCode/blob/main/P1P/change_filament_noAMS_P1P_0.4nozzle_v1.9.5.gcode",
+    "https://github.com/FrankWillionShi/mozhu-ams/blob/master/software/AMSwithESP32/filamentChange.gcode"
   ],
   "load": [
     "G1 X65 Y265 F12000",
@@ -46,5 +47,10 @@
     "{{bmcu_pull_back}}",
     "M400 S{{retract_wait_s}}",
     "{{bmcu_stop}}"
-  ]
+  ],
+  "verification": {
+    "cutter": "community_verified",
+    "full_bmcu_cycle": "untested",
+    "evidence": "P1P no-AMS community cutter and unload; P1-series external AMS project; full BMCU cycle not tested"
+  }
 }

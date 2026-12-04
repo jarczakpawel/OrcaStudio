@@ -2,16 +2,17 @@
   "schema": 1,
   "model_id": "C12",
   "model": "P1S",
-  "revision": 1,
+  "revision": 2,
   "status": "experimental",
   "verified": false,
   "phases": {
     "load": "experimental",
-    "cut": "experimental",
+    "cut": "community_verified",
     "unload": "experimental"
   },
   "source_urls": [
-    "https://github.com/eukatree/Bambu_CustomGCode"
+    "https://gist.github.com/qmcree/66c07b6613bbc5a42960586c3cfa7176",
+    "https://github.com/FrankWillionShi/mozhu-ams/blob/master/software/AMSwithESP32/filamentChange.gcode"
   ],
   "load": [
     "G1 X65 Y265 F12000",
@@ -46,5 +47,10 @@
     "{{bmcu_pull_back}}",
     "M400 S{{retract_wait_s}}",
     "{{bmcu_stop}}"
-  ]
+  ],
+  "verification": {
+    "cutter": "community_verified",
+    "full_bmcu_cycle": "untested",
+    "evidence": "P1S no-AMS cutter published; MOZHU-AMS reports automated P1-series toolchanges; exact P1S+BMCU cycle untested"
+  }
 }

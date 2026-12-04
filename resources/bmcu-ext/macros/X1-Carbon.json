@@ -2,7 +2,7 @@
   "schema": 1,
   "model_id": "BL-P001",
   "model": "X1 Carbon",
-  "revision": 1,
+  "revision": 2,
   "status": "experimental",
   "verified": false,
   "phases": {
@@ -11,7 +11,8 @@
     "unload": "experimental"
   },
   "source_urls": [
-    "https://forum.bambulab.com/t/change-filament-at-specific-layer/28172/15"
+    "https://forum.bambulab.com/t/bambu-lab-x1-specific-g-code/666/18",
+    "https://github.com/bambulab/BambuStudio/blob/master/resources/profiles/BBL/machine/fdm_bbl_3dp_001_common.json"
   ],
   "load": [
     "G1 X65 Y265 F12000",
@@ -46,5 +47,10 @@
     "{{bmcu_pull_back}}",
     "M400 S{{retract_wait_s}}",
     "{{bmcu_stop}}"
-  ]
+  ],
+  "verification": {
+    "cutter": "community_documented",
+    "full_bmcu_cycle": "untested",
+    "evidence": "X1-family cutter code available; no X1 Carbon-specific independent BMCU full-cycle confirmation"
+  }
 }

@@ -2,7 +2,7 @@
   "schema": 1,
   "model_id": "N7",
   "model": "P2S",
-  "revision": 1,
+  "revision": 2,
   "status": "manual_cut",
   "verified": false,
   "phases": {
@@ -11,7 +11,8 @@
     "unload": "manual"
   },
   "source_urls": [
-    "https://github.com/eukatree/Bambu_CustomGCode/issues/27"
+    "https://github.com/eukatree/Bambu_CustomGCode/issues/27",
+    "https://github.com/wcf873455992/TOP-AMS-PRO/blob/main/main/filament.c"
   ],
   "load": [
     "{{bmcu_load}}",
@@ -84,5 +85,10 @@
         "{{bmcu_stop}}"
       ]
     }
+  },
+  "verification": {
+    "cutter": "manual_unverified",
+    "full_bmcu_cycle": "untested",
+    "evidence": "TOP-AMS-PRO calls native T65535 cutter/unload procedure; it does not provide an independent mechanical cutter G-code for BMCU"
   }
 }
