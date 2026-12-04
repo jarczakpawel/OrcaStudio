@@ -838,7 +838,7 @@ normalize_component_cache_dir() {
 
 COMPONENT_CACHE_DIR=$(normalize_component_cache_dir "$COMPONENT_CACHE_DIR")
 
-APP_SUPPORT_DIR="${SLICER_LINUX_RUNTIME_MAC_APP_SUPPORT_DIR:-$HOME/Library/Application Support/BambuStudio_OrcaSlicer/slicer-linux-runtime}"
+APP_SUPPORT_DIR="${SLICER_LINUX_RUNTIME_MAC_APP_SUPPORT_DIR:-$HOME/Library/Application Support/OrcaStudio/slicer-linux-runtime}"
 LOCAL_LIMA_ROOT="$APP_SUPPORT_DIR/lima"
 LOCAL_LIMA_BIN="$LOCAL_LIMA_ROOT/bin"
 RUNTIME_DIR="${SLICER_LINUX_RUNTIME_MAC_RUNTIME_DIR:-$APP_SUPPORT_DIR/runtime}"

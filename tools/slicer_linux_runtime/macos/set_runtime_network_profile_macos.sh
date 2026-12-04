@@ -10,7 +10,7 @@ case "$PROFILE" in
         ;;
 esac
 
-APP_SUPPORT_DIR="$HOME/Library/Application Support/BambuStudio_OrcaSlicer/slicer-linux-runtime"
+APP_SUPPORT_DIR="$HOME/Library/Application Support/OrcaStudio/slicer-linux-runtime"
 mkdir -p "$APP_SUPPORT_DIR"
 printf '%s\n' "$PROFILE" > "$APP_SUPPORT_DIR/network_profile.txt"
 

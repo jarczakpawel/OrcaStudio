@@ -62,7 +62,7 @@ normalize_component_cache_dir() {
 
 COMPONENT_CACHE_DIR=$(normalize_component_cache_dir "$COMPONENT_CACHE_DIR")
 
-APP_SUPPORT_DIR="${SLICER_LINUX_RUNTIME_MAC_APP_SUPPORT_DIR:-$HOME/Library/Application Support/BambuStudio_OrcaSlicer/slicer-linux-runtime}"
+APP_SUPPORT_DIR="${SLICER_LINUX_RUNTIME_MAC_APP_SUPPORT_DIR:-$HOME/Library/Application Support/OrcaStudio/slicer-linux-runtime}"
 RUNTIME_DIR="${SLICER_LINUX_RUNTIME_MAC_RUNTIME_DIR:-$APP_SUPPORT_DIR/runtime}"
 LOG_DIR="$APP_SUPPORT_DIR/logs"
 INSTALL_VERSION="SLICER-LINUX-RUNTIME-MAC-0.34-BAMBU-NETWORK-ROSETTA-SPLITLOCK-V21"

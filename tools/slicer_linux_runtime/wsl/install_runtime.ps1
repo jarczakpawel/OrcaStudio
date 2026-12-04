@@ -268,7 +268,7 @@ function Resolve-ComponentCacheDir([string]$Dir, [string]$Current) {
     }
 
     if (-not $env:APPDATA) { throw 'APPDATA is not available' }
-    return [System.IO.Path]::GetFullPath((Join-Path $env:APPDATA 'BambuStudio_OrcaSlicer\ota\plugins'))
+    return [System.IO.Path]::GetFullPath((Join-Path $env:APPDATA 'OrcaStudio\ota\plugins'))
 }
 
 function Normalize-ComponentCacheDir([string]$Path) {
@@ -443,7 +443,7 @@ if ([string]::IsNullOrWhiteSpace($ComponentDir)) {
     if (-not $env:APPDATA) {
         throw 'APPDATA is not available'
     }
-    $ComponentDir = Join-Path $env:APPDATA 'BambuStudio_OrcaSlicer\plugins'
+    $ComponentDir = Join-Path $env:APPDATA 'OrcaStudio\plugins'
 }
 $ComponentDir = [System.IO.Path]::GetFullPath($ComponentDir)
 

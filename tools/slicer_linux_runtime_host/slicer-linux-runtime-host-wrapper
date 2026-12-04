@@ -17,7 +17,7 @@ app_support_dir() {
     if [ -n "${SLICER_LINUX_RUNTIME_MAC_APP_SUPPORT_DIR:-}" ]; then
         printf '%s\n' "$SLICER_LINUX_RUNTIME_MAC_APP_SUPPORT_DIR"
     else
-        printf '%s\n' "$HOME/Library/Application Support/BambuStudio_OrcaSlicer/slicer-linux-runtime"
+        printf '%s\n' "$HOME/Library/Application Support/OrcaStudio/slicer-linux-runtime"
     fi
 }
 

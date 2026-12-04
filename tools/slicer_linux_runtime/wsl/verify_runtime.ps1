@@ -552,7 +552,7 @@ if ([string]::IsNullOrWhiteSpace($ComponentCacheDir)) {
             }
         }
         if ([string]::IsNullOrWhiteSpace($ComponentCacheDir) -and $env:APPDATA) {
-            $ComponentCacheDir = Join-Path $env:APPDATA 'BambuStudio_OrcaSlicer\ota\plugins'
+            $ComponentCacheDir = Join-Path $env:APPDATA 'OrcaStudio\ota\plugins'
         }
     }
 }

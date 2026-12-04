@@ -106,7 +106,7 @@ std::filesystem::path runtime_dir()
     if (home.empty())
         return {};
 
-    return std::filesystem::path(home) / "Library" / "Application Support" / "BambuStudio_OrcaSlicer" / "slicer-linux-runtime" / "runtime";
+    return std::filesystem::path(home) / "Library" / "Application Support" / "OrcaStudio" / "slicer-linux-runtime" / "runtime";
 }
 
 std::string configured_instance_name(const std::filesystem::path& component_dir)

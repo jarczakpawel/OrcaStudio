@@ -380,7 +380,7 @@ std::filesystem::path configured_component_cache_dir(const std::filesystem::path
     if (!configured_subdir.empty())
         return std::filesystem::path(appdata) / std::filesystem::path(configured_subdir);
 
-    return std::filesystem::path(appdata) / "OrcaSlicer" / "ota" / "plugins";
+    return std::filesystem::path(appdata) / "OrcaStudio" / "ota" / "plugins";
 }
 
 std::string wsl_exe_path()
