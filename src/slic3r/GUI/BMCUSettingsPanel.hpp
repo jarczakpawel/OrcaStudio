@@ -95,6 +95,7 @@ private:
     wxButton* m_macro_save = nullptr;
     wxButton* m_macro_reset = nullptr;
     wxButton* m_macro_preview = nullptr;
+    wxButton* m_macro_catalog = nullptr;
     wxButton* m_macro_p2s = nullptr;
     bool m_loading = false;
     std::array<BMCUExtSlotCard*, 16> m_cards{};

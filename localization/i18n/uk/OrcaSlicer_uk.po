@@ -39760,3 +39760,78 @@ msgstr "Шаблон P2S завантажено, але не збережено.
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "Для цього принтера та блока BMCU активні користувацькі макроси LOAD/UNLOAD. Різання, завантаження головки та вибір сопла залежать від збереженого G-code і не перевіряються автоматично."
+
+msgid "BMCU macro catalog"
+msgstr "Каталог макросів BMCU"
+
+msgid "Verification"
+msgstr "Перевірка"
+
+msgid "Local revision"
+msgstr "Локальна ревізія"
+
+msgid "Online revision"
+msgstr "Онлайн-ревізія"
+
+msgid "Online status"
+msgstr "Онлайн-стан"
+
+msgid "Comparison"
+msgstr "Порівняння"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "Онлайн-перевірка лише порівнює відкритий каталог. Вона не замінює локальний G-code чи власні макроси. Перевірено означає підтверджено на обладнанні, а не просто реалізовано."
+
+msgid "Online catalog not checked."
+msgstr "Онлайн-каталог ще не перевірено."
+
+msgid "Check online"
+msgstr "Перевірити онлайн"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "Локальний каталог макросів відсутній або некоректний."
+
+msgid "Missing"
+msgstr "Відсутній"
+
+msgid "Verified"
+msgstr "Перевірено"
+
+msgid "Experimental"
+msgstr "Експериментально"
+
+msgid "Feeder only"
+msgstr "Лише подавач"
+
+msgid "Unavailable"
+msgstr "Недоступно"
+
+msgid "Unverified"
+msgstr "Не перевірено"
+
+msgid "Not checked"
+msgstr "Не перевірено"
+
+msgid "Manual cut"
+msgstr "Ручне різання"
+
+msgid "Up to date"
+msgstr "Актуально"
+
+msgid "Different"
+msgstr "Відрізняється"
+
+msgid "Checking online catalog..."
+msgstr "Перевірка онлайн-каталогу..."
+
+msgid "Cannot start online catalog check."
+msgstr "Не вдалося розпочати онлайн-перевірку."
+
+msgid "Online comparison complete."
+msgstr "Онлайн-порівняння завершено."
+
+msgid "Online catalog unavailable or invalid."
+msgstr "Онлайн-каталог недоступний або некоректний."
+
+msgid "Printer macro catalog"
+msgstr "Каталог макросів принтерів"

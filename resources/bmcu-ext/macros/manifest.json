@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "models": [
+    {
+      "model_id": "N1",
+      "model": "A1 mini",
+      "file": "A1-mini.json",
+      "revision": 1,
+      "status": "experimental",
+      "verified": false,
+      "phases": {
+        "load": "experimental",
+        "cut": "experimental",
+        "unload": "experimental"
+      },
+      "sha256": "e1da237d5311a5de41635ce195574078c5ccedff580a31cce7728ff63839bc0e"
+    },
+    {
+      "model_id": "N2S",
+      "model": "A1",
+      "file": "A1.json",
+      "revision": 1,
+      "status": "experimental",
+      "verified": false,
+      "phases": {
+        "load": "experimental",
+        "cut": "experimental",
+        "unload": "experimental"
+      },
+      "sha256": "54166278d7b1d8ea2109aee0e022b93d5284731b3e1cb390d51d0d9f3823145a"
+    },
+    {
+      "model_id": "C11",
+      "model": "P1P",
+      "file": "P1P.json",
+      "revision": 1,
+      "status": "experimental",
+      "verified": false,
+      "phases": {
+        "load": "experimental",
+        "cut": "experimental",
+        "unload": "experimental"
+      },
+      "sha256": "aebe0e6cfc9ad352fd392e9a0caba213ec074f54ad7aff04e718c26f957a8701"
+    },
+    {
+      "model_id": "C12",
+      "model": "P1S",
+      "file": "P1S.json",
+      "revision": 1,
+      "status": "experimental",
+      "verified": false,
+      "phases": {
+        "load": "experimental",
+        "cut": "experimental",
+        "unload": "experimental"
+      },
+      "sha256": "6a70cd5414fe812eea256e331cf5686795b96a2e588a63c6074c7e6fdc2821c7"
+    },
+    {
+      "model_id": "BL-P002",
+      "model": "X1",
+      "file": "X1.json",
+      "revision": 1,
+      "status": "experimental",
+      "verified": false,
+      "phases": {
+        "load": "experimental",
+        "cut": "experimental",
+        "unload": "experimental"
+      },
+      "sha256": "2131ef4bfa06ee82a8ca3a4f905e05f41c97ca6cbc10af82d3c4898c6f33c0e7"
+    },
+    {
+      "model_id": "BL-P001",
+      "model": "X1 Carbon",
+      "file": "X1-Carbon.json",
+      "revision": 1,
+      "status": "experimental",
+      "verified": false,
+      "phases": {
+        "load": "experimental",
+        "cut": "experimental",
+        "unload": "experimental"
+      },
+      "sha256": "235fdfe9431f132ed1be2c088df99dba8579cafa20c0d4fa9c71587a075d1926"
+    },
+    {
+      "model_id": "C13",
+      "model": "X1E",
+      "file": "X1E.json",
+      "revision": 1,
+      "status": "experimental",
+      "verified": false,
+      "phases": {
+        "load": "experimental",
+        "cut": "experimental",
+        "unload": "experimental"
+      },
+      "sha256": "236257e869f443df0c271abc7bbdba821b8530fa7abb50b650e11a496a7e889a"
+    },
+    {
+      "model_id": "N7",
+      "model": "P2S",
+      "file": "P2S.json",
+      "revision": 1,
+      "status": "manual_cut",
+      "verified": false,
+      "phases": {
+        "load": "experimental",
+        "cut": "manual",
+        "unload": "manual"
+      },
+      "sha256": "396794d362b4bd60c4a470d43f26b380493ccf0749dbe64767e81814bf9402de"
+    },
+    {
+      "model_id": "N9",
+      "model": "A2L",
+      "file": "A2L.json",
+      "revision": 1,
+      "status": "feeder_only",
+      "verified": false,
+      "phases": {
+        "load": "feeder_only",
+        "cut": "unavailable",
+        "unload": "feeder_only"
+      },
+      "sha256": "3d5f03af00cd4a0fa248eaec733fded21c972c6ed38b1fd0214f902bf706660a"
+    },
+    {
+      "model_id": "O1S",
+      "model": "H2S",
+      "file": "H2S.json",
+      "revision": 1,
+      "status": "feeder_only",
+      "verified": false,
+      "phases": {
+        "load": "feeder_only",
+        "cut": "unavailable",
+        "unload": "feeder_only"
+      },
+      "sha256": "6a04f36fd5861044850adffa91e349756662622bd80f1f7d692959fcb4401b3f"
+    },
+    {
+      "model_id": "O1D",
+      "model": "H2D",
+      "file": "H2D.json",
+      "revision": 1,
+      "status": "feeder_only",
+      "verified": false,
+      "phases": {
+        "load": "feeder_only",
+        "cut": "unavailable",
+        "unload": "feeder_only"
+      },
+      "sha256": "65fdc91b7518ad4e2c5b6cd6d767cb4411665591c3602fed8847f61c41fd9237"
+    },
+    {
+      "model_id": "O1E",
+      "model": "H2D Pro",
+      "file": "H2D-Pro.json",
+      "revision": 1,
+      "status": "feeder_only",
+      "verified": false,
+      "phases": {
+        "load": "feeder_only",
+        "cut": "unavailable",
+        "unload": "feeder_only"
+      },
+      "sha256": "0080d4785d228676e4e08375d96ce09b4d34494310cd770bb0e0184a25ea2afa"
+    },
+    {
+      "model_id": "O1C2",
+      "model": "H2C",
+      "file": "H2C.json",
+      "revision": 1,
+      "status": "feeder_only",
+      "verified": false,
+      "phases": {
+        "load": "feeder_only",
+        "cut": "unavailable",
+        "unload": "feeder_only"
+      },
+      "sha256": "c88121108cabf27a8fddc65785612f237e7f97826c980cad7b80b547b519332e"
+    },
+    {
+      "model_id": "N6",
+      "model": "X2D",
+      "file": "X2D.json",
+      "revision": 1,
+      "status": "feeder_only",
+      "verified": false,
+      "phases": {
+        "load": "feeder_only",
+        "cut": "unavailable",
+        "unload": "feeder_only"
+      },
+      "sha256": "b06f8d5f73ee211d81300088c91927663eae59b7d1a816bba61f78798c9484c7"
+    }
+  ]
+}

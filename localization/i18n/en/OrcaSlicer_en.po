@@ -32813,3 +32813,78 @@ msgstr "P2S template loaded but not saved. UNLOAD pauses only for cutting or rel
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
+
+msgid "BMCU macro catalog"
+msgstr "BMCU macro catalog"
+
+msgid "Verification"
+msgstr "Verification"
+
+msgid "Local revision"
+msgstr "Local revision"
+
+msgid "Online revision"
+msgstr "Online revision"
+
+msgid "Online status"
+msgstr "Online status"
+
+msgid "Comparison"
+msgstr "Comparison"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+
+msgid "Online catalog not checked."
+msgstr "Online catalog not checked."
+
+msgid "Check online"
+msgstr "Check online"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "Local macro catalog is missing or invalid."
+
+msgid "Missing"
+msgstr "Missing"
+
+msgid "Verified"
+msgstr "Verified"
+
+msgid "Experimental"
+msgstr "Experimental"
+
+msgid "Feeder only"
+msgstr "Feeder only"
+
+msgid "Unavailable"
+msgstr "Unavailable"
+
+msgid "Unverified"
+msgstr "Unverified"
+
+msgid "Not checked"
+msgstr "Not checked"
+
+msgid "Manual cut"
+msgstr "Manual cut"
+
+msgid "Up to date"
+msgstr "Up to date"
+
+msgid "Different"
+msgstr "Different"
+
+msgid "Checking online catalog..."
+msgstr "Checking online catalog..."
+
+msgid "Cannot start online catalog check."
+msgstr "Cannot start online catalog check."
+
+msgid "Online comparison complete."
+msgstr "Online comparison complete."
+
+msgid "Online catalog unavailable or invalid."
+msgstr "Online catalog unavailable or invalid."
+
+msgid "Printer macro catalog"
+msgstr "Printer macro catalog"

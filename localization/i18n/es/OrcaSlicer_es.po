@@ -38346,3 +38346,78 @@ msgstr "Plantilla P2S cargada pero no guardada. UNLOAD solo pausa para cortar o 
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "Hay macros LOAD/UNLOAD personalizadas activas para esta impresora y unidad BMCU. El corte, la carga del cabezal y la selección de boquilla dependen del G-code guardado y no se verifican automáticamente."
+
+msgid "BMCU macro catalog"
+msgstr "Catálogo de macros BMCU"
+
+msgid "Verification"
+msgstr "Verificación"
+
+msgid "Local revision"
+msgstr "Revisión local"
+
+msgid "Online revision"
+msgstr "Revisión en línea"
+
+msgid "Online status"
+msgstr "Estado en línea"
+
+msgid "Comparison"
+msgstr "Comparación"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "La comprobación en línea solo compara el catálogo público. No reemplaza el G-code local ni las macros personalizadas. Verificado significa confirmado en hardware, no solo implementado."
+
+msgid "Online catalog not checked."
+msgstr "Catálogo en línea sin comprobar."
+
+msgid "Check online"
+msgstr "Comprobar en línea"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "El catálogo local falta o no es válido."
+
+msgid "Missing"
+msgstr "Falta"
+
+msgid "Verified"
+msgstr "Verificado"
+
+msgid "Experimental"
+msgstr "Experimental"
+
+msgid "Feeder only"
+msgstr "Solo alimentador"
+
+msgid "Unavailable"
+msgstr "No disponible"
+
+msgid "Unverified"
+msgstr "Sin verificar"
+
+msgid "Not checked"
+msgstr "Sin comprobar"
+
+msgid "Manual cut"
+msgstr "Corte manual"
+
+msgid "Up to date"
+msgstr "Actualizado"
+
+msgid "Different"
+msgstr "Diferente"
+
+msgid "Checking online catalog..."
+msgstr "Comprobando catálogo en línea..."
+
+msgid "Cannot start online catalog check."
+msgstr "No se puede iniciar la comprobación en línea."
+
+msgid "Online comparison complete."
+msgstr "Comparación en línea completada."
+
+msgid "Online catalog unavailable or invalid."
+msgstr "Catálogo en línea no disponible o inválido."
+
+msgid "Printer macro catalog"
+msgstr "Catálogo de macros de impresoras"

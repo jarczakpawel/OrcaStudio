@@ -32740,3 +32740,78 @@ msgstr ""
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr ""
+
+msgid "BMCU macro catalog"
+msgstr ""
+
+msgid "Verification"
+msgstr ""
+
+msgid "Local revision"
+msgstr ""
+
+msgid "Online revision"
+msgstr ""
+
+msgid "Online status"
+msgstr ""
+
+msgid "Comparison"
+msgstr ""
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr ""
+
+msgid "Online catalog not checked."
+msgstr ""
+
+msgid "Check online"
+msgstr ""
+
+msgid "Local macro catalog is missing or invalid."
+msgstr ""
+
+msgid "Missing"
+msgstr ""
+
+msgid "Verified"
+msgstr ""
+
+msgid "Experimental"
+msgstr ""
+
+msgid "Feeder only"
+msgstr ""
+
+msgid "Unavailable"
+msgstr ""
+
+msgid "Unverified"
+msgstr ""
+
+msgid "Not checked"
+msgstr ""
+
+msgid "Manual cut"
+msgstr ""
+
+msgid "Up to date"
+msgstr ""
+
+msgid "Different"
+msgstr ""
+
+msgid "Checking online catalog..."
+msgstr ""
+
+msgid "Cannot start online catalog check."
+msgstr ""
+
+msgid "Online comparison complete."
+msgstr ""
+
+msgid "Online catalog unavailable or invalid."
+msgstr ""
+
+msgid "Printer macro catalog"
+msgstr ""

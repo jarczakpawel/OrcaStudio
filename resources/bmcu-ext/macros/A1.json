@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "model_id": "N2S",
+  "model": "A1",
+  "revision": 1,
+  "status": "experimental",
+  "verified": false,
+  "phases": {
+    "load": "experimental",
+    "cut": "experimental",
+    "unload": "experimental"
+  },
+  "source_urls": [
+    "https://github.com/avatorl/bambu-a1-g-code"
+  ],
+  "load": [
+    "G1 X-48.2 F3000",
+    "M104 S{{temperature}}",
+    "M109 S{{temperature}}",
+    "{{bmcu_keepalive}}",
+    "{{bmcu_load}}",
+    "M400 S{{load_wait_s}}",
+    "M83",
+    "G1 E10 F180",
+    "G1 E10 F180",
+    "G1 E10 F180",
+    "M400 S3",
+    "{{bmcu_on_use}}"
+  ],
+  "unload": [
+    "{{bmcu_before_pull_back}}",
+    "G28 X",
+    "G1 X257 F18000",
+    "G1 X283 F400",
+    "G1 X257 F6000",
+    "M400",
+    "G1 X-28.5 F18000",
+    "G1 X-48.2 F3000",
+    "G1 X-28.5 F18000",
+    "G1 X-48.2 F3000",
+    "G1 X-28.5 F18000",
+    "M400",
+    "M83",
+    "G1 E-13.5 F900",
+    "M400",
+    "{{bmcu_pull_back}}",
+    "M400 S{{retract_wait_s}}",
+    "{{bmcu_stop}}"
+  ]
+}

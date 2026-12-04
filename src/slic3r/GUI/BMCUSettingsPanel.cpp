@@ -15,6 +15,7 @@
 #include "slic3r/Utils/bambu_networking.hpp"
 
 #include <nlohmann/json.hpp>
+#include <fstream>
 #include <charconv>
 #include <algorithm>
 #include <utility>
@@ -47,6 +48,8 @@
 #include <wx/filefn.h>
 #include <wx/msgdlg.h>
 #include <wx/dialog.h>
+#include <wx/listctrl.h>
+#include <wx/webrequest.h>
 #include <openssl/evp.h>
 #include <cstdio>
 #include <memory>
@@ -195,7 +198,93 @@ bool bmcu_test_supported_model(const std::string& model_id)
         bmcu_test_corexy(model_id) || bmcu_test_feeder_only(model_id);
 }
 
-std::string bmcu_default_macro(const std::string& model_id, bool load)
+const std::string& bmcu_macro_dir()
+{
+    static const std::string path = Slic3r::resources_dir() + "/bmcu-ext/macros/";
+    return path;
+}
+
+nlohmann::json bmcu_read_json(const std::string& filename)
+{
+    std::ifstream input(bmcu_macro_dir() + filename);
+    return input ? nlohmann::json::parse(input, nullptr, false) : nlohmann::json();
+}
+
+std::string bmcu_json_string(const nlohmann::json& object, const char* field)
+{
+    if (!object.is_object()) return {};
+    const auto item = object.find(field);
+    return item != object.end() && item->is_string() ? item->get<std::string>() : std::string();
+}
+
+int bmcu_json_int(const nlohmann::json& object, const char* field)
+{
+    if (!object.is_object()) return 0;
+    const auto item = object.find(field);
+    return item != object.end() && item->is_number_integer() ? item->get<int>() : 0;
+}
+
+bool bmcu_json_bool(const nlohmann::json& object, const char* field)
+{
+    if (!object.is_object()) return false;
+    const auto item = object.find(field);
+    return item != object.end() && item->is_boolean() && item->get<bool>();
+}
+
+nlohmann::json bmcu_model_profile(const std::string& model_id)
+{
+    const auto manifest = bmcu_read_json("manifest.json");
+    if (!manifest.is_object() || bmcu_json_int(manifest, "schema") != 1 ||
+        !manifest.contains("models") || !manifest["models"].is_array()) return {};
+    for (const auto& model : manifest["models"]) {
+        if (!model.is_object() || bmcu_json_string(model, "model_id") != model_id) continue;
+        const std::string filename = bmcu_json_string(model, "file");
+        if (filename.size() < 6 || filename.substr(filename.size() - 5) != ".json" ||
+            !std::all_of(filename.begin(), filename.end(), [](unsigned char ch) {
+                return std::isalnum(ch) || ch == '-' || ch == '_' || ch == '.';
+            })) return {};
+        auto profile = bmcu_read_json(filename);
+        if (profile.is_object() && bmcu_json_int(profile, "schema") == 1 &&
+            bmcu_json_string(profile, "model_id") == model_id &&
+            profile.contains("load") && profile["load"].is_array() && !profile["load"].empty() &&
+            profile.contains("unload") && profile["unload"].is_array() && !profile["unload"].empty())
+            return profile;
+    }
+    return {};
+}
+
+std::string bmcu_file_sha256(const std::string& filename)
+{
+    if (filename.find('/') != std::string::npos || filename.find('\\') != std::string::npos ||
+        filename.find("..") != std::string::npos) return {};
+    std::ifstream input(bmcu_macro_dir() + filename, std::ios::binary);
+    if (!input) return {};
+    const std::string body((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+    unsigned char digest[EVP_MAX_MD_SIZE];
+    unsigned int length = 0;
+    if (EVP_Digest(body.data(), body.size(), digest, &length, EVP_sha256(), nullptr) != 1 || length != 32)
+        return {};
+    std::string hex;
+    constexpr char digits[] = "0123456789abcdef";
+    for (unsigned i = 0; i < length; ++i) {
+        hex += digits[digest[i] >> 4];
+        hex += digits[digest[i] & 15];
+    }
+    return hex;
+}
+
+std::string bmcu_macro_lines(const nlohmann::json& macro)
+{
+    if (!macro.is_array() || macro.empty()) return {};
+    std::string lines;
+    for (const auto& line : macro) {
+        if (!line.is_string()) return {};
+        lines += line.get<std::string>() + "\n";
+    }
+    return lines;
+}
+
+std::string bmcu_builtin_macro(const std::string& model_id, bool load)
 {
     const bool feeder_only = bmcu_test_feeder_only(model_id);
     const bool corexy = bmcu_test_corexy(model_id);
@@ -224,7 +313,17 @@ std::string bmcu_default_macro(const std::string& model_id, bool load)
         "{{bmcu_pull_back}}\nM400 S{{retract_wait_s}}\n{{bmcu_stop}}\n";
 }
 
-std::string bmcu_p2s_manual_macro(bool load)
+std::string bmcu_default_macro(const std::string& model_id, bool load)
+{
+    const auto profile = bmcu_model_profile(model_id);
+    if (profile.contains(load ? "load" : "unload")) {
+        const auto macro = bmcu_macro_lines(profile[load ? "load" : "unload"]);
+        if (!macro.empty()) return macro;
+    }
+    return bmcu_builtin_macro(model_id, load);
+}
+
+std::string bmcu_p2s_builtin_manual_macro(bool load)
 {
     if (load)
         return "G90\nG28 X\nG1 X55 F21000\nG1 Y255\nG1 Y270 F3000\nM400\n"
@@ -240,6 +339,20 @@ std::string bmcu_p2s_manual_macro(bool load)
     return "G90\nG1 X55 F21000\nG1 Y255\nG1 Y270 F3000\n"
         "{{bmcu_before_pull_back}}\nM400 S3\nM400 U1\n{{bmcu_pull_back}}\n"
         "M400 S{{retract_wait_s}}\n{{bmcu_stop}}\n";
+}
+
+std::string bmcu_p2s_manual_macro(bool load)
+{
+    const auto profile = bmcu_model_profile("N7");
+    if (profile.contains("templates") && profile["templates"].is_object() &&
+        profile["templates"].contains("manual_cut") && profile["templates"]["manual_cut"].is_object()) {
+        const auto& manual = profile["templates"]["manual_cut"];
+        if (manual.contains(load ? "load" : "unload")) {
+            const auto macro = bmcu_macro_lines(manual[load ? "load" : "unload"]);
+            if (!macro.empty()) return macro;
+        }
+    }
+    return bmcu_p2s_builtin_manual_macro(load);
 }
 
 std::string bmcu_saved_macro(const std::string& serial, const std::string& model_id, int unit, bool load)
@@ -503,6 +616,162 @@ private:
     bool m_active = false;
     bool m_selected = false;
     bool m_hover = false;
+};
+
+class BMCUMacroCatalogDialog final : public wxDialog
+{
+public:
+    explicit BMCUMacroCatalogDialog(wxWindow* parent, const std::string& selected_model)
+        : wxDialog(parent, wxID_ANY, _L("BMCU macro catalog"), wxDefaultPosition,
+            parent->FromDIP(wxSize(1110, 540)), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
+          m_local(bmcu_read_json("manifest.json"))
+    {
+        auto* layout = new wxBoxSizer(wxVERTICAL);
+        m_list = new wxListCtrl(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_SINGLE_SEL);
+        const wxString headers[] = {_L("Printer"), "LOAD", "CUT", "UNLOAD", _L("Verification"),
+            _L("Local revision"), _L("Online revision"), _L("Online status"), _L("Comparison")};
+        const int widths[] = {125, 110, 110, 110, 105, 85, 85, 110, 140};
+        for (int col = 0; col < 9; ++col) m_list->InsertColumn(col, headers[col], wxLIST_FORMAT_LEFT, FromDIP(widths[col]));
+        layout->Add(m_list, 1, wxEXPAND | wxBOTTOM, FromDIP(12));
+        auto* note = new wxStaticText(this, wxID_ANY,
+            _L("Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."));
+        note->Wrap(FromDIP(1000));
+        layout->Add(note, 0, wxEXPAND | wxBOTTOM, FromDIP(8));
+        m_status = new wxStaticText(this, wxID_ANY, _L("Online catalog not checked."));
+        layout->Add(m_status, 0, wxEXPAND | wxBOTTOM, FromDIP(12));
+        auto* actions = new wxBoxSizer(wxHORIZONTAL);
+        m_check = new wxButton(this, wxID_ANY, _L("Check online"));
+        actions->Add(m_check, 0, wxRIGHT, FromDIP(10));
+        actions->AddStretchSpacer();
+        actions->Add(new wxButton(this, wxID_OK, _L("Close")));
+        layout->Add(actions, 0, wxEXPAND);
+        SetSizer(layout);
+        layout->SetSizeHints(this);
+        auto refresh = [this, selected_model]() {
+            m_list->DeleteAllItems();
+            if (!m_local.is_object() || !m_local.contains("models") || !m_local["models"].is_array()) {
+                m_status->SetLabel(_L("Local macro catalog is missing or invalid."));
+                return;
+            }
+            for (const auto& entry : m_local["models"]) {
+                if (!entry.is_object()) continue;
+                const std::string id = bmcu_json_string(entry, "model_id");
+                const auto profile = bmcu_model_profile(id);
+                const bool present = profile.is_object() && !profile.empty();
+                const std::string name = bmcu_json_string(entry, "model").empty() ? id : bmcu_json_string(entry, "model");
+                const long row = m_list->InsertItem(m_list->GetItemCount(), wxString::FromUTF8(name));
+                auto phase = [&](const char* key) -> wxString {
+                    if (!present || !profile.contains("phases") || !profile["phases"].is_object())
+                        return _L("Missing");
+                    const std::string state = bmcu_json_string(profile["phases"], key);
+                    if (state == "verified") return _L("Verified");
+                    if (state == "experimental") return _L("Experimental");
+                    if (state == "manual") return _L("Manual");
+                    if (state == "feeder_only") return _L("Feeder only");
+                    return _L("Unavailable");
+                };
+                m_list->SetItem(row, 1, phase("load"));
+                m_list->SetItem(row, 2, phase("cut"));
+                m_list->SetItem(row, 3, phase("unload"));
+                m_list->SetItem(row, 4, present && bmcu_json_bool(profile, "verified") ? _L("Verified") : _L("Unverified"));
+                const int revision = present ? bmcu_json_int(profile, "revision") : 0;
+                const std::string local_hash = bmcu_file_sha256(bmcu_json_string(entry, "file"));
+                m_list->SetItem(row, 5, revision > 0 ? wxString::Format("%d", revision) : _L("Missing"));
+                wxString remote_version = "-";
+                wxString remote_status = "-";
+                wxString comparison = m_checked ? _L("Not available") : _L("Not checked");
+                if (m_checked && m_online.is_object() && m_online.contains("models") && m_online["models"].is_array()) {
+                    for (const auto& remote : m_online["models"]) {
+                        if (!remote.is_object() || bmcu_json_string(remote, "model_id") != id) continue;
+                        const int online_revision = bmcu_json_int(remote, "revision");
+                        remote_version = online_revision > 0 ? wxString::Format("%d", online_revision) : "-";
+                        const std::string state = bmcu_json_string(remote, "status");
+                        remote_status = bmcu_json_bool(remote, "verified") ? _L("Verified") :
+                            state == "experimental" ? _L("Experimental") :
+                            state == "manual_cut" ? _L("Manual cut") :
+                            state == "feeder_only" ? _L("Feeder only") : _L("Unavailable");
+                        comparison = !present ? _L("Missing") :
+                            online_revision > revision ? _L("Update available") :
+                            online_revision == revision && state == bmcu_json_string(profile, "status") &&
+                            bmcu_json_bool(remote, "verified") == bmcu_json_bool(profile, "verified") &&
+                            remote.contains("phases") && remote["phases"] == profile.value("phases", nlohmann::json()) &&
+                            bmcu_json_string(remote, "sha256") == local_hash
+                            ? _L("Up to date") : _L("Different");
+                        break;
+                    }
+                }
+                m_list->SetItem(row, 6, remote_version);
+                m_list->SetItem(row, 7, remote_status);
+                m_list->SetItem(row, 8, comparison);
+                if (id == selected_model) {
+                    m_list->SetItemState(row, wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED,
+                        wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED);
+                    m_list->EnsureVisible(row);
+                }
+            }
+        };
+        refresh();
+        m_check->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+            m_check->Disable();
+            m_status->SetLabel(_L("Checking online catalog..."));
+            m_request = wxWebSession::GetDefault().CreateRequest(this,
+                "https://raw.githubusercontent.com/jarczakpawel/OrcaStudio/main/resources/bmcu-ext/macros/manifest.json");
+            if (m_request.IsOk()) m_request.Start();
+            else {
+                m_check->Enable();
+                m_status->SetLabel(_L("Cannot start online catalog check."));
+            }
+        });
+        Bind(wxEVT_WEBREQUEST_STATE, [this, refresh](wxWebRequestEvent& event) {
+            switch (event.GetState()) {
+            case wxWebRequest::State_Completed: {
+                std::string body;
+                auto* stream = event.GetResponse().GetStream();
+                char buffer[4096];
+                while (stream && stream->CanRead() && body.size() < 262144) {
+                    stream->Read(buffer, sizeof(buffer));
+                    const size_t count = stream->LastRead();
+                    if (!count) break;
+                    body.append(buffer, count);
+                }
+                auto online = nlohmann::json::parse(body, nullptr, false);
+                if (event.GetResponse().GetStatus() == 200 && online.is_object() &&
+                    bmcu_json_int(online, "schema") == 1 && online.contains("models") && online["models"].is_array()) {
+                    m_online = std::move(online);
+                    m_checked = true;
+                    m_status->SetLabel(_L("Online comparison complete."));
+                    refresh();
+                } else {
+                    m_status->SetLabel(_L("Online catalog unavailable or invalid."));
+                }
+                m_check->Enable();
+                break;
+            }
+            case wxWebRequest::State_Failed:
+            case wxWebRequest::State_Unauthorized:
+            case wxWebRequest::State_Cancelled:
+                m_status->SetLabel(_L("Online catalog unavailable or invalid."));
+                m_check->Enable();
+                break;
+            default: break;
+            }
+        });
+        CentreOnParent();
+    }
+
+    ~BMCUMacroCatalogDialog() override
+    {
+        if (m_request.IsOk()) m_request.Cancel();
+    }
+
+private:
+    nlohmann::json m_local;
+    nlohmann::json m_online;
+    bool m_checked = false;
+    wxListCtrl* m_list = nullptr;
+    wxStaticText* m_status = nullptr;
+    wxButton* m_check = nullptr;
+    wxWebRequest m_request;
 };
 
 BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL | wxBORDER_NONE)
@@ -814,11 +1083,13 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     m_macro_save = new wxButton(m_advanced_panel, wxID_ANY, _L("Save macros"));
     m_macro_reset = new wxButton(m_advanced_panel, wxID_ANY, _L("Restore default macros"));
     m_macro_preview = new wxButton(m_advanced_panel, wxID_ANY, _L("Preview default macros"));
+    m_macro_catalog = new wxButton(m_advanced_panel, wxID_ANY, _L("Printer macro catalog"));
     m_macro_p2s = new wxButton(m_advanced_panel, wxID_ANY, _L("P2S - BMCU unload with manual cut"));
     m_macro_p2s->Hide();
     macro_buttons->Add(m_macro_save, 0, wxRIGHT, FromDIP(10));
     macro_buttons->Add(m_macro_reset, 0, wxRIGHT, FromDIP(10));
     macro_buttons->Add(m_macro_preview, 0, wxRIGHT, FromDIP(10));
+    macro_buttons->Add(m_macro_catalog, 0, wxRIGHT, FromDIP(10));
     macro_buttons->Add(m_macro_p2s);
     advanced->Add(macro_buttons, 0, wxBOTTOM, FromDIP(10));
     m_advanced_panel->SetSizer(advanced);
@@ -833,6 +1104,12 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
         m_macro_load->ChangeValue(wxString::FromUTF8(bmcu_p2s_manual_macro(true)));
         m_macro_unload->ChangeValue(wxString::FromUTF8(bmcu_p2s_manual_macro(false)));
         m_status->SetLabel(_L("P2S template loaded but not saved. UNLOAD pauses only for cutting or releasing filament at the toolhead; BMCU performs the retraction without manual pulling."));
+    });
+    m_macro_catalog->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        auto* manager = wxGetApp().getDeviceManager();
+        const auto* device = manager ? manager->get_selected_machine() : nullptr;
+        const std::string model_id = device && device->get_dev_id() == m_serial ? device->printer_type : "";
+        BMCUMacroCatalogDialog(this, model_id).ShowModal();
     });
     m_macro_preview->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         const int unit = m_test_unit->GetSelection();
@@ -1246,6 +1523,7 @@ void BMCUSettingsPanel::UpdateTestControls()
     m_macro_save->Enable(editable);
     m_macro_reset->Enable(editable);
     m_macro_preview->Enable(editable);
+    m_macro_catalog->Enable(true);
     m_macro_p2s->Enable(editable);
     const bool p2s = device && device->get_dev_id() == m_serial && device->printer_type == "N7";
     if (m_macro_p2s->IsShown() != p2s) {

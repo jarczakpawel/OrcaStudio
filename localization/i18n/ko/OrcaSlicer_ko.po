@@ -39590,3 +39590,78 @@ msgstr "P2S 템플릿을 불러왔지만 저장하지 않았습니다. UNLOAD는
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "이 프린터 및 BMCU 장치에는 사용자 정의 LOAD/UNLOAD 매크로가 적용됩니다. 절단, 헤드 로딩 및 노즐 선택은 저장된 G-code에 따라 달라지며 자동 검증되지 않습니다."
+
+msgid "BMCU macro catalog"
+msgstr "BMCU 매크로 카탈로그"
+
+msgid "Verification"
+msgstr "검증"
+
+msgid "Local revision"
+msgstr "로컬 리비전"
+
+msgid "Online revision"
+msgstr "온라인 리비전"
+
+msgid "Online status"
+msgstr "온라인 상태"
+
+msgid "Comparison"
+msgstr "비교"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "온라인 확인은 공개 카탈로그만 비교합니다. 로컬 G-code 또는 사용자 정의 매크로를 변경하지 않습니다. 검증됨은 단순히 구현된 것이 아니라 실제 하드웨어에서 확인되었음을 뜻합니다."
+
+msgid "Online catalog not checked."
+msgstr "온라인 카탈로그를 확인하지 않았습니다."
+
+msgid "Check online"
+msgstr "온라인 확인"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "로컬 매크로 카탈로그가 없거나 올바르지 않습니다."
+
+msgid "Missing"
+msgstr "없음"
+
+msgid "Verified"
+msgstr "검증됨"
+
+msgid "Experimental"
+msgstr "실험적"
+
+msgid "Feeder only"
+msgstr "피더만"
+
+msgid "Unavailable"
+msgstr "사용 불가"
+
+msgid "Unverified"
+msgstr "미검증"
+
+msgid "Not checked"
+msgstr "확인 안 됨"
+
+msgid "Manual cut"
+msgstr "수동 절단"
+
+msgid "Up to date"
+msgstr "최신"
+
+msgid "Different"
+msgstr "차이 있음"
+
+msgid "Checking online catalog..."
+msgstr "온라인 카탈로그 확인 중..."
+
+msgid "Cannot start online catalog check."
+msgstr "온라인 확인을 시작할 수 없습니다."
+
+msgid "Online comparison complete."
+msgstr "온라인 비교가 완료되었습니다."
+
+msgid "Online catalog unavailable or invalid."
+msgstr "온라인 카탈로그를 사용할 수 없거나 형식이 잘못되었습니다."
+
+msgid "Printer macro catalog"
+msgstr "프린터 매크로 카탈로그"

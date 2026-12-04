@@ -39062,3 +39062,78 @@ msgstr "โหลดแม่แบบ P2S แล้ว แต่ยังไม
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "มีการใช้มาโคร LOAD/UNLOAD แบบกำหนดเองสำหรับเครื่องพิมพ์และหน่วย BMCU นี้ การตัดเส้นพลาสติก การโหลดหัวพิมพ์ และการเลือกหัวฉีดขึ้นอยู่กับ G-code ที่บันทึกไว้ และไม่มีการตรวจสอบโดยอัตโนมัติ"
+
+msgid "BMCU macro catalog"
+msgstr "แค็ตตาล็อกมาโคร BMCU"
+
+msgid "Verification"
+msgstr "การยืนยัน"
+
+msgid "Local revision"
+msgstr "รุ่นแก้ไขในเครื่อง"
+
+msgid "Online revision"
+msgstr "รุ่นแก้ไขออนไลน์"
+
+msgid "Online status"
+msgstr "สถานะออนไลน์"
+
+msgid "Comparison"
+msgstr "เปรียบเทียบ"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "การตรวจสอบออนไลน์เปรียบเทียบเฉพาะแค็ตตาล็อกสาธารณะ ไม่แทนที่ G-code ในเครื่องหรือมาโครที่กำหนดเอง ยืนยันแล้วหมายถึงทดสอบกับฮาร์ดแวร์จริง ไม่ใช่เพียงมีโค้ดรองรับ"
+
+msgid "Online catalog not checked."
+msgstr "ยังไม่ได้ตรวจสอบแค็ตตาล็อกออนไลน์"
+
+msgid "Check online"
+msgstr "ตรวจสอบออนไลน์"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "ไม่มีแค็ตตาล็อกมาโครในเครื่องหรือรูปแบบไม่ถูกต้อง"
+
+msgid "Missing"
+msgstr "ไม่มี"
+
+msgid "Verified"
+msgstr "ยืนยันแล้ว"
+
+msgid "Experimental"
+msgstr "ทดลอง"
+
+msgid "Feeder only"
+msgstr "เฉพาะตัวป้อน"
+
+msgid "Unavailable"
+msgstr "ใช้งานไม่ได้"
+
+msgid "Unverified"
+msgstr "ยังไม่ยืนยัน"
+
+msgid "Not checked"
+msgstr "ยังไม่ตรวจสอบ"
+
+msgid "Manual cut"
+msgstr "ตัดด้วยมือ"
+
+msgid "Up to date"
+msgstr "เป็นปัจจุบัน"
+
+msgid "Different"
+msgstr "แตกต่าง"
+
+msgid "Checking online catalog..."
+msgstr "กำลังตรวจสอบแค็ตตาล็อกออนไลน์..."
+
+msgid "Cannot start online catalog check."
+msgstr "ไม่สามารถเริ่มตรวจสอบออนไลน์ได้"
+
+msgid "Online comparison complete."
+msgstr "เปรียบเทียบออนไลน์เสร็จแล้ว"
+
+msgid "Online catalog unavailable or invalid."
+msgstr "แค็ตตาล็อกออนไลน์ไม่พร้อมใช้งานหรือไม่ถูกต้อง"
+
+msgid "Printer macro catalog"
+msgstr "แค็ตตาล็อกมาโครเครื่องพิมพ์"

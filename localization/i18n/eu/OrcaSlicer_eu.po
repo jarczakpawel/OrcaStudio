@@ -38605,3 +38605,78 @@ msgstr "P2S txantiloia kargatu da, baina ez da gorde. UNLOAD pausatzen da harizp
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "LOAD/UNLOAD makro pertsonalizatuak aktibo daude inprimagailu eta BMCU unitate honetarako. Harizpiaren mozketa, buruaren karga eta pitaren hautaketa gordetako G-codearen araberakoak dira, eta ez dira automatikoki egiaztatzen."
+
+msgid "BMCU macro catalog"
+msgstr "BMCU makroen katalogoa"
+
+msgid "Verification"
+msgstr "Egiaztapena"
+
+msgid "Local revision"
+msgstr "Tokiko berrikuspena"
+
+msgid "Online revision"
+msgstr "Lineako berrikuspena"
+
+msgid "Online status"
+msgstr "Lineako egoera"
+
+msgid "Comparison"
+msgstr "Konparazioa"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "Lineako egiaztapenak katalogo publikoa soilik alderatzen du. Ez du tokiko G-codea edo makro pertsonalizatuak ordezkatzen. Egiaztatua hardwarean baieztatua da, ez soilik inplementatua."
+
+msgid "Online catalog not checked."
+msgstr "Lineako katalogoa ez da egiaztatu."
+
+msgid "Check online"
+msgstr "Egiaztatu linean"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "Tokiko makro-katalogoa falta da edo baliogabea da."
+
+msgid "Missing"
+msgstr "Falta da"
+
+msgid "Verified"
+msgstr "Egiaztatua"
+
+msgid "Experimental"
+msgstr "Esperimentala"
+
+msgid "Feeder only"
+msgstr "Elikagailua soilik"
+
+msgid "Unavailable"
+msgstr "Ez dago erabilgarri"
+
+msgid "Unverified"
+msgstr "Egiaztatu gabe"
+
+msgid "Not checked"
+msgstr "Egiaztatu gabe"
+
+msgid "Manual cut"
+msgstr "Eskuzko ebaketa"
+
+msgid "Up to date"
+msgstr "Eguneratuta"
+
+msgid "Different"
+msgstr "Desberdina"
+
+msgid "Checking online catalog..."
+msgstr "Lineako katalogoa egiaztatzen..."
+
+msgid "Cannot start online catalog check."
+msgstr "Ezin da lineako egiaztapena hasi."
+
+msgid "Online comparison complete."
+msgstr "Lineako konparazioa amaitu da."
+
+msgid "Online catalog unavailable or invalid."
+msgstr "Lineako katalogoa ez dago erabilgarri edo baliogabea da."
+
+msgid "Printer macro catalog"
+msgstr "Inprimagailuen makroen katalogoa"

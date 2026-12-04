@@ -39102,3 +39102,78 @@ msgstr "P2S šablonas įkeltas, bet neišsaugotas. UNLOAD pristabdo tik filament
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "Šiam spausdintuvui ir BMCU įrenginiui aktyvios pasirinktinės LOAD/UNLOAD makrokomandos. Filamento pjovimas, galvutės įkrovimas ir purkštuko parinkimas priklauso nuo išsaugoto G-code ir automatiškai netikrinami."
+
+msgid "BMCU macro catalog"
+msgstr "BMCU makrokomandų katalogas"
+
+msgid "Verification"
+msgstr "Patvirtinimas"
+
+msgid "Local revision"
+msgstr "Vietinė versija"
+
+msgid "Online revision"
+msgstr "Internetinė versija"
+
+msgid "Online status"
+msgstr "Būsena internete"
+
+msgid "Comparison"
+msgstr "Palyginimas"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "Tikrinimas internetu tik palygina viešą katalogą. Vietinis G-code ir pasirinktinės makrokomandos nekeičiami. Patvirtinta reiškia išbandyta aparatinėje įrangoje, o ne vien įdiegta."
+
+msgid "Online catalog not checked."
+msgstr "Internetinis katalogas netikrintas."
+
+msgid "Check online"
+msgstr "Tikrinti internetu"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "Trūksta vietinio katalogo arba jis netinkamas."
+
+msgid "Missing"
+msgstr "Trūksta"
+
+msgid "Verified"
+msgstr "Patvirtinta"
+
+msgid "Experimental"
+msgstr "Eksperimentinė"
+
+msgid "Feeder only"
+msgstr "Tik padaviklis"
+
+msgid "Unavailable"
+msgstr "Nepasiekiama"
+
+msgid "Unverified"
+msgstr "Nepatvirtinta"
+
+msgid "Not checked"
+msgstr "Netikrinta"
+
+msgid "Manual cut"
+msgstr "Rankinis pjovimas"
+
+msgid "Up to date"
+msgstr "Naujausia"
+
+msgid "Different"
+msgstr "Skiriasi"
+
+msgid "Checking online catalog..."
+msgstr "Tikrinamas internetinis katalogas..."
+
+msgid "Cannot start online catalog check."
+msgstr "Nepavyko pradėti tikrinimo internetu."
+
+msgid "Online comparison complete."
+msgstr "Palyginimas internetu baigtas."
+
+msgid "Online catalog unavailable or invalid."
+msgstr "Internetinis katalogas nepasiekiamas arba netinkamas."
+
+msgid "Printer macro catalog"
+msgstr "Spausdintuvų makrokomandų katalogas"

@@ -39163,3 +39163,78 @@ msgstr "P2S şablonu yüklendi ancak kaydedilmedi. UNLOAD yalnızca filamentin b
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "Bu yazıcı ve BMCU ünitesi için özel LOAD/UNLOAD makroları etkin. Filament kesimi, baskı kafasına yükleme ve nozul seçimi kaydedilen G-code'a bağlıdır ve otomatik olarak doğrulanmaz."
+
+msgid "BMCU macro catalog"
+msgstr "BMCU makro kataloğu"
+
+msgid "Verification"
+msgstr "Doğrulama"
+
+msgid "Local revision"
+msgstr "Yerel revizyon"
+
+msgid "Online revision"
+msgstr "Çevrimiçi revizyon"
+
+msgid "Online status"
+msgstr "Çevrimiçi durum"
+
+msgid "Comparison"
+msgstr "Karşılaştırma"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "Çevrimiçi kontrol yalnızca genel kataloğu karşılaştırır. Yerel G-code veya özel makroları değiştirmez. Doğrulandı, yalnızca uygulanmış değil donanımda onaylanmış demektir."
+
+msgid "Online catalog not checked."
+msgstr "Çevrimiçi katalog kontrol edilmedi."
+
+msgid "Check online"
+msgstr "Çevrimiçi kontrol et"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "Yerel makro kataloğu eksik veya geçersiz."
+
+msgid "Missing"
+msgstr "Eksik"
+
+msgid "Verified"
+msgstr "Doğrulandı"
+
+msgid "Experimental"
+msgstr "Deneysel"
+
+msgid "Feeder only"
+msgstr "Yalnızca besleyici"
+
+msgid "Unavailable"
+msgstr "Kullanılamıyor"
+
+msgid "Unverified"
+msgstr "Doğrulanmadı"
+
+msgid "Not checked"
+msgstr "Kontrol edilmedi"
+
+msgid "Manual cut"
+msgstr "Elle kesim"
+
+msgid "Up to date"
+msgstr "Güncel"
+
+msgid "Different"
+msgstr "Farklı"
+
+msgid "Checking online catalog..."
+msgstr "Çevrimiçi katalog kontrol ediliyor..."
+
+msgid "Cannot start online catalog check."
+msgstr "Çevrimiçi kontrol başlatılamıyor."
+
+msgid "Online comparison complete."
+msgstr "Çevrimiçi karşılaştırma tamamlandı."
+
+msgid "Online catalog unavailable or invalid."
+msgstr "Çevrimiçi katalog kullanılamıyor veya geçersiz."
+
+msgid "Printer macro catalog"
+msgstr "Yazıcı makro kataloğu"

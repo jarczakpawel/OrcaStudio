@@ -39541,3 +39541,78 @@ msgstr "Šablona P2S byla načtena, ale neuložena. UNLOAD pozastaví pouze kvů
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "Pro tuto tiskárnu a jednotku BMCU jsou aktivní vlastní makra LOAD/UNLOAD. Řezání filamentu, zavádění do hlavy a výběr trysky závisí na uloženém G-code a nejsou automaticky ověřovány."
+
+msgid "BMCU macro catalog"
+msgstr "Katalog maker BMCU"
+
+msgid "Verification"
+msgstr "Ověření"
+
+msgid "Local revision"
+msgstr "Místní revize"
+
+msgid "Online revision"
+msgstr "Online revize"
+
+msgid "Online status"
+msgstr "Online stav"
+
+msgid "Comparison"
+msgstr "Porovnání"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "Online kontrola pouze porovnává veřejný katalog. Nenahrazuje místní G-code ani vlastní makra. Ověřeno znamená potvrzení na hardwaru, ne pouze implementaci."
+
+msgid "Online catalog not checked."
+msgstr "Online katalog nebyl zkontrolován."
+
+msgid "Check online"
+msgstr "Zkontrolovat online"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "Místní katalog maker chybí nebo je neplatný."
+
+msgid "Missing"
+msgstr "Chybí"
+
+msgid "Verified"
+msgstr "Ověřeno"
+
+msgid "Experimental"
+msgstr "Experimentální"
+
+msgid "Feeder only"
+msgstr "Pouze podavač"
+
+msgid "Unavailable"
+msgstr "Nedostupné"
+
+msgid "Unverified"
+msgstr "Neověřeno"
+
+msgid "Not checked"
+msgstr "Nekontrolováno"
+
+msgid "Manual cut"
+msgstr "Ruční řez"
+
+msgid "Up to date"
+msgstr "Aktuální"
+
+msgid "Different"
+msgstr "Odlišné"
+
+msgid "Checking online catalog..."
+msgstr "Kontroluji online katalog..."
+
+msgid "Cannot start online catalog check."
+msgstr "Nelze zahájit online kontrolu."
+
+msgid "Online comparison complete."
+msgstr "Online porovnání dokončeno."
+
+msgid "Online catalog unavailable or invalid."
+msgstr "Online katalog není dostupný nebo je neplatný."
+
+msgid "Printer macro catalog"
+msgstr "Katalog maker tiskáren"

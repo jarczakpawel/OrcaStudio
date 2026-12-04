@@ -38848,3 +38848,78 @@ msgstr "P2S-Vorlage geladen, aber nicht gespeichert. UNLOAD pausiert nur zum Sch
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "Für diesen Drucker und diese BMCU-Einheit sind eigene LOAD/UNLOAD-Makros aktiv. Filamentschnitt, Laden des Druckkopfs und Düsenauswahl hängen vom gespeicherten G-Code ab und werden nicht automatisch geprüft."
+
+msgid "BMCU macro catalog"
+msgstr "BMCU-Makrokatalog"
+
+msgid "Verification"
+msgstr "Verifizierung"
+
+msgid "Local revision"
+msgstr "Lokale Revision"
+
+msgid "Online revision"
+msgstr "Online-Revision"
+
+msgid "Online status"
+msgstr "Online-Status"
+
+msgid "Comparison"
+msgstr "Vergleich"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "Die Online-Prüfung vergleicht nur den öffentlichen Katalog. Sie ersetzt weder lokalen G-Code noch eigene Makros. Verifiziert bedeutet auf Hardware bestätigt, nicht nur implementiert."
+
+msgid "Online catalog not checked."
+msgstr "Online-Katalog nicht geprüft."
+
+msgid "Check online"
+msgstr "Online prüfen"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "Lokaler Makrokatalog fehlt oder ist ungültig."
+
+msgid "Missing"
+msgstr "Fehlt"
+
+msgid "Verified"
+msgstr "Verifiziert"
+
+msgid "Experimental"
+msgstr "Experimentell"
+
+msgid "Feeder only"
+msgstr "Nur Zuführung"
+
+msgid "Unavailable"
+msgstr "Nicht verfügbar"
+
+msgid "Unverified"
+msgstr "Nicht verifiziert"
+
+msgid "Not checked"
+msgstr "Nicht geprüft"
+
+msgid "Manual cut"
+msgstr "Manueller Schnitt"
+
+msgid "Up to date"
+msgstr "Aktuell"
+
+msgid "Different"
+msgstr "Abweichend"
+
+msgid "Checking online catalog..."
+msgstr "Online-Katalog wird geprüft..."
+
+msgid "Cannot start online catalog check."
+msgstr "Online-Prüfung kann nicht gestartet werden."
+
+msgid "Online comparison complete."
+msgstr "Online-Vergleich abgeschlossen."
+
+msgid "Online catalog unavailable or invalid."
+msgstr "Online-Katalog nicht verfügbar oder ungültig."
+
+msgid "Printer macro catalog"
+msgstr "Drucker-Makrokatalog"

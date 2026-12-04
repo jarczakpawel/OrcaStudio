@@ -40037,3 +40037,78 @@ msgstr "Đã tải mẫu P2S nhưng chưa lưu. UNLOAD chỉ tạm dừng để 
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "Macro LOAD/UNLOAD tùy chỉnh đang hoạt động cho máy in và bộ BMCU này. Việc cắt, nạp đầu in và chọn đầu phun phụ thuộc vào G-code đã lưu và không được xác minh tự động."
+
+msgid "BMCU macro catalog"
+msgstr "Danh mục macro BMCU"
+
+msgid "Verification"
+msgstr "Xác minh"
+
+msgid "Local revision"
+msgstr "Phiên bản cục bộ"
+
+msgid "Online revision"
+msgstr "Phiên bản trực tuyến"
+
+msgid "Online status"
+msgstr "Trạng thái trực tuyến"
+
+msgid "Comparison"
+msgstr "So sánh"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "Kiểm tra trực tuyến chỉ so sánh danh mục công khai. Không thay thế G-code cục bộ hoặc macro tùy chỉnh. Đã xác minh nghĩa là đã được kiểm chứng trên phần cứng, không chỉ có mã thực hiện."
+
+msgid "Online catalog not checked."
+msgstr "Chưa kiểm tra danh mục trực tuyến."
+
+msgid "Check online"
+msgstr "Kiểm tra trực tuyến"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "Thiếu danh mục macro cục bộ hoặc dữ liệu không hợp lệ."
+
+msgid "Missing"
+msgstr "Thiếu"
+
+msgid "Verified"
+msgstr "Đã xác minh"
+
+msgid "Experimental"
+msgstr "Thử nghiệm"
+
+msgid "Feeder only"
+msgstr "Chỉ bộ cấp liệu"
+
+msgid "Unavailable"
+msgstr "Không khả dụng"
+
+msgid "Unverified"
+msgstr "Chưa xác minh"
+
+msgid "Not checked"
+msgstr "Chưa kiểm tra"
+
+msgid "Manual cut"
+msgstr "Cắt thủ công"
+
+msgid "Up to date"
+msgstr "Đã cập nhật"
+
+msgid "Different"
+msgstr "Khác nhau"
+
+msgid "Checking online catalog..."
+msgstr "Đang kiểm tra danh mục trực tuyến..."
+
+msgid "Cannot start online catalog check."
+msgstr "Không thể bắt đầu kiểm tra trực tuyến."
+
+msgid "Online comparison complete."
+msgstr "Đã hoàn tất so sánh trực tuyến."
+
+msgid "Online catalog unavailable or invalid."
+msgstr "Danh mục trực tuyến không có hoặc không hợp lệ."
+
+msgid "Printer macro catalog"
+msgstr "Danh mục macro máy in"

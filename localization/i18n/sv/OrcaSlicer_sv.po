@@ -41509,3 +41509,78 @@ msgstr "P2S-mallen har laddats men inte sparats. UNLOAD pausar bara för att kli
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "Egna LOAD/UNLOAD-makron används för den här skrivaren och BMCU-enheten. Filamentklippning, laddning av skrivhuvudet och munstycksval beror på sparad G-kod och verifieras inte automatiskt."
+
+msgid "BMCU macro catalog"
+msgstr "BMCU-makrokatalog"
+
+msgid "Verification"
+msgstr "Verifiering"
+
+msgid "Local revision"
+msgstr "Lokal revision"
+
+msgid "Online revision"
+msgstr "Onlinerevision"
+
+msgid "Online status"
+msgstr "Onlinestatus"
+
+msgid "Comparison"
+msgstr "Jämförelse"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "Onlinekontrollen jämför endast den offentliga katalogen. Den ersätter inte lokal G-kod eller egna makron. Verifierad betyder bekräftad på hårdvara, inte bara implementerad."
+
+msgid "Online catalog not checked."
+msgstr "Onlinekatalogen har inte kontrollerats."
+
+msgid "Check online"
+msgstr "Kontrollera online"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "Lokal makrokatalog saknas eller är ogiltig."
+
+msgid "Missing"
+msgstr "Saknas"
+
+msgid "Verified"
+msgstr "Verifierad"
+
+msgid "Experimental"
+msgstr "Experimentell"
+
+msgid "Feeder only"
+msgstr "Endast matare"
+
+msgid "Unavailable"
+msgstr "Inte tillgänglig"
+
+msgid "Unverified"
+msgstr "Inte verifierad"
+
+msgid "Not checked"
+msgstr "Inte kontrollerad"
+
+msgid "Manual cut"
+msgstr "Manuell klippning"
+
+msgid "Up to date"
+msgstr "Aktuell"
+
+msgid "Different"
+msgstr "Skiljer sig"
+
+msgid "Checking online catalog..."
+msgstr "Kontrollerar onlinekatalogen..."
+
+msgid "Cannot start online catalog check."
+msgstr "Kan inte starta onlinekontrollen."
+
+msgid "Online comparison complete."
+msgstr "Onlinejämförelsen klar."
+
+msgid "Online catalog unavailable or invalid."
+msgstr "Onlinekatalogen är inte tillgänglig eller är ogiltig."
+
+msgid "Printer macro catalog"
+msgstr "Skrivarnas makrokatalog"

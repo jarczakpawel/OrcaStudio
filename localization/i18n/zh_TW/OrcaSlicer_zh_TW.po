@@ -40480,3 +40480,78 @@ msgstr "已載入 P2S 範本但尚未儲存。UNLOAD 僅在需要切斷或釋放
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "已為此印表機和 BMCU 單元啟用自訂 LOAD/UNLOAD 巨集。耗材切斷、噴頭載入和噴嘴選擇取決於已儲存的 G-code，系統不會自動驗證。"
+
+msgid "BMCU macro catalog"
+msgstr "BMCU 巨集目錄"
+
+msgid "Verification"
+msgstr "驗證狀態"
+
+msgid "Local revision"
+msgstr "本機修訂版"
+
+msgid "Online revision"
+msgstr "線上修訂版"
+
+msgid "Online status"
+msgstr "線上狀態"
+
+msgid "Comparison"
+msgstr "比較"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "線上檢查僅比較公開目錄，不會取代本機 G-code 或自訂巨集。已驗證代表通過實際硬體測試，而非僅已實作。"
+
+msgid "Online catalog not checked."
+msgstr "尚未檢查線上目錄。"
+
+msgid "Check online"
+msgstr "線上檢查"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "本機巨集目錄不存在或格式無效。"
+
+msgid "Missing"
+msgstr "缺少"
+
+msgid "Verified"
+msgstr "已驗證"
+
+msgid "Experimental"
+msgstr "實驗性"
+
+msgid "Feeder only"
+msgstr "僅送料器"
+
+msgid "Unavailable"
+msgstr "無法使用"
+
+msgid "Unverified"
+msgstr "未驗證"
+
+msgid "Not checked"
+msgstr "未檢查"
+
+msgid "Manual cut"
+msgstr "手動切斷"
+
+msgid "Up to date"
+msgstr "已是最新"
+
+msgid "Different"
+msgstr "不同"
+
+msgid "Checking online catalog..."
+msgstr "正在檢查線上目錄..."
+
+msgid "Cannot start online catalog check."
+msgstr "無法開始線上檢查。"
+
+msgid "Online comparison complete."
+msgstr "線上比較完成。"
+
+msgid "Online catalog unavailable or invalid."
+msgstr "線上目錄無法使用或格式無效。"
+
+msgid "Printer macro catalog"
+msgstr "印表機巨集目錄"

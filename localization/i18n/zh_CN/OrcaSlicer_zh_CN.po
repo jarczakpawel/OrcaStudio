@@ -39914,3 +39914,78 @@ msgstr "已载入 P2S 模板但未保存。UNLOAD 仅在需要切断或释放打
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "已为此打印机和 BMCU 单元启用自定义 LOAD/UNLOAD 宏。耗材切断、打印头加载和喷嘴选择取决于保存的 G-code，系统不会自动验证。"
+
+msgid "BMCU macro catalog"
+msgstr "BMCU 宏目录"
+
+msgid "Verification"
+msgstr "验证状态"
+
+msgid "Local revision"
+msgstr "本地修订版"
+
+msgid "Online revision"
+msgstr "在线修订版"
+
+msgid "Online status"
+msgstr "在线状态"
+
+msgid "Comparison"
+msgstr "比较"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "在线检查仅比较公开目录，不会替换本地 G-code 或自定义宏。已验证表示通过实际硬件测试，而不只是已实现。"
+
+msgid "Online catalog not checked."
+msgstr "尚未检查在线目录。"
+
+msgid "Check online"
+msgstr "在线检查"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "本地宏目录缺失或格式无效。"
+
+msgid "Missing"
+msgstr "缺失"
+
+msgid "Verified"
+msgstr "已验证"
+
+msgid "Experimental"
+msgstr "实验性"
+
+msgid "Feeder only"
+msgstr "仅送料器"
+
+msgid "Unavailable"
+msgstr "不可用"
+
+msgid "Unverified"
+msgstr "未验证"
+
+msgid "Not checked"
+msgstr "未检查"
+
+msgid "Manual cut"
+msgstr "手动切断"
+
+msgid "Up to date"
+msgstr "已是最新"
+
+msgid "Different"
+msgstr "不同"
+
+msgid "Checking online catalog..."
+msgstr "正在检查在线目录..."
+
+msgid "Cannot start online catalog check."
+msgstr "无法开始在线检查。"
+
+msgid "Online comparison complete."
+msgstr "在线比较完成。"
+
+msgid "Online catalog unavailable or invalid."
+msgstr "在线目录不可用或格式无效。"
+
+msgid "Printer macro catalog"
+msgstr "打印机宏目录"

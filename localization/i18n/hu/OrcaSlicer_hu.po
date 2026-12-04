@@ -39265,3 +39265,78 @@ msgstr "A P2S sablon betöltve, de nincs elmentve. Az UNLOAD csak a filament fej
 
 msgid "Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified."
 msgstr "Egyéni LOAD/UNLOAD makrók aktívak ehhez a nyomtatóhoz és BMCU-egységhez. A vágást, a fej betöltését és a fúvóka kiválasztását a mentett G-code határozza meg; automatikus ellenőrzés nincs."
+
+msgid "BMCU macro catalog"
+msgstr "BMCU makrókatalógus"
+
+msgid "Verification"
+msgstr "Ellenőrzés"
+
+msgid "Local revision"
+msgstr "Helyi verzió"
+
+msgid "Online revision"
+msgstr "Online verzió"
+
+msgid "Online status"
+msgstr "Online állapot"
+
+msgid "Comparison"
+msgstr "Összehasonlítás"
+
+msgid "Online check only compares the public catalog. It never replaces local G-code or custom macros. Verified means hardware-confirmed, not merely implemented."
+msgstr "Az online ellenőrzés csak a nyilvános katalógust hasonlítja össze. Nem írja felül a helyi G-code-ot vagy az egyéni makrókat. Az ellenőrzött állapot hardveres igazolást jelent, nem csupán megvalósítást."
+
+msgid "Online catalog not checked."
+msgstr "Az online katalógus nincs ellenőrizve."
+
+msgid "Check online"
+msgstr "Online ellenőrzés"
+
+msgid "Local macro catalog is missing or invalid."
+msgstr "A helyi makrókatalógus hiányzik vagy érvénytelen."
+
+msgid "Missing"
+msgstr "Hiányzik"
+
+msgid "Verified"
+msgstr "Ellenőrzött"
+
+msgid "Experimental"
+msgstr "Kísérleti"
+
+msgid "Feeder only"
+msgstr "Csak adagoló"
+
+msgid "Unavailable"
+msgstr "Nem érhető el"
+
+msgid "Unverified"
+msgstr "Nem ellenőrzött"
+
+msgid "Not checked"
+msgstr "Nincs ellenőrizve"
+
+msgid "Manual cut"
+msgstr "Kézi vágás"
+
+msgid "Up to date"
+msgstr "Naprakész"
+
+msgid "Different"
+msgstr "Eltérő"
+
+msgid "Checking online catalog..."
+msgstr "Online katalógus ellenőrzése..."
+
+msgid "Cannot start online catalog check."
+msgstr "Az online ellenőrzés nem indítható."
+
+msgid "Online comparison complete."
+msgstr "Online összehasonlítás kész."
+
+msgid "Online catalog unavailable or invalid."
+msgstr "Az online katalógus nem érhető el vagy érvénytelen."
+
+msgid "Printer macro catalog"
+msgstr "Nyomtatók makrókatalógusa"
