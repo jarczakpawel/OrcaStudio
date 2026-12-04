@@ -4,7 +4,7 @@ param(
     [Parameter(Mandatory = $true)][string]$LinuxHostBinary,
     [string]$RuntimeDir = "",
     [string]$RuntimeDll = "",
-    [string]$DistroName = "BambuStudio-LinuxRuntime"
+    [string]$DistroName = "OrcaStudio-LinuxRuntime"
 )
 
 $ErrorActionPreference = 'Stop'

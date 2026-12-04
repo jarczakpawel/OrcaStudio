@@ -116,7 +116,7 @@ function Resolve-DistroName([string]$Dir, [string]$Current) {
         return $env:SLICER_LINUX_RUNTIME_WSL_DISTRO.Trim()
     }
 
-    return 'BambuStudio-LinuxRuntime'
+    return 'OrcaStudio-LinuxRuntime'
 }
 
 function Get-FileSha256([string]$Path) {
