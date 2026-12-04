@@ -1894,6 +1894,7 @@ StaticBambuLib &StaticBambuLib::get(BambuLib *copy)
 
 void StaticBambuLib::reset()
 {
+    module = NULL;
     get().Bambu_Create = nullptr;
     auto &lib = get();
     for (auto c : lib.copies_)
