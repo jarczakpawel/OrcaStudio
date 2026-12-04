@@ -601,7 +601,9 @@ bool BMCUSettingsPanel::PreparePrint(int unit, int slot, std::string& error)
         return false;
     }
     const std::string section = "bmcu_" + printer.serial;
-    if (cfg->get_bool(section, "split_" + std::to_string(unit))) {
+    if (std::any_of(printer.enabled.begin(), printer.enabled.end(), [&](int enabled_unit) {
+        return cfg->get_bool(section, "split_" + std::to_string(enabled_unit));
+    })) {
         error = "BMCU-EXT Split cannot be safely activated: M1004 S4 F0-F3 also controls extension fans. "
                 "Disable Split until a separate verified control command and compatible firmware are available.";
         return false;
@@ -695,8 +697,7 @@ bool BMCUSettingsPanel::PreparePrint(int unit, int slot, std::string& error)
             accepted = reply.is_object() && reply.contains("saved") && reply["saved"] == true &&
                 reply.contains("transport") && reply["transport"].is_object() &&
                 reply["transport"].contains("published_lines") &&
-                reply["transport"]["published_lines"].is_number_integer() &&
-                reply["transport"]["published_lines"].get<int>() > 0;
+                reply["transport"]["published_lines"] == 1;
         }).perform_sync();
     if (!accepted)
         error = "BMCU-EXT: Bridge could not publish the selected profile; print cancelled.";

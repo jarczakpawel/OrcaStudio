@@ -3798,6 +3798,14 @@ void SelectMachineDialog::on_send_print()
                     Enable_Send_Button(true);
                     return;
                 }
+                std::string bmcu_error;
+                if (!BMCUSettingsPanel::PreparePrint(ext_print_channel->unit, ext_print_channel->slot, bmcu_error)) {
+                    MessageDialog error_dialog(this, wxString::FromUTF8(bmcu_error),
+                        "BMCU-EXT", wxOK | wxICON_ERROR);
+                    error_dialog.ShowModal();
+                    Enable_Send_Button(true);
+                    return;
+                }
                 int virtual_tray = VIRTUAL_TRAY_MAIN_ID;
                 const auto filament_maps = plate->get_real_filament_maps(wxGetApp().preset_bundle->project_config);
                 if (obj_->GetExtderSystem() && obj_->GetExtderSystem()->GetTotalExtderCount() > 1 &&
@@ -3822,17 +3830,6 @@ void SelectMachineDialog::on_send_print()
                 mapped->color = ext_print_channel->color;
                 sync_ams_mapping_result(m_ams_mapping_result);
             }
-        }
-    }
-
-    if (ext_print_channel) {
-        std::string bmcu_error;
-        if (!BMCUSettingsPanel::PreparePrint(ext_print_channel->unit, ext_print_channel->slot, bmcu_error)) {
-            MessageDialog dialog(this, wxString::FromUTF8(bmcu_error),
-                "BMCU-EXT", wxOK | wxICON_ERROR);
-            dialog.ShowModal();
-            Enable_Send_Button(true);
-            return;
         }
     }
 
