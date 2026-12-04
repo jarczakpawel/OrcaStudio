@@ -292,14 +292,15 @@ namespace Slic3r
             std::string bind_state      = j["bind_state"].get<std::string>();
 
             // Passive discovery must not replace another agent's saved binding.
-            if (get_current_printer_agent_id() == MOONRAKER_PRINTER_AGENT_ID) {
-                if (AppConfig* config = get_app_config()) {
-                    const auto& machines = config->get_local_machines();
-                    auto it = machines.find(dev_id);
-                    if (it != machines.end() && it->second.printer_agent_id != MOONRAKER_PRINTER_AGENT_ID) {
-                        BOOST_LOG_TRIVIAL(warning) << "Ignoring Moonraker discovery for a device owned by another agent: " << dev_id;
-                        return;
-                    }
+            const std::string current_agent = get_current_printer_agent_id();
+            if (current_agent.empty())
+                return;
+            if (AppConfig* config = get_app_config()) {
+                const auto& machines = config->get_local_machines();
+                auto it = machines.find(dev_id);
+                if (it != machines.end() && it->second.printer_agent_id != current_agent) {
+                    BOOST_LOG_TRIVIAL(warning) << "Ignoring discovery for a device owned by another agent: " << dev_id;
+                    return;
                 }
             }
 
@@ -744,9 +745,12 @@ namespace Slic3r
                         m_agent->disconnect_printer();
                         it->second->reset();
 
-                        it->second->connect();
-                        it->second->set_lan_mode_connection_state(true);
-                        m_lan_connect_started = std::chrono::steady_clock::now();
+                        const int result = it->second->connect();
+                        it->second->set_lan_mode_connection_state(result == 0);
+                        if (result == 0)
+                            m_lan_connect_started = std::chrono::steady_clock::now();
+                        else
+                            BOOST_LOG_TRIVIAL(warning) << "set_selected_machine: LAN connection request failed, result=" << result;
                     }
                 }
             }
@@ -767,9 +771,12 @@ namespace Slic3r
                     {
                         BOOST_LOG_TRIVIAL(info) << "set_selected_machine: select new lan machine, dev_id =" << dev_id;
                         it->second->reset();
-                        it->second->connect();
-                        it->second->set_lan_mode_connection_state(true);
-                        m_lan_connect_started = std::chrono::steady_clock::now();
+                        const int result = it->second->connect();
+                        it->second->set_lan_mode_connection_state(result == 0);
+                        if (result == 0)
+                            m_lan_connect_started = std::chrono::steady_clock::now();
+                        else
+                            BOOST_LOG_TRIVIAL(warning) << "set_selected_machine: LAN connection request failed, result=" << result;
                     }
                 }
             }

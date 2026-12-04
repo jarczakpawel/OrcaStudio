@@ -2469,6 +2469,10 @@ void GUI_App::init_networking_callbacks()
                     if (obj) {
 
                         if (obj->is_lan_mode_printer()) {
+                            if (m_device_manager->selected_machine != dev_id) {
+                                obj->set_lan_mode_connection_state(false);
+                                return;
+                            }
                             if (state == ConnectStatus::ConnectStatusOk) {
                                 obj->command_request_push_all(true);
                                 obj->command_get_version();
@@ -2527,8 +2531,9 @@ void GUI_App::init_networking_callbacks()
                             }
                         }
                     }
-                    if (wxGetApp().plater()->get_select_machine_dialog()) {
-                        wxPostEvent(wxGetApp().plater()->get_select_machine_dialog(), event);
+                    if (auto* plater = wxGetApp().plater()) {
+                        if (auto* dialog = plater->get_select_machine_dialog())
+                            wxPostEvent(dialog, event);
                     }
                 });
             }
@@ -4429,6 +4434,7 @@ bool GUI_App::on_init_network(bool try_backup)
             // would not reach this DLL instance).
             bbl.track_enable(false);
             bbl.track_remove_files();
+            bbl.set_queue_on_main_fn([this](std::function<void()> callback) { CallAfter(callback); });
             bbl.start();
         }
     }

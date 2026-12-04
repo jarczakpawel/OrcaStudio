@@ -199,12 +199,16 @@ std::shared_ptr<ICloudServiceAgent> NetworkAgent::get_cloud_agent(const std::str
 
 int NetworkAgent::set_queue_on_main_fn(QueueOnMainFn fn, const std::string& provider)
 {
-    const auto cloud_agent = get_cloud_agent(provider);
     m_printer_callbacks.queue_on_main_fn = fn;
 
     int ret = -1;
-    if (cloud_agent)
+    if (provider.empty() || provider == ORCA_CLOUD_PROVIDER) {
+        ret = invoke_on_all_cloud_agents(m_cloud_agents, [&fn](ICloudServiceAgent& cloud_agent) {
+            return cloud_agent.set_queue_on_main_fn(fn);
+        });
+    } else if (const auto cloud_agent = get_cloud_agent(provider)) {
         ret = cloud_agent->set_queue_on_main_fn(fn);
+    }
     if (m_printer_agent) {
         m_printer_agent->set_queue_on_main_fn(fn);
         apply_discovery_callback(m_printer_agent, m_printer_callbacks);
