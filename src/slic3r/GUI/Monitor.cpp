@@ -213,6 +213,10 @@ void MonitorPanel::init_tabpanel()
             static_cast<size_t>(old_page) < m_tabpanel->GetPageCount() &&
             m_tabpanel->GetPage(static_cast<size_t>(old_page)) == m_print_queue_web)
             m_print_queue_web->Suspend();
+        if (m_filament_manager_web && old_page != wxNOT_FOUND &&
+            static_cast<size_t>(old_page) < m_tabpanel->GetPageCount() &&
+            m_tabpanel->GetPage(static_cast<size_t>(old_page)) == m_filament_manager_web)
+            m_filament_manager_web->Suspend();
 #endif
         auto page = m_tabpanel->GetCurrentPage();
         if (page == m_media_file_panel) {
@@ -238,6 +242,13 @@ void MonitorPanel::init_tabpanel()
                 printer && printer->get_agent_info().id == "bbl" ? selected->get_dev_id() : std::string());
         }
 #if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+        if (m_filament_manager_web && page == m_filament_manager_web) {
+            m_filament_manager_web->NavigateTo("/filament_manager", true);
+            auto* manager = wxGetApp().getDeviceManager();
+            auto* selected = manager ? manager->get_selected_machine() : nullptr;
+            m_filament_manager_printer_id = selected ? selected->get_dev_id() : std::string();
+            m_filament_manager_web->NotifyFilamentMachineChanged();
+        }
         if (m_print_queue_web && page == m_print_queue_web) {
             m_print_queue_web->NavigateTo("/device_page/print_queue", true);
             auto* manager = wxGetApp().getDeviceManager();
@@ -279,6 +290,14 @@ void MonitorPanel::init_tabpanel()
 
         show_status((int)MonitorStatus::MONITOR_NO_PRINTER);
     });
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+    add_build_step([this] {
+        if (wxGetApp().is_fila_manager_disabled()) return;
+        m_filament_manager_web = new DeviceWebHost(m_tabpanel, DeviceWebHostMode::FilamentManager,
+                                                    "/filament_manager", true);
+        m_tabpanel->AddPage(m_filament_manager_web, _L("Filament Manager"), false);
+    });
+#endif
     add_build_step([this] {
 #if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
         m_print_queue_web = new DeviceWebHost(m_tabpanel, DeviceWebHostMode::PrintQueue,
@@ -355,6 +374,14 @@ void MonitorPanel::select_machine(std::string machine_sn)
     wxQueueEvent(this, event);
 }
 
+
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+void MonitorPanel::notify_filament_session_changed()
+{
+    if (m_filament_manager_web && m_filament_manager_web->IsShownOnScreen())
+        m_filament_manager_web->NotifyFilamentSessionState();
+}
+#endif
 
 void MonitorPanel::on_timer(wxTimerEvent& event)
 {
@@ -469,6 +496,13 @@ void MonitorPanel::update_all()
             printer->get_agent_info().id == "bbl" ? obj->get_dev_id() : std::string());
     }
 #if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+    if (m_filament_manager_web && m_tabpanel->GetCurrentPage() == m_filament_manager_web) {
+        const std::string current_id = obj ? obj->get_dev_id() : std::string();
+        if (m_filament_manager_printer_id != current_id) {
+            m_filament_manager_printer_id = current_id;
+            m_filament_manager_web->NotifyFilamentMachineChanged();
+        }
+    }
     if (m_print_queue_web && m_tabpanel->GetCurrentPage() == m_print_queue_web) {
         auto printer = m_agent ? m_agent->get_printer_agent() : nullptr;
         if (auto* vm = m_print_queue_web->GetPrintQueueVM())

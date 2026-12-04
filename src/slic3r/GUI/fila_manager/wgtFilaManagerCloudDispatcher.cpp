@@ -46,7 +46,7 @@ std::string now_iso_utc()
 bool is_user_logged_in()
 {
     NetworkAgent* agent = wxGetApp().getAgent();
-    return agent && agent->is_user_login();
+    return agent && agent->is_user_login(BBL_CLOUD_PROVIDER);
 }
 
 std::string cloud_spool_id_from_response(const nlohmann::json& resp)
@@ -590,7 +590,7 @@ void wgtFilaManagerCloudDispatcher::run_push_delete_op(const std::vector<std::st
 }
 
 void wgtFilaManagerCloudDispatcher::enqueue_sync_ams(
-    BBL::AmsSyncParams params, std::function<void()> on_cloud_ok)
+    Slic3r::AmsSyncParams params, std::function<void()> on_cloud_ok)
 {
     wxGetApp().emit_fila_debug_log("data", "info", "Dispatcher enqueue sync_ams",
                                    "An AMS sync operation was queued",
@@ -602,7 +602,7 @@ void wgtFilaManagerCloudDispatcher::enqueue_sync_ams(
 }
 
 void wgtFilaManagerCloudDispatcher::run_sync_ams_op(
-    BBL::AmsSyncParams params, std::function<void()> on_cloud_ok)
+    Slic3r::AmsSyncParams params, std::function<void()> on_cloud_ok)
 {
     if (!m_sync || !is_user_logged_in() || !m_client) {
         on_op_done();

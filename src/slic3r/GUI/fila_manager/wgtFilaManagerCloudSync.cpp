@@ -355,7 +355,7 @@ void wgtFilaManagerCloudSync::pull_from_cloud()
     if (m_syncing) return;
 
     NetworkAgent* agent = wxGetApp().getAgent();
-    if (!agent || !agent->is_user_login()) return;
+    if (!agent || !agent->is_user_login(BBL_CLOUD_PROVIDER)) return;
 
     m_syncing = true;
     m_last_pull_succeeded = false;
@@ -794,7 +794,7 @@ bool is_ext_spool_type(int ams_type)
     return ams_type == static_cast<int>(DevAmsType::EXT_SPOOL);
 }
 
-void fill_ext_spool_slot(BBL::SlotMappingItem& item, int ams_id, const std::string& slot_id)
+void fill_ext_spool_slot(Slic3r::SlotMappingItem& item, int ams_id, const std::string& slot_id)
 {
     item.amsSn   = "";
     item.amsId   = -1;
@@ -806,7 +806,7 @@ void fill_ext_spool_slot(BBL::SlotMappingItem& item, int ams_id, const std::stri
 constexpr int kSlotMappingSpoolIdOmit = -1;
 
 // External spool unbind: the mapping carries only amsSn="" and slotId=<virtual tray id>.
-void mark_ext_spool_unbind(BBL::SlotMappingItem& item)
+void mark_ext_spool_unbind(Slic3r::SlotMappingItem& item)
 {
     item.spoolId = kSlotMappingSpoolIdOmit;
     item.rfid.clear();
@@ -825,7 +825,7 @@ void wgtFilaManagerCloudSync::notify_ams_synced(
     // AMS 余量再次变化才会真正推一次到云端。与 request_user_logout 中
     // throttle().clear_all() 形成对称防御。
     NetworkAgent* agent = wxGetApp().getAgent();
-    if (!agent || !agent->is_user_login()) return;
+    if (!agent || !agent->is_user_login(BBL_CLOUD_PROVIDER)) return;
 
     auto* disp = wxGetApp().fila_manager_cloud_disp();
     if (!disp) {
@@ -836,7 +836,7 @@ void wgtFilaManagerCloudSync::notify_ams_synced(
 
     const auto    now = std::chrono::steady_clock::now();
     AutoPushTally tally;
-    BBL::AmsSyncParams pending_params;
+    Slic3r::AmsSyncParams pending_params;
 
     for (const auto& item : changed) {
         if (!FilamentSpool::is_valid_tag_uid(item.tag_uid)) {
@@ -851,7 +851,7 @@ void wgtFilaManagerCloudSync::notify_ams_synced(
             const FilamentSpool* sp = m_store->get_spool(item.spool_id);
             if (!sp) { ++tally.skipped_no_rfid; break; }
 
-            BBL::AmsSyncItem si;
+            Slic3r::AmsSyncItem si;
             si.RFID           = sp->tag_uid;
             si.filamentVendor = sp->brand;
             si.filamentType   = sp->material_type;
@@ -925,7 +925,7 @@ void wgtFilaManagerCloudSync::push_all_now()
     int        skipped_no_rfid       = 0;
     int        skipped_no_total_nw   = 0;
 
-    BBL::AmsSyncParams params;
+    Slic3r::AmsSyncParams params;
 
     for (const auto& spool_id : m_store->all_spool_ids()) {
         const FilamentSpool* sp = m_store->get_spool(spool_id);
@@ -940,7 +940,7 @@ void wgtFilaManagerCloudSync::push_all_now()
             continue;
         }
 
-        BBL::AmsSyncItem si;
+        Slic3r::AmsSyncItem si;
         si.RFID           = sp->tag_uid;
         si.filamentVendor = sp->brand;
         si.filamentType   = sp->material_type;
@@ -1023,7 +1023,7 @@ void wgtFilaManagerCloudSync::sync_ams_to_cloud(
         return;
     }
 
-    BBL::AmsSyncParams params;
+    Slic3r::AmsSyncParams params;
     params.devId = dev_id;
 
     for (const auto& sid : spool_ids) {
@@ -1035,7 +1035,7 @@ void wgtFilaManagerCloudSync::sync_ams_to_cloud(
             continue;
         }
 
-        BBL::AmsSyncItem item;
+        Slic3r::AmsSyncItem item;
         item.RFID           = s->tag_uid;
         item.filamentVendor = s->brand;
         item.filamentType   = s->material_type;
@@ -1097,11 +1097,11 @@ void wgtFilaManagerCloudSync::sync_slot_mappings_to_cloud(
         return;
     }
 
-    BBL::SlotMappingsSyncParams params;
+    Slic3r::SlotMappingsSyncParams params;
     params.devId = dev_id;
 
     for (const auto& snap : ejected) {
-        BBL::SlotMappingItem item;
+        Slic3r::SlotMappingItem item;
         item.amsSn   = snap.ams_sn;
         item.slotId  = snap.slot_id;
         item.amsId   = snap.ams_id   >= 0 ? snap.ams_id   : 0;
@@ -1156,7 +1156,7 @@ void wgtFilaManagerCloudSync::sync_slot_bindings_to_cloud(
         return;
     }
 
-    BBL::SlotMappingsSyncParams params;
+    Slic3r::SlotMappingsSyncParams params;
     params.devId = dev_id;
 
     for (const auto& sid : spool_ids) {
@@ -1169,7 +1169,7 @@ void wgtFilaManagerCloudSync::sync_slot_bindings_to_cloud(
         }
 
 
-        BBL::SlotMappingItem item;
+        Slic3r::SlotMappingItem item;
         item.amsSn   = s->ams_sn;
         item.slotId  = s->slot_id;
         item.amsId   = s->ams_id   >= 0 ? s->ams_id   : 0;

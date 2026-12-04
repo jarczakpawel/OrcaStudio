@@ -16,6 +16,16 @@
 #include "WebUserLoginDialog.hpp"
 #include "WebViewDialog.hpp"
 #include "slic3r/Utils/BBLCloudServiceAgent.hpp"
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+#include "slic3r/GUI/fila_manager/wgtFilaManagerFeature.h"
+#include "slic3r/GUI/fila_manager/wgtFilaManagerStore.h"
+#include "slic3r/GUI/fila_manager/wgtFilaManagerSync.h"
+#include "slic3r/GUI/fila_manager/wgtFilaManagerCloudClient.h"
+#include "slic3r/GUI/fila_manager/wgtFilaManagerCloudSync.h"
+#include "slic3r/GUI/fila_manager/wgtFilaManagerCloudDispatcher.h"
+#include "slic3r/GUI/DeviceWeb/ViewModels/DevicePage/AmsControlWeb/ViewModel.hpp"
+#include "slic3r/GUI/DeviceWeb/ViewModels/DevicePage/DevicePageDialogHelpers.h"
+#endif
 #include "slic3r/Utils/CloudDeleteQueue.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
 #include "GUI_Init.hpp"
@@ -2542,6 +2552,12 @@ void GUI_App::init_networking_callbacks()
                     if (sel && sel->get_dev_id() == dev_id) {
                         obj->parse_json("cloud", msg);
                         GUI::wxGetApp().sidebar().load_ams_list(obj);
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+                        if (obj->printer_agent_id == "bbl" && m_fila_manager_sync &&
+                            m_fila_manager_sync->on_device_update(obj))
+                            if (auto* monitor = MonitorPanel::if_built())
+                                monitor->notify_filament_session_changed();
+#endif
                     } else {
                         obj->parse_json("cloud", msg, true);
                     }
@@ -2587,6 +2603,13 @@ void GUI_App::init_networking_callbacks()
 
                 if (MachineObject* obj = m_device_manager->get_my_machine(dev_id)) {
                     obj->parse_json("lan", msg);
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+                    if (obj->printer_agent_id == "bbl" && m_fila_manager_sync &&
+                        m_device_manager->get_selected_machine() == obj &&
+                        m_fila_manager_sync->on_device_update(obj))
+                        if (auto* monitor = MonitorPanel::if_built())
+                            monitor->notify_filament_session_changed();
+#endif
                     // Orca: skip it if it doesn't support subscription based filament sync
                     if (this->m_device_manager->get_selected_machine() == obj &&
                         m_agent->get_filament_sync_mode() == FilamentSyncMode::subscription) {
@@ -2962,6 +2985,21 @@ int GUI_App::OnExit()
     stop_sync_user_preset();
     if (m_startup_cloud_plugin_fetch_thread.joinable())
         m_startup_cloud_plugin_fetch_thread.join();
+
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+    m_fila_debug_sink = nullptr;
+    if (m_fila_manager_cloud_disp) m_fila_manager_cloud_disp->clear_pending();
+    delete m_fila_manager_cloud_disp;
+    m_fila_manager_cloud_disp = nullptr;
+    delete m_fila_manager_cloud_sync;
+    m_fila_manager_cloud_sync = nullptr;
+    delete m_fila_manager_cloud_client;
+    m_fila_manager_cloud_client = nullptr;
+    delete m_fila_manager_sync;
+    m_fila_manager_sync = nullptr;
+    delete m_fila_manager_store;
+    m_fila_manager_store = nullptr;
+#endif
 
     if (m_device_manager) {
         delete m_device_manager;
@@ -3676,6 +3714,23 @@ bool GUI_App::on_init_inner()
 
     copy_network_if_available();
     on_init_network();
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+    m_disable_fila_manager = is_fila_manager_disabled_by_config(
+        app_config->get(FilaManagerEnabledConfigKey),
+#ifdef __APPLE__
+        true
+#else
+        false
+#endif
+    );
+    if (!m_disable_fila_manager) {
+        m_fila_manager_store = new wgtFilaManagerStore();
+        m_fila_manager_sync = new wgtFilaManagerSync(m_fila_manager_store);
+        m_fila_manager_cloud_client = new wgtFilaManagerCloudClient();
+        m_fila_manager_cloud_sync = new wgtFilaManagerCloudSync(m_fila_manager_store, m_fila_manager_cloud_client);
+        m_fila_manager_cloud_disp = new wgtFilaManagerCloudDispatcher(m_fila_manager_cloud_sync, m_fila_manager_cloud_client);
+    }
+#endif
 
     if (m_agent)
         plugin_mgr.set_cloud_agent(std::dynamic_pointer_cast<OrcaCloudServiceAgent>(m_agent->get_cloud_agent()));
@@ -3926,6 +3981,27 @@ bool GUI_App::on_init_inner()
     }
     return true;
 }
+
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+void GUI_App::notify_new_rfid_filament(const std::string& ams_id, const std::string& slot_id)
+{
+    DevicePageAmsControlWebVM::NotifyNewRfidFilament(ams_id, slot_id);
+}
+
+void GUI_App::open_new_official_filament_hint(const std::string& ams_id, const std::string& slot_id)
+{
+    OpenAmsMaterialsSetting(ams_id, slot_id);
+}
+
+void GUI_App::emit_fila_debug_log(const std::string& category, const std::string& level,
+                                  const std::string& title, const std::string& summary,
+                                  const nlohmann::json& detail)
+{
+    if (!m_fila_debug_sink) return;
+    m_fila_debug_sink({{"category", category}, {"level", level},
+                       {"title", title}, {"summary", summary}, {"detail", detail}});
+}
+#endif
 
 void GUI_App::copy_network_if_available()
 {

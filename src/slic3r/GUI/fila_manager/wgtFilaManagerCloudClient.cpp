@@ -2,6 +2,7 @@
 
 #include "slic3r/GUI/GUI_App.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
+#include "slic3r/Utils/BBLCloudServiceAgent.hpp"
 
 #include <thread>
 #include "libslic3r/Log.hpp"
@@ -12,7 +13,7 @@ namespace {
 
 using SuccessFn = wgtFilaManagerCloudClient::SuccessFn;
 using ErrorFn   = wgtFilaManagerCloudClient::ErrorFn;
-using RequestFn = std::function<int(NetworkAgent*, std::string&)>;
+using RequestFn = std::function<int(BBLCloudServiceAgent*, std::string&)>;
 
 void emit_http_debug(const std::string& level,
                      const std::string& title,
@@ -46,9 +47,10 @@ int parse_int(const std::map<std::string, std::string>& query, const std::string
     }
 }
 
-NetworkAgent* get_agent()
+std::shared_ptr<BBLCloudServiceAgent> get_agent()
 {
-    return wxGetApp().getAgent();
+    auto* network = wxGetApp().getAgent();
+    return network ? std::dynamic_pointer_cast<BBLCloudServiceAgent>(network->get_cloud_agent(BBL_CLOUD_PROVIDER)) : nullptr;
 }
 
 void dispatch_agent_request(const std::string& action,
@@ -63,7 +65,7 @@ void dispatch_agent_request(const std::string& action,
                     request_detail);
 
     std::thread([action, request_detail, request = std::move(request), on_ok = std::move(on_ok), on_err = std::move(on_err)]() mutable {
-        NetworkAgent* agent = get_agent();
+        auto agent = get_agent();
         if (!agent) {
             wxGetApp().CallAfter([on_err, action]() {
                 emit_http_debug("error",
@@ -77,7 +79,7 @@ void dispatch_agent_request(const std::string& action,
         }
 
         std::string response_body;
-        int ret = request(agent, response_body);
+        int ret = request(agent.get(), response_body);
 
         if (ret == BAMBU_NETWORK_SUCCESS) {
             auto parsed = parse_json_response(response_body);
@@ -107,7 +109,7 @@ void dispatch_agent_request(const std::string& action,
 
 bool wgtFilaManagerCloudClient::check_login(ErrorFn& on_err) const
 {
-    NetworkAgent* agent = get_agent();
+    auto agent = get_agent();
     if (!agent || !agent->is_user_login()) {
         if (on_err)
             on_err(0, "user not logged in");
@@ -124,7 +126,7 @@ void wgtFilaManagerCloudClient::create_spool(
 
     dispatch_agent_request("create_spool",
                            {{"method", "POST"}, {"body", body}},
-                           [payload = body.dump()](NetworkAgent* agent, std::string& response_body) {
+                           [payload = body.dump()](BBLCloudServiceAgent* agent, std::string& response_body) {
                                return agent->create_filament_spool(payload, &response_body);
                            },
                            std::move(on_ok),
@@ -153,7 +155,7 @@ void wgtFilaManagerCloudClient::update_spool(
 
     dispatch_agent_request("update_spool",
                            {{"method", "PUT"}, {"spool_id", id}, {"body", request_body}},
-                           [id, payload = request_body.dump()](NetworkAgent* agent, std::string& response_body) {
+                           [id, payload = request_body.dump()](BBLCloudServiceAgent* agent, std::string& response_body) {
                                return agent->update_filament_spool(id, payload, &response_body);
                            },
                            std::move(on_ok),
@@ -194,7 +196,7 @@ void wgtFilaManagerCloudClient::batch_delete(
 
     dispatch_agent_request("batch_delete",
                            {{"method", "DELETE"}, {"body", body}},
-                           [params](NetworkAgent* agent, std::string& response_body) mutable {
+                           [params](BBLCloudServiceAgent* agent, std::string& response_body) mutable {
                                return agent->delete_filament_spools(params, &response_body);
                            },
                            std::move(on_ok),
@@ -227,7 +229,7 @@ void wgtFilaManagerCloudClient::list_spools(
 
     dispatch_agent_request("list_spools",
                            {{"method", "GET"}, {"query", query}},
-                           [params](NetworkAgent* agent, std::string& response_body) mutable {
+                           [params](BBLCloudServiceAgent* agent, std::string& response_body) mutable {
                                return agent->get_filament_spools(params, &response_body);
                            },
                            std::move(on_ok),
@@ -241,7 +243,7 @@ void wgtFilaManagerCloudClient::get_filament_config(SuccessFn on_ok, ErrorFn on_
 
     dispatch_agent_request("get_filament_config",
                            {{"method", "GET"}},
-                           [](NetworkAgent* agent, std::string& response_body) {
+                           [](BBLCloudServiceAgent* agent, std::string& response_body) {
                                return agent->get_filament_config(&response_body);
                            },
                            std::move(on_ok),
@@ -249,14 +251,14 @@ void wgtFilaManagerCloudClient::get_filament_config(SuccessFn on_ok, ErrorFn on_
 }
 
 void wgtFilaManagerCloudClient::sync_ams(
-    BBL::AmsSyncParams params, SuccessFn on_ok, ErrorFn on_err)
+    Slic3r::AmsSyncParams params, SuccessFn on_ok, ErrorFn on_err)
 {
     if (!check_login(on_err)) return;
 
     dispatch_agent_request("sync_ams",
                            {{"method", "POST"}, {"dev_id", params.devId},
                             {"item_count", (int) params.items.size()}},
-                           [params = std::move(params)](NetworkAgent* agent,
+                           [params = std::move(params)](BBLCloudServiceAgent* agent,
                                                         std::string& response_body) mutable {
                                return agent->sync_ams_filaments(params, &response_body);
                            },
@@ -264,14 +266,14 @@ void wgtFilaManagerCloudClient::sync_ams(
 }
 
 void wgtFilaManagerCloudClient::sync_slot_mappings(
-    BBL::SlotMappingsSyncParams params, SuccessFn on_ok, ErrorFn on_err)
+    Slic3r::SlotMappingsSyncParams params, SuccessFn on_ok, ErrorFn on_err)
 {
     if (!check_login(on_err)) return;
 
     dispatch_agent_request("sync_slot_mappings",
                            {{"method", "POST"}, {"dev_id", params.devId},
                             {"mapping_count", (int) params.mappings.size()}},
-                           [params = std::move(params)](NetworkAgent* agent,
+                           [params = std::move(params)](BBLCloudServiceAgent* agent,
                                                         std::string& response_body) mutable {
                                return agent->sync_slot_mappings(params, &response_body);
                            },
@@ -279,13 +281,13 @@ void wgtFilaManagerCloudClient::sync_slot_mappings(
 }
 
 void wgtFilaManagerCloudClient::get_soft_match_pending(
-    BBL::SoftMatchPendingParams params, SuccessFn on_ok, ErrorFn on_err)
+    Slic3r::SoftMatchPendingParams params, SuccessFn on_ok, ErrorFn on_err)
 {
     if (!check_login(on_err)) return;
 
     dispatch_agent_request("get_soft_match_pending",
                            {{"method", "GET"}, {"devId", params.devId}, {"amsSn", params.amsSn}},
-                           [params = std::move(params)](NetworkAgent* agent,
+                           [params = std::move(params)](BBLCloudServiceAgent* agent,
                                                         std::string& response_body) mutable {
                                return agent->get_soft_match_pending(params, &response_body);
                            },
@@ -293,7 +295,7 @@ void wgtFilaManagerCloudClient::get_soft_match_pending(
 }
 
 void wgtFilaManagerCloudClient::post_soft_match_pending(
-    BBL::SoftMatchPendingActionParams params, SuccessFn on_ok, ErrorFn on_err)
+    Slic3r::SoftMatchPendingActionParams params, SuccessFn on_ok, ErrorFn on_err)
 {
     if (!check_login(on_err)) return;
 
@@ -301,7 +303,7 @@ void wgtFilaManagerCloudClient::post_soft_match_pending(
                            {{"method", "POST"}, {"action", params.action},
                             {"spoolId", params.spoolId},
                             {"targetSpoolId", params.targetSpoolId}},
-                           [params = std::move(params)](NetworkAgent* agent,
+                           [params = std::move(params)](BBLCloudServiceAgent* agent,
                                                         std::string& response_body) mutable {
                                return agent->post_soft_match_pending(params, &response_body);
                            },

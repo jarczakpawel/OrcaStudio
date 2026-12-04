@@ -7,7 +7,7 @@
 #include <vector>
 #include "nlohmann/json.hpp"
 
-namespace BBL { struct AmsSyncParams; }
+namespace Slic3r { struct AmsSyncParams; }
 
 namespace Slic3r { namespace GUI {
 
@@ -75,7 +75,7 @@ public:
     void enqueue_push_delete(const std::vector<std::string>& spool_ids);
     // Sync AMS tray weights to cloud via POST /my/filament/v2/ams/sync.
     // Used for device-reported remainder updates (auto and manual push-all).
-    void enqueue_sync_ams(BBL::AmsSyncParams params,
+    void enqueue_sync_ams(Slic3r::AmsSyncParams params,
                           std::function<void()> on_cloud_ok = nullptr);
 
     // Clear any not-yet-started push ops.  Does not cancel the in-flight op.
@@ -107,7 +107,7 @@ private:
                             const nlohmann::json& local_patch,
                             std::function<void()> on_cloud_ok);
     void run_push_delete_op(const std::vector<std::string>& spool_ids);
-    void run_sync_ams_op(BBL::AmsSyncParams params,
+    void run_sync_ams_op(Slic3r::AmsSyncParams params,
                          std::function<void()> on_cloud_ok);
 
     void update_last_synced_now();

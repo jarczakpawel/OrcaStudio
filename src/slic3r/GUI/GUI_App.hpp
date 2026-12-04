@@ -10,6 +10,9 @@
 #include <cstdint>
 #include <cstddef>
 #include <functional>
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+#include <nlohmann/json.hpp>
+#endif
 #include <map>
 #include "libslic3r/Config.hpp"
 #include "libslic3r/PrintConfig.hpp"
@@ -118,6 +121,13 @@ class HttpServer;
 class ImGuiWrapper;
 class OpenGLManager;
 class UpgradeNetworkJob;
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+class wgtFilaManagerStore;
+class wgtFilaManagerSync;
+class wgtFilaManagerCloudClient;
+class wgtFilaManagerCloudSync;
+class wgtFilaManagerCloudDispatcher;
+#endif
 
 typedef std::function<void(int status, int percent, bool& cancel)> InstallProgressFn;
 
@@ -332,6 +342,15 @@ private:
     Slic3r::UserManager* m_user_manager { nullptr };
     Slic3r::TaskManager* m_task_manager { nullptr };
     NetworkAgent* m_agent { nullptr };
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+    wgtFilaManagerStore* m_fila_manager_store{nullptr};
+    wgtFilaManagerSync* m_fila_manager_sync{nullptr};
+    wgtFilaManagerCloudClient* m_fila_manager_cloud_client{nullptr};
+    wgtFilaManagerCloudSync* m_fila_manager_cloud_sync{nullptr};
+    wgtFilaManagerCloudDispatcher* m_fila_manager_cloud_disp{nullptr};
+    bool m_disable_fila_manager{false};
+    std::function<void(const nlohmann::json&)> m_fila_debug_sink;
+#endif
     CloudDeleteQueue m_cloud_delete_queue; // cloud deletes of synced presets, sent by the preset sync thread
     std::vector<bool> m_create_preset_blocked { false, false, false, false, false, false }; // excceed limit
     std::vector<std::string> m_pending_conflict_setting_ids; // setting_id from the most recent 409 conflict
@@ -417,6 +436,21 @@ public:
     Slic3r::TaskManager*   getTaskManager() { return m_task_manager; }
     HMSQuery* get_hms_query() { return hms_query; }
     NetworkAgent* getAgent() { return m_agent; }
+#if defined(ORCASTUDIO_BAMBU_DEVICE_WEB)
+    wgtFilaManagerStore* fila_manager_store() { return m_fila_manager_store; }
+    wgtFilaManagerSync* fila_manager_sync() { return m_fila_manager_sync; }
+    wgtFilaManagerCloudClient* fila_manager_cloud_client() { return m_fila_manager_cloud_client; }
+    wgtFilaManagerCloudSync* fila_manager_cloud_sync() { return m_fila_manager_cloud_sync; }
+    wgtFilaManagerCloudDispatcher* fila_manager_cloud_disp() { return m_fila_manager_cloud_disp; }
+    bool is_fila_manager_disabled() const { return m_disable_fila_manager; }
+    bool is_monitor_ctrl_force_disabled() const { return false; }
+    void notify_new_rfid_filament(const std::string& ams_id, const std::string& slot_id);
+    void open_new_official_filament_hint(const std::string& ams_id, const std::string& slot_id);
+    void set_fila_debug_sink(std::function<void(const nlohmann::json&)> sink) { m_fila_debug_sink = std::move(sink); }
+    void emit_fila_debug_log(const std::string& category, const std::string& level,
+                             const std::string& title, const std::string& summary,
+                             const nlohmann::json& detail = nlohmann::json::object());
+#endif
     // Version that wrote the app config before this run; empty when there was no app config.
     const boost::optional<Semver>& last_config_version() const { return m_last_config_version; }
 

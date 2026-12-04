@@ -4,6 +4,7 @@
 #include <wx/sizer.h>
 
 #include "slic3r/GUI/GUI_App.hpp"
+#include "slic3r/GUI/GUI.hpp"
 #include "slic3r/GUI/Widgets/WebView.hpp"
 #include "slic3r/GUI/DeviceCore/DevManager.h"
 #include "slic3r/GUI/DeviceCore/DevConfigUtil.h"
@@ -37,12 +38,9 @@ wgtFilaManagerPanel::wgtFilaManagerPanel(wxWindow* parent, wxWindowID id,
     : wxPanel(parent, id, pos, size, style)
 {
     wxString strlang = wxGetApp().current_language_code_safe();
+    m_home_url = file_url_from_path(boost::filesystem::path(resources_dir()) / "web/fila_manager/index.html");
     if (!strlang.empty())
-        m_home_url = wxString::Format("file://%s/web/fila_manager/index.html?lang=%s",
-            from_u8(resources_dir()), strlang);
-    else
-        m_home_url = wxString::Format("file://%s/web/fila_manager/index.html",
-            from_u8(resources_dir()));
+        m_home_url += "?lang=" + strlang;
 
     wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
 

@@ -97,6 +97,12 @@ public:
     int delete_unavailable_print_queue_plates(PrintQueueUnavailablePlatesDeleteParams params, std::string* http_body);
     int get_print_queue_model_profile(PrintQueueModelProfileQueryParams params, std::string* http_body);
     int download_print_queue_config(PrintQueueConfigDownloadParams params, std::string* http_body);
+    int get_filament_spools(FilamentQueryParams params, std::string* http_body);
+    int create_filament_spool(std::string request_body, std::string* http_body);
+    int update_filament_spool(std::string spool_id, std::string request_body, std::string* http_body);
+    int delete_filament_spools(FilamentDeleteParams params, std::string* http_body);
+    int get_filament_config(std::string* http_body);
+    int sync_ams_filaments(AmsSyncParams params, std::string* http_body);
     int sync_slot_mappings(SlotMappingsSyncParams params, std::string* http_body);
     int get_soft_match_pending(SoftMatchPendingParams params, std::string* http_body);
     int post_soft_match_pending(SoftMatchPendingActionParams params, std::string* http_body);

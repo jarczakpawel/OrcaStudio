@@ -621,6 +621,54 @@ int BBLCloudServiceAgent::download_print_queue_config(PrintQueueConfigDownloadPa
     return func && agent ? func(agent, std::move(params), http_body) : -1;
 }
 
+int BBLCloudServiceAgent::get_filament_spools(FilamentQueryParams params, std::string* http_body)
+{
+    auto& plugin = BBLNetworkPlugin::instance();
+    auto func = plugin.get_get_filament_spools();
+    auto agent = plugin.get_agent();
+    return func && agent ? func(agent, std::move(params), http_body) : -1;
+}
+
+int BBLCloudServiceAgent::create_filament_spool(std::string request_body, std::string* http_body)
+{
+    auto& plugin = BBLNetworkPlugin::instance();
+    auto func = plugin.get_create_filament_spool();
+    auto agent = plugin.get_agent();
+    return func && agent ? func(agent, std::move(request_body), http_body) : -1;
+}
+
+int BBLCloudServiceAgent::update_filament_spool(std::string spool_id, std::string request_body, std::string* http_body)
+{
+    auto& plugin = BBLNetworkPlugin::instance();
+    auto func = plugin.get_update_filament_spool();
+    auto agent = plugin.get_agent();
+    return func && agent ? func(agent, std::move(spool_id), std::move(request_body), http_body) : -1;
+}
+
+int BBLCloudServiceAgent::delete_filament_spools(FilamentDeleteParams params, std::string* http_body)
+{
+    auto& plugin = BBLNetworkPlugin::instance();
+    auto func = plugin.get_delete_filament_spools();
+    auto agent = plugin.get_agent();
+    return func && agent ? func(agent, std::move(params), http_body) : -1;
+}
+
+int BBLCloudServiceAgent::get_filament_config(std::string* http_body)
+{
+    auto& plugin = BBLNetworkPlugin::instance();
+    auto func = plugin.get_get_filament_config();
+    auto agent = plugin.get_agent();
+    return func && agent ? func(agent, http_body) : -1;
+}
+
+int BBLCloudServiceAgent::sync_ams_filaments(AmsSyncParams params, std::string* http_body)
+{
+    auto& plugin = BBLNetworkPlugin::instance();
+    auto func = plugin.get_sync_ams_filaments();
+    auto agent = plugin.get_agent();
+    return func && agent ? func(agent, std::move(params), http_body) : -1;
+}
+
 int BBLCloudServiceAgent::sync_slot_mappings(SlotMappingsSyncParams params, std::string* http_body)
 {
     auto& plugin = BBLNetworkPlugin::instance();

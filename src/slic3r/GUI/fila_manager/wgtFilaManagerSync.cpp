@@ -117,7 +117,7 @@ void wgtFilaManagerSync::check_and_register_new_rfid_spools(MachineObject* obj)
 
             m_auto_added_rfid_uuids.insert(uuid);
 
-            BBL::AmsSyncItem sync_item;
+            Slic3r::AmsSyncItem sync_item;
             sync_item.RFID         = uuid;
             sync_item.filamentId   = tray->setting_id;
             sync_item.filamentType = tray->m_fila_type;
@@ -145,7 +145,7 @@ void wgtFilaManagerSync::check_and_register_new_rfid_spools(MachineObject* obj)
                 if (ver_it != ver_map.end()) sync_item.amsSn = ver_it->second.sn;
             }
 
-            BBL::AmsSyncParams params;
+            Slic3r::AmsSyncParams params;
             params.devId = obj->get_dev_id();
             params.items.push_back(std::move(sync_item));
             m_pending_badges[obj->get_dev_id() + ":" + ams_id_key + ":" + slot_id_key] = uuid;

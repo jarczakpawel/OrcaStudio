@@ -52,7 +52,7 @@ bool is_spool_cloud_write_action(const std::string& action)
 
 bool can_write_spool_to_cloud(NetworkAgent* agent)
 {
-    return agent && agent->is_user_login() && agent->is_server_connected();
+    return agent && agent->is_user_login(BBL_CLOUD_PROVIDER) && agent->is_server_connected(BBL_CLOUD_PROVIDER);
 }
 
 std::string normalize_ams_hex_for_web(const std::string& raw)
@@ -674,7 +674,7 @@ nlohmann::json FilamentManagerVM::build_sync_state() const
 {
     auto*        disp  = wxGetApp().fila_manager_cloud_disp();
     auto*        agent = wxGetApp().getAgent();
-    const bool   logged_in = agent && agent->is_user_login();
+    const bool   logged_in = agent && agent->is_user_login(BBL_CLOUD_PROVIDER);
     nlohmann::json s;
     s["logged_in"]      = logged_in;
     s["is_syncing"]     = disp ? disp->is_busy()        : false;
@@ -752,7 +752,7 @@ nlohmann::json FilamentManagerVM::build_spool_list()
 {
     auto* store = wxGetApp().fila_manager_store();
     auto* agent = wxGetApp().getAgent();
-    if (!agent || !agent->is_user_login())
+    if (!agent || !agent->is_user_login(BBL_CLOUD_PROVIDER))
         return nlohmann::json::array();
     nlohmann::json spools = store ? store->spools_to_json() : nlohmann::json::array();
     if (!spools.is_array()) return spools;

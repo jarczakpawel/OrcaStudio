@@ -2,6 +2,7 @@
 
 #include "slic3r/GUI/DeviceWeb/ViewModels/DevicePage/AmsControlWeb/ViewModel.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
+#include "slic3r/GUI/GUI.hpp"
 #include "slic3r/GUI/Widgets/WebViewTraceLogger.hpp"
 #include "slic3r/GUI/wxExtensions.hpp"
 #include "libslic3r/Utils.hpp"
@@ -290,9 +291,9 @@ wxString DeviceWebHost::BuildUrl(const std::string& path) const
     }
     wxString url = wxString::Format("http://localhost:13628/index.html?lang=%s", lang);
 #else
-    const wxString entry = m_entry_file.empty() ? wxString("web/device_page/dist/index.html")
-                                                : wxString::FromUTF8(m_entry_file);
-    wxString url = wxString::Format("file://%s/%s?lang=%s", from_u8(resources_dir()), entry, lang);
+    const std::string entry = m_entry_file.empty() ? "web/device_page/dist/index.html" : m_entry_file;
+    wxString url = file_url_from_path(boost::filesystem::path(resources_dir()) / entry)
+        + "?lang=" + wxString::FromUTF8(lang);
 #endif
 
     if (!path.empty()) {
