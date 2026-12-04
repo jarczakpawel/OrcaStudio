@@ -985,7 +985,7 @@ void MediaPlayCtrl::media_proc()
         MediaTask task = m_tasks.front();
         if (m_tasks.size() >= 2 && !task.command.IsEmpty() && task.command[0] != '<' &&
             m_tasks[1].command == "<stop>" && task.controller == m_tasks[1].controller) {
-            BOOST_LOG_TRIVIAL(trace) << "MediaPlayCtrl: busy skip url: " << task.command;
+            BOOST_LOG_TRIVIAL(trace) << "MediaPlayCtrl: busy skip url";
             m_tasks.pop_front();
             m_tasks.pop_front();
             continue;
