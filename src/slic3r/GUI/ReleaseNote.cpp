@@ -2048,29 +2048,35 @@ void InputIpAddressDialog::on_send_retry()
     if (bbl_agent)
         BBLPrinterAgent::trust_ca_file(m_obj->get_dev_id(), ca_file);
 
-    m_send_job->on_check_ip_address_fail([this](int result) {
-        this->check_ip_address_failed(result);
+    token_.reset(this, nop_deleter);
+    std::weak_ptr<InputIpAddressDialog> alive = token_;
+    m_send_job->on_check_ip_address_fail([alive](int result) {
+        if (!wxTheApp) return;
+        wxTheApp->CallAfter([alive, result] {
+            if (auto dialog = alive.lock())
+                dialog->check_ip_address_failed(result);
+        });
     });
 
     // Runs on the job's worker thread.
-    m_send_job->on_check_ip_address_success([this, ip, str_access_code, bbl_agent, ca_file, dev_id = m_obj->get_dev_id()]() {
-        if (bbl_agent) {
-            wxGetApp().CallAfter([dev_id, ca_file]() {
-                if (DeviceManager* dev = wxGetApp().getDeviceManager())
-                    if (MachineObject* obj = dev->get_my_machine(dev_id))
+    m_send_job->on_check_ip_address_success([alive, ip, str_access_code, bbl_agent, ca_file, dev_id = m_obj->get_dev_id()]() {
+        if (!wxTheApp) return;
+        wxTheApp->CallAfter([alive, ip, str_access_code, bbl_agent, ca_file, dev_id] {
+            auto dialog = alive.lock();
+            if (!dialog) return;
+            if (bbl_agent) {
+                if (auto* manager = wxGetApp().getDeviceManager())
+                    if (auto* obj = manager->get_my_machine(dev_id))
                         obj->set_ca_file(ca_file);
-                wxGetApp().app_config->save();
-            });
-        }
-        wxString input_str = wxString::Format("%s|%s", ip, str_access_code);
-        auto     event     = wxCommandEvent(EVT_ENTER_IP_ADDRESS);
-        event.SetString(input_str);
-        event.SetEventObject(this);
-        wxPostEvent(this, event);
-
-        CallAfter([this]() {
-            m_result = 0;
-            update_test_msg(_L("IP and Access Code Verified! You may close the window"), true);
+                if (auto* config = wxGetApp().app_config)
+                    config->save();
+            }
+            wxCommandEvent event(EVT_ENTER_IP_ADDRESS);
+            event.SetString(wxString::Format("%s|%s", ip, str_access_code));
+            event.SetEventObject(dialog.get());
+            wxPostEvent(dialog.get(), event);
+            dialog->m_result = 0;
+            dialog->update_test_msg(_L("IP and Access Code Verified! You may close the window"), true);
         });
     });
 
