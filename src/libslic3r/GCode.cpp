@@ -8374,7 +8374,7 @@ bool GCode::bmcu_has_tool(int filament_id) const
     return m_bmcu_tools.find(filament_id) != m_bmcu_tools.end();
 }
 
-std::string GCode::bmcu_command(int filament_id, bool load, int temperature, double purge_length)
+std::string GCode::bmcu_command(int filament_id, bool load, int temperature, double purge_length, double prime_length)
 {
     const auto item = m_bmcu_tools.find(filament_id);
     if (item == m_bmcu_tools.end()) return {};
@@ -8385,7 +8385,7 @@ std::string GCode::bmcu_command(int filament_id, bool load, int temperature, dou
     if (macro.empty() || (load && tool.profile.empty()))
         throw Slic3r::RuntimeError("BMCU-EXT: Missing saved LOAD/UNLOAD macro or channel profile for T" + std::to_string(filament_id));
     const std::string lines = bmcu_expand_macro(macro, tool.unit, tool.slot, tool.nozzle,
-        temperature, tool.distance, tool.wait, tool.load_wait, m_bmcu_sequence, purge_length);
+        temperature, tool.distance, tool.wait, tool.load_wait, m_bmcu_sequence, purge_length, prime_length);
     if (load) m_bmcu_loaded_tool = filament_id;
     else m_bmcu_loaded_tool = -1;
     return load ? tool.profile + "\n" + lines : lines;
@@ -8415,8 +8415,14 @@ std::string GCode::bmcu_transition(int previous_filament_id, int next_filament_i
         gcode += end.substr(start_line, stop == std::string::npos ? std::string::npos : stop - start_line + 1);
         if (stop == std::string::npos) gcode += '\n';
     }
-    if (bmcu_has_tool(next_filament_id))
-        gcode += bmcu_command(next_filament_id, true, temperature, purge_length);
+    if (bmcu_has_tool(next_filament_id)) {
+        double prime_length = 0.0;
+        if (purge_length > 0.0) {
+            const int prior = previous_filament_id >= 0 ? previous_filament_id : next_filament_id;
+            prime_length = std::max(0.0, m_config.retraction_distances_when_cut.get_at(get_filament_config_index(prior)));
+        }
+        gcode += bmcu_command(next_filament_id, true, temperature, purge_length, prime_length);
+    }
     return gcode;
 }
 

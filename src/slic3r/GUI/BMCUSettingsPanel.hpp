@@ -49,7 +49,6 @@ public:
     static UnloadSettings GetUnloadSettings(const std::string& serial, int unit);
     static bool AssignProjectFilament(int tool, int unit, int slot);
     static void SyncProjectFilament(int tool, bool force = false);
-    static void EditProjectChannel(wxWindow* parent, int tool);
     static void SendProjectMotion(int tool, int opcode);
 
 private:

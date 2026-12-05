@@ -1260,7 +1260,7 @@ void SelectMachineDialog::sync_bmcu_print_mapping()
     auto& plates = m_plater->get_partplate_list();
     auto* plate = m_print_plate_idx >= 0 ? plates.get_plate(m_print_plate_idx) : plates.get_curr_plate();
     if (!plate) return;
-    const auto used = plate->get_used_filaments();
+    const auto used = BMCUSettingsPanel::HasEnabledUnit() ? plate->get_extruders(true) : plate->get_used_filaments();
     const bool dual_nozzle = obj_->GetExtderSystem() &&
         obj_->GetExtderSystem()->GetTotalExtderCount() > 1;
     const auto config = wxGetApp().preset_bundle->full_config();
@@ -3836,7 +3836,7 @@ void SelectMachineDialog::on_send_print()
         if (m_print_plate_idx == PLATE_ALL_IDX &&
             std::any_of(plates.get_plate_list().begin(), plates.get_plate_list().end(), [&channels](PartPlate* plate) {
                 if (!plate) return false;
-                const auto used = plate->get_used_filaments();
+                const auto used = BMCUSettingsPanel::HasEnabledUnit() ? plate->get_extruders(true) : plate->get_used_filaments();
                 return std::any_of(channels.begin(), channels.end(), [&used](const auto& channel) {
                     return channel.tool >= 0 && std::find(used.begin(), used.end(), channel.tool + 1) != used.end();
                 });
@@ -3850,7 +3850,7 @@ void SelectMachineDialog::on_send_print()
         }
         auto* plate = m_print_plate_idx >= 0 ? plates.get_plate(m_print_plate_idx) : plates.get_curr_plate();
         if (plate && !channels.empty()) {
-            const auto used = plate->get_used_filaments();
+            const auto used = BMCUSettingsPanel::HasEnabledUnit() ? plate->get_extruders(true) : plate->get_used_filaments();
             const auto runtime_text = BMCUSettingsPanel::PrintRuntime(m_printer_last_select, obj_->printer_type);
             const auto runtime = json::parse(runtime_text, nullptr, false);
             const bool dual_nozzle = obj_->GetExtderSystem() &&
@@ -6001,7 +6001,8 @@ void SelectMachineDialog::reset_and_sync_ams_list()
         }
     }
 
-    auto           extruders = wxGetApp().plater()->get_partplate_list().get_curr_plate()->get_used_filaments();
+    auto* active_plate = wxGetApp().plater()->get_partplate_list().get_curr_plate();
+    auto extruders = BMCUSettingsPanel::HasEnabledUnit() ? active_plate->get_extruders(true) : active_plate->get_used_filaments();
     BitmapCache    bmcache;
     MaterialHash::iterator iter = m_materialList.begin();
     while (iter != m_materialList.end()) {

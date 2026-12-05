@@ -288,8 +288,10 @@ std::string bmcu_saved_macro(const std::string& serial, const std::string& model
             const bool a1mini = model_id == "N1";
             const bool a1 = model_id == "N2S";
             const bool corexy = bmcu_test_corexy(model_id);
-            const bool old_load = (a1mini && hash == "9b42ccbd9f5463f12c0056cae590d4b1b38ffb5d00f2c12839deeac542d1028a") ||
-                                  (a1 && hash == "c8019a1d082c2046a5094b1e6d42d891f4ea3e66b9334612a89bd2192ae9b79c") ||
+            const bool old_load = (a1mini && (hash == "9b42ccbd9f5463f12c0056cae590d4b1b38ffb5d00f2c12839deeac542d1028a" ||
+                                                hash == "35e3a9ebd0e163b9adbb58215c0c7d46fdf38c9603e10fb1ecf852b74e9393b3")) ||
+                                  (a1 && (hash == "c8019a1d082c2046a5094b1e6d42d891f4ea3e66b9334612a89bd2192ae9b79c" ||
+                                          hash == "993a36a57806c3cde391f5a20eb9dc43f3672c7428a18cb12d02c7b736da9c46")) ||
                                   (corexy && (hash == "538aa5b78b62882fbbaed4d2d3686c4c044a5c7d0cfe80b00fa9cb3af32e463d" ||
                                               hash == "678949c9e693bc1a4af2dd09bad8e7c72c1e6430fea45a414e57d9a1bfc7ad13"));
             const bool old_unload = (a1mini && hash == "5b3239bc69f2e581436420c3ed6898243a10932081ed4da63e883f1fff018f18") ||
@@ -1629,6 +1631,8 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         wxRemoveFile(filename);
         const wxString archive = filename + ".gcode.3mf";
         bool sent = false;
+        int result = -1;
+        std::string details = "Test archive could not be created from the bundled template.";
         if (write_bmcu_test_archive(archive, gcode, model_id, nozzle_diameter)) {
             PrintParams params{};
             params.dev_id = serial;
@@ -1647,11 +1651,31 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
             params.use_ssl_for_mqtt = ssl_mqtt;
             params.task_use_ams = false;
             params.task_bed_type = "auto";
-            sent = lan_mode ? agent->start_local_print(params, nullptr, nullptr) == 0
-                            : agent->start_print(params, nullptr, nullptr, nullptr) == 0;
+            params.try_emmc_print = false;
+            details.clear();
+            const auto update = [&details](int status, int code, std::string info) {
+                if (code < 0 || code > 100 || status == SendingPrintJobStage::PrintingStageERROR)
+                    details = "stage=" + std::to_string(status) + ", code=" + std::to_string(code) + ": " + info;
+            };
+            const auto canceled = [] { return false; };
+            if (lan_mode) {
+                result = agent->start_local_print(params, update, canceled);
+            } else {
+                if (!params.dev_ip.empty() && !params.password.empty())
+                    result = agent->start_local_print_with_record(params, update, canceled, nullptr);
+                if (result != 0) {
+                    details.clear();
+                    result = agent->start_print(params, update, canceled, nullptr);
+                }
+            }
+            sent = result == 0;
+            if (!sent) {
+                const std::string code = "Bambu Network result=" + std::to_string(result);
+                details = details.empty() ? code : code + " (" + details + ")";
+            }
         }
         wxRemoveFile(archive);
-        wxGetApp().CallAfter([weak, this, serial, model_id, stage, sent] {
+        wxGetApp().CallAfter([weak, this, serial, model_id, stage, sent, details = std::move(details)] {
             if (weak.expired()) return;
             m_sending = false;
             if (m_serial != serial) {
@@ -1659,7 +1683,7 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
                 return;
             }
             m_status->SetLabel(!sent
-                ? _L("BMCU-EXT test could not be uploaded or started. Check the printer connection and LAN/cloud configuration.")
+                ? _L("BMCU-EXT test upload/start failed: ") + wxString::FromUTF8(details)
                 : stage == 1
                     ? _L("Test 1 sent. Check the filament position after it finishes.")
                     : bmcu_test_feeder_only(model_id)
@@ -1950,93 +1974,6 @@ bool BMCUSettingsPanel::AssignProjectFilament(int tool, int unit, int slot)
     return true;
 }
 
-void BMCUSettingsPanel::EditProjectChannel(wxWindow* parent, int tool)
-{
-    BMCUExtPrinter printer;
-    if (!active_bmcu_ext_printer(printer)) return;
-    const auto channels = AvailableChannels();
-    const auto channel = std::find_if(channels.begin(), channels.end(), [tool](const Channel& c) {
-        return c.tool == tool;
-    });
-    if (channel == channels.end()) return;
-    auto* cfg = wxGetApp().app_config;
-    if (!cfg) return;
-    const std::string section = "bmcu_" + printer.serial;
-    const std::string prefix = channel_key(channel->unit, channel->slot);
-    wxDialog dialog(parent, wxID_ANY, wxString::Format("BMCU-EXT-%c / F%d - T%d", 'A' + channel->unit,
-        channel->slot, tool), wxDefaultPosition, parent->FromDIP(wxSize(425, 300)),
-        wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
-    auto* outer = new wxBoxSizer(wxVERTICAL);
-    auto* fields = new wxFlexGridSizer(2, parent->FromDIP(10), parent->FromDIP(12));
-    fields->AddGrowableCol(1);
-    fields->Add(new wxStaticText(&dialog, wxID_ANY, _L("Material")), 0, wxALIGN_CENTER_VERTICAL);
-    auto* material = new wxChoice(&dialog, wxID_ANY);
-    for (const char* name : bmcu_materials) material->Append(wxString::FromUTF8(name));
-    material->SetStringSelection(wxString::FromUTF8(channel->material));
-    fields->Add(material, 1, wxEXPAND);
-    fields->Add(new wxStaticText(&dialog, wxID_ANY, _L("Color")), 0, wxALIGN_CENTER_VERTICAL);
-    auto* color = new wxTextCtrl(&dialog, wxID_ANY, wxString::FromUTF8(channel->color));
-    fields->Add(color, 1, wxEXPAND);
-    auto* choose = new wxButton(&dialog, wxID_ANY, _L("Choose color"));
-    fields->AddSpacer(1);
-    fields->Add(choose, 0);
-    choose->Bind(wxEVT_BUTTON, [color, &dialog](wxCommandEvent&) {
-        wxColourData data;
-        data.SetColour(wxColour(color->GetValue()));
-        wxColourDialog picker(&dialog, &data);
-        if (picker.ShowModal() == wxID_OK)
-            color->ChangeValue(picker.GetColourData().GetColour().GetAsString(wxC2S_HTML_SYNTAX));
-    });
-    const auto temp = [&](const char* key, int fallback) {
-        int result = fallback;
-        const std::string stored = cfg->get(section, prefix + key);
-        const auto parsed = std::from_chars(stored.data(), stored.data() + stored.size(), result);
-        return parsed.ec == std::errc{} && parsed.ptr == stored.data() + stored.size() ? result : fallback;
-    };
-    fields->Add(new wxStaticText(&dialog, wxID_ANY, _L("Minimum temperature")), 0, wxALIGN_CENTER_VERTICAL);
-    auto* min_temp = new wxSpinCtrl(&dialog, wxID_ANY);
-    min_temp->SetRange(0, 350);
-    min_temp->SetValue(temp("min_temp", 190));
-    fields->Add(min_temp, 1, wxEXPAND);
-    fields->Add(new wxStaticText(&dialog, wxID_ANY, _L("Maximum temperature")), 0, wxALIGN_CENTER_VERTICAL);
-    auto* max_temp = new wxSpinCtrl(&dialog, wxID_ANY);
-    max_temp->SetRange(0, 350);
-    max_temp->SetValue(temp("max_temp", 230));
-    fields->Add(max_temp, 1, wxEXPAND);
-    outer->Add(fields, 1, wxEXPAND | wxALL, parent->FromDIP(14));
-    auto* buttons = dialog.CreateSeparatedButtonSizer(wxOK | wxCANCEL);
-    outer->Add(buttons, 0, wxEXPAND | wxALL, parent->FromDIP(12));
-    dialog.SetSizer(outer);
-    dialog.CentreOnParent();
-    if (dialog.ShowModal() != wxID_OK) return;
-    Profile profile;
-    profile.tool = tool;
-    profile.material = material->GetStringSelection().ToStdString();
-    profile.color = color->GetValue().ToStdString(wxConvUTF8);
-    profile.min_temp = min_temp->GetValue();
-    profile.max_temp = max_temp->GetValue();
-    if (!valid_bmcu_material(profile.material) || !valid_bmcu_color(profile.color) ||
-        profile.min_temp > profile.max_temp) {
-        wxMessageBox(_L("Invalid filament material, color or temperature range."), "BMCU-EXT",
-            wxOK | wxICON_ERROR, parent);
-        return;
-    }
-    std::transform(profile.color.begin(), profile.color.end(), profile.color.begin(),
-        [](unsigned char ch) { return static_cast<char>(std::toupper(ch)); });
-    cfg->set(section, prefix + "material", profile.material);
-    cfg->set(section, prefix + "color", profile.color);
-    cfg->set(section, prefix + "min_temp", std::to_string(profile.min_temp));
-    cfg->set(section, prefix + "max_temp", std::to_string(profile.max_temp));
-    cfg->save();
-    Transmit(printer.serial, printer.enabled, channel->unit, channel->slot, profile,
-        [tool](std::string message, bool sent) {
-            if (!sent && wxGetApp().plater())
-                wxGetApp().plater()->get_notification_manager()->push_plater_warning_notification(
-                    "BMCU-EXT T" + std::to_string(tool) + ": " + message);
-        });
-    if (wxGetApp().plater()) wxGetApp().plater()->update(false, true);
-}
-
 void BMCUSettingsPanel::SendProjectMotion(int tool, int opcode)
 {
     if (opcode != 10 && opcode != 13) return;
@@ -2174,10 +2111,16 @@ void BMCUSettingsPanel::SyncProjectFilament(int tool, bool force)
     mutable_cfg->set(section, prefix + "max_temp", std::to_string(profile.max_temp));
     mutable_cfg->save();
     Transmit(printer.serial, printer.enabled, channel->unit, channel->slot, profile,
-        [tool](std::string message, bool sent) {
-            if (!sent && wxGetApp().plater())
+        [tool, unit = channel->unit, slot = channel->slot](std::string message, bool sent) {
+            if (!wxGetApp().plater()) return;
+            const std::string label = "BMCU-EXT-" + std::string(1, char('A' + unit)) + "/F" +
+                std::to_string(slot) + " (T" + std::to_string(tool) + ")";
+            if (sent)
+                wxGetApp().plater()->get_notification_manager()->push_notification(
+                    label + ": profile sent to printer; BMCU acknowledgement unavailable.");
+            else
                 wxGetApp().plater()->get_notification_manager()->push_plater_warning_notification(
-                    "BMCU-EXT T" + std::to_string(tool) + ": " + message);
+                    label + ": " + message);
         });
 }
 

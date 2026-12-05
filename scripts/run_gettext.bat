@@ -137,6 +137,6 @@ exit /b %errorlevel%
         echo Error encountered with msgfmt command for language !lang!.
         exit /b 1
     )
-    copy /Y "./resources/i18n/!lang!/OrcaSlicer.mo" "./resources/i18n/!lang!/OrcaStudio.mo" >nul
+    copy /Y "resources\i18n\!lang!\OrcaSlicer.mo" "resources\i18n\!lang!\OrcaStudio.mo" >nul
     if errorlevel 1 exit /b 1
 exit /b 0

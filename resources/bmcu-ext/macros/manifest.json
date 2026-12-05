@@ -5,57 +5,57 @@
       "model_id": "N1",
       "model": "A1 mini",
       "file": "A1-mini.json",
-      "revision": 5,
+      "revision": 6,
       "status": "prepared",
-      "sha256": "f5d0403e3fbcdc5c7e9eadb0a9f4d59afe1c4b47bfd437e9f6d9ccec08e8526e"
+      "sha256": "3e5540b46f1d1a3ce3d49733b7ef507893f2fee1645cf10a636b1abee7f46645"
     },
     {
       "model_id": "N2S",
       "model": "A1",
       "file": "A1.json",
-      "revision": 5,
+      "revision": 6,
       "status": "prepared",
-      "sha256": "7de6c46c49667d7eeefcedb1226e91db0517c28410c549c817aa0fe73b8c6152"
+      "sha256": "c459fcf347431298196f1b0219648c2b9cb1250233b232f3cae46eb21aaf8d47"
     },
     {
       "model_id": "C11",
       "model": "P1P",
       "file": "P1P.json",
-      "revision": 6,
+      "revision": 7,
       "status": "prepared",
-      "sha256": "26f67e96bde4f813a22f3d4943999136dacc317479543b95657220a6132b5242"
+      "sha256": "9afe212cfc98604ea20e97cdec42c397a4ef5a102833575779e3209cdbc039a3"
     },
     {
       "model_id": "C12",
       "model": "P1S",
       "file": "P1S.json",
-      "revision": 6,
+      "revision": 7,
       "status": "prepared",
-      "sha256": "931963d9191fdf2602e2363b7e1e076a2b80cb3e05ed00ced168604e6575a326"
+      "sha256": "9876d32b1b3f97f3ff2723287ee7026a6443cd2a98ab3ec912edfe0af15c4a3b"
     },
     {
       "model_id": "BL-P002",
       "model": "X1",
       "file": "X1.json",
-      "revision": 6,
+      "revision": 7,
       "status": "prepared",
-      "sha256": "bae8dc4fce79dfd31235284acc4076b6e96944615a68dc772589543678efde6f"
+      "sha256": "84bf35a8b4568708726d6ccab2d33de100f1429fd7450c424f43bfe26664dd9e"
     },
     {
       "model_id": "BL-P001",
       "model": "X1 Carbon",
       "file": "X1-Carbon.json",
-      "revision": 6,
+      "revision": 7,
       "status": "prepared",
-      "sha256": "e7544fcee886498c3d40ee167aaf1b3c57ab548bf6f48c5a51a56bcf724369c4"
+      "sha256": "62ebee862b79d5a4bc321fe649d18c8525ddd92ebd3bfed5b6908068c2a6d096"
     },
     {
       "model_id": "C13",
       "model": "X1E",
       "file": "X1E.json",
-      "revision": 6,
+      "revision": 7,
       "status": "prepared",
-      "sha256": "ffdc3ada1d0e46825a47430ab8964be7ce5ebe756a42ef4e90f7953a21640f34"
+      "sha256": "349c8491a981c6d3c245bf2b1f346090355c4fd9685759308bcc7bfa70d9831f"
     }
   ]
 }

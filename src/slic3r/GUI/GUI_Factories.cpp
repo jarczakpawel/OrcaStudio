@@ -1958,17 +1958,13 @@ void MenuFactory::create_filament_action_menu(bool init, int active_filament_men
             plater()->sidebar().decompose_filament_color(kSidebarContextMenuFilamentId); }, "", nullptr,
         []() { return plater()->sidebar().combos_filament().size() >= 2; }, m_parent);
 
-    if (active_filament_menu_id >= 0 && BMCUSettingsPanel::HasEnabledUnit()) {
-        wxMenu* bmcu = new wxMenu();
+    if (active_filament_menu_id >= 0) {
         const auto channels = BMCUSettingsPanel::AvailableChannels();
         const auto selected = std::find_if(channels.begin(), channels.end(), [active_filament_menu_id](const auto& channel) {
             return channel.tool == active_filament_menu_id;
         });
         if (selected != channels.end()) {
-            append_menu_item(bmcu, wxID_ANY, _L("Edit BMCU channel"), "",
-                [active_filament_menu_id](wxCommandEvent&) {
-                    BMCUSettingsPanel::EditProjectChannel(wxGetApp().plater(), active_filament_menu_id);
-                }, "", nullptr, [] { return true; }, m_parent);
+            auto* bmcu = new wxMenu();
             append_menu_item(bmcu, wxID_ANY, _L("DM Load"), "",
                 [active_filament_menu_id](wxCommandEvent&) {
                     BMCUSettingsPanel::SendProjectMotion(active_filament_menu_id, 10);
@@ -1977,22 +1973,9 @@ void MenuFactory::create_filament_action_menu(bool init, int active_filament_men
                 [active_filament_menu_id](wxCommandEvent&) {
                     BMCUSettingsPanel::SendProjectMotion(active_filament_menu_id, 13);
                 }, "", nullptr, [] { return true; }, m_parent);
-            bmcu->AppendSeparator();
+            append_submenu(menu, bmcu, wxID_ANY, "BMCU-EXT", "", "",
+                [] { return true; }, m_parent);
         }
-        append_menu_item(bmcu, wxID_ANY, _L("Use original AMS / Unassign BMCU"), "",
-            [active_filament_menu_id](wxCommandEvent&) {
-                BMCUSettingsPanel::AssignProjectFilament(active_filament_menu_id, -1, -1);
-            }, "", nullptr, [] { return true; }, m_parent);
-        for (const auto& channel : channels) {
-            if (channel.tool >= 0 && channel.tool != active_filament_menu_id) continue;
-            const wxString label = wxString::Format("BMCU-EXT-%c / F%d", 'A' + channel.unit, channel.slot);
-            append_menu_item(bmcu, wxID_ANY, label, "",
-                [active_filament_menu_id, channel](wxCommandEvent&) {
-                    BMCUSettingsPanel::AssignProjectFilament(active_filament_menu_id, channel.unit, channel.slot);
-                }, "", nullptr, [] { return true; }, m_parent);
-        }
-        append_submenu(menu, bmcu, wxID_ANY, "BMCU-EXT", "", "",
-            [] { return true; }, m_parent);
     }
 
     menu->AppendSeparator(); // ORCA use seperator for reducing accidental clicks to delete

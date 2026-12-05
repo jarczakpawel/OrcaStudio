@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -27,7 +28,8 @@ inline std::string bmcu_encode_motion(int unit, int slot, int opcode, int sequen
 }
 
 inline std::string bmcu_expand_macro(const std::string& macro, int unit, int slot, int nozzle, int temperature,
-                                     int distance_mm, int wait_seconds, int load_wait_seconds, int& sequence, double purge_length = 0.0)
+                                     int distance_mm, int wait_seconds, int load_wait_seconds, int& sequence,
+                                     double purge_length = 0.0, double prime_length = 0.0)
 {
     std::string lines;
     size_t cursor = 0;
@@ -53,14 +55,33 @@ inline std::string bmcu_expand_macro(const std::string& macro, int unit, int slo
         else if (key == "bmcu_stop") opcode = 15;
         if (opcode) lines += bmcu_encode_motion(unit, slot, opcode, ++sequence, opcode == 12 ? distance_mm : 0);
         else if (key == "bmcu_purge") {
-            double remaining = purge_length > 0.0 ? purge_length : 30.0;
+            const double length = purge_length > 0.0 ? purge_length : 30.0;
+            double initial = std::min(length, 23.7);
             lines += "M83\nM106 P1 S60\n";
-            while (remaining > 0.001) {
-                const double amount = remaining > 20.0 ? 20.0 : remaining;
+            while (initial > 0.001) {
+                const double amount = std::min(initial, 20.0);
                 lines += "G1 E" + std::to_string(amount) + " F240\n";
-                remaining -= amount;
+                initial -= amount;
+            }
+            const double pulse = std::max(0.0, length - 23.7);
+            for (int i = 0; i < 4 && pulse > 0.001; ++i) {
+                lines += "G1 E" + std::to_string(pulse * 0.02) + " F50\n";
+                lines += "G1 E" + std::to_string(pulse * 0.23) + " F240\n";
             }
             lines += "M106 P1 S0\n";
+        }
+        else if (key == "bmcu_prime" && purge_length > 0.0 && prime_length > 0.0)
+            lines += "M83\nG1 E" + std::to_string(prime_length) + " F240\n";
+        else if (key == "bmcu_prime_x1e" && purge_length > 0.0 && prime_length > 0.0) {
+            lines += "M83\n";
+            if (prime_length > 2.0)
+                lines += "G1 E" + std::to_string(prime_length - 2.0) + " F200\nG1 E2 F20\n";
+            else
+                lines += "G1 E" + std::to_string(prime_length) + " F20\n";
+        }
+        else if (key == "bmcu_compensate_5" || key == "bmcu_compensate_6" || key == "bmcu_compensate_2") {
+            if (purge_length > 0.0)
+                lines += "M106 P1 S60\nG1 E" + key.substr(key.size() - 1) + " F240\nM106 P1 S0\n";
         }
         else if (key == "temperature") lines += std::to_string(temperature);
         else if (key == "load_wait_s") lines += std::to_string(load_wait_seconds);
