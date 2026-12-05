@@ -1061,16 +1061,16 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
         _L("Loads and retracts the selected filament, then loads the same or another channel."));
     step2_info->Wrap(FromDIP(380));
     step2->Add(step2_info, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
-    auto* second_row = new wxBoxSizer(wxHORIZONTAL);
-    second_row->Add(new wxStaticText(this, wxID_ANY, _L("Final LOAD")), 0,
+    auto* final_load_row = new wxBoxSizer(wxHORIZONTAL);
+    final_load_row->Add(new wxStaticText(this, wxID_ANY, _L("Final LOAD")), 0,
         wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(10));
     m_stage2_second = new wxChoice(this, wxID_ANY);
     m_stage2_second->Append(_L("Same channel"));
     for (int slot = 0; slot < 4; ++slot)
         m_stage2_second->Append(wxString::Format("F%d", slot));
     m_stage2_second->SetSelection(0);
-    second_row->Add(m_stage2_second, 0, wxALIGN_CENTER_VERTICAL);
-    step2->Add(second_row, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
+    final_load_row->Add(m_stage2_second, 0, wxALIGN_CENTER_VERTICAL);
+    step2->Add(final_load_row, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
     m_stage2_test = new wxButton(this, wxID_ANY, _L("Run test 2"));
     step2->Add(m_stage2_test, 0, wxALL, FromDIP(8));
     test_cards->Add(step2, 1, wxEXPAND);
