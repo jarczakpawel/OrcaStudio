@@ -23,6 +23,7 @@
 #include <ctime>
 #include "slic3r/GUI/DeviceManager.hpp"
 #include "slic3r/GUI/DeviceCore/DevExtruderSystem.h"
+#include "slic3r/GUI/BMCUSettingsPanel.hpp"
 #include "slic3r/GUI/Widgets/ProgressBar.hpp"
 #include "libslic3r/calib.hpp"
 #include <boost/log/trivial.hpp>
@@ -2168,6 +2169,9 @@ wxBoxSizer *StatusBasePanel::create_ams_group(wxWindow *parent)
     //m_ams_control->SetMinSize(wxSize(FromDIP(510), FromDIP(286)));
     m_ams_control->SetDoubleBuffered(true);
     sizer_box->Add(m_ams_control, 0, wxALIGN_CENTER_HORIZONTAL | wxALL, FromDIP(10));
+    m_bmcu_channels = new wxStaticText(m_ams_control_box, wxID_ANY, wxEmptyString);
+    sizer_box->Add(m_bmcu_channels, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, FromDIP(12));
+    m_bmcu_channels->Hide();
 
     m_ams_control_box->SetBackgroundColour(*wxWHITE);
     m_ams_control_box->SetSizer(sizer_box);
@@ -2999,6 +3003,21 @@ void StatusPanel::update(MachineObject *obj)
     update_misc_ctrl(obj);
 
     update_ams(obj);
+    if (m_bmcu_channels) {
+        wxString label;
+        for (const auto& channel : BMCUSettingsPanel::AvailableChannels()) {
+            if (channel.tool < 0) continue;
+            if (!label.empty()) label += "  |  ";
+            label += wxString::Format("BMCU-EXT-%c / F%d (T%d)", 'A' + channel.unit, channel.slot, channel.tool);
+        }
+        if (!label.empty()) label += " - " + _L("configured; active channel unavailable (one-way)");
+        if (m_bmcu_channels->GetLabel() != label)
+            m_bmcu_channels->SetLabel(label);
+        if (m_bmcu_channels->IsShown() != !label.empty()) {
+            m_bmcu_channels->Show(!label.empty());
+            m_ams_control_box->Layout();
+        }
+    }
     update_cali(obj);
 
     update_rack(obj);

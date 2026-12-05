@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "model_id": "C13",
-  "revision": 4,
+  "revision": 5,
   "load": [
     "G1 X65 Y265 F12000",
     "M104 S{{temperature}}",
@@ -10,9 +10,7 @@
     "{{bmcu_load}}",
     "M400 S{{load_wait_s}}",
     "M83",
-    "G1 E10 F180",
-    "G1 E10 F180",
-    "G1 E10 F180",
+    "{{bmcu_purge}}",
     "M400 S3",
     "{{bmcu_on_use}}"
   ],

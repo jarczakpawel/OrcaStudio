@@ -56,6 +56,7 @@
 #include <wx/clipbrd.h>
 #include <wx/dataobj.h>
 #include <openssl/evp.h>
+#include <atomic>
 #include <cstdio>
 #include <memory>
 
@@ -274,16 +275,31 @@ std::string bmcu_default_macro(const std::string& model_id, bool load)
     return bmcu_macro_lines(profile[load ? "load" : "unload"]);
 }
 
-std::string bmcu_saved_macro(const std::string& serial, const std::string&, int unit, bool load)
+std::string bmcu_saved_macro(const std::string& serial, const std::string& model_id, int unit, bool load)
 {
     const auto* cfg = wxGetApp().app_config;
     std::string stored;
     if (cfg && !serial.empty() && cfg->get("bmcu_" + serial,
             std::string(load ? "macro_load_" : "macro_unload_") + std::to_string(unit), stored)) {
         const auto value = nlohmann::json::parse(stored, nullptr, false);
-        if (value.is_string()) return value.get<std::string>();
+        if (value.is_string()) {
+            const std::string macro = value.get<std::string>();
+            const std::string hash = bmcu_sha256(macro);
+            const bool a1mini = model_id == "N1";
+            const bool a1 = model_id == "N2S";
+            const bool corexy = bmcu_test_corexy(model_id);
+            const bool old_load = a1mini && hash == "9b42ccbd9f5463f12c0056cae590d4b1b38ffb5d00f2c12839deeac542d1028a" ||
+                                  a1 && hash == "c8019a1d082c2046a5094b1e6d42d891f4ea3e66b9334612a89bd2192ae9b79c" ||
+                                  corexy && hash == "538aa5b78b62882fbbaed4d2d3686c4c044a5c7d0cfe80b00fa9cb3af32e463d";
+            const bool old_unload = a1mini && hash == "5b3239bc69f2e581436420c3ed6898243a10932081ed4da63e883f1fff018f18" ||
+                                    a1 && hash == "54820cb79efc1581214285cb647e7de83b93c876c4b431026fd8fc200f95a029" ||
+                                    corexy && hash == "e79324de0c49e02c630ed462239576846bd8bc946ee305fa94a46d0ce59e05fe";
+            if ((load && old_load) || (!load && old_unload))
+                return bmcu_default_macro(model_id, load);
+            return macro;
+        }
     }
-    return {};
+    return bmcu_default_macro(model_id, load);
 }
 
 std::string bmcu_test_gcode(const std::string& model_id, int unit, int nozzle, int first_slot, int second_slot,
@@ -500,10 +516,11 @@ private:
 class BMCUMacroCatalogDialog final : public wxDialog
 {
 public:
-    explicit BMCUMacroCatalogDialog(wxWindow* parent, const std::string& selected_model)
+    explicit BMCUMacroCatalogDialog(wxWindow* parent, const std::string& selected_model,
+                                    std::function<void(const std::string&, bool)> apply)
         : wxDialog(parent, wxID_ANY, _L("BMCU macro catalog"), wxDefaultPosition,
             parent->FromDIP(wxSize(1110, 540)), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
-          m_local(bmcu_read_json("manifest.json"))
+          m_local(bmcu_read_json("manifest.json")), m_apply(std::move(apply))
     {
         auto* layout = new wxBoxSizer(wxVERTICAL);
         m_list = new wxListCtrl(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_SINGLE_SEL);
@@ -607,16 +624,17 @@ public:
             const long row = m_list->GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
             m_check->SetLabel(_L("Download GitHub macros") +
                 (row < 0 ? wxString() : " - " + m_list->GetItemText(row)));
-            m_check->Enable((row >= 0 || !selected_model.empty()) && !m_loading);
+            m_check->Enable(!m_loading);
         };
         update_label();
         m_list->Bind(wxEVT_LIST_ITEM_SELECTED, [update_label](wxListEvent&) { update_label(); });
         m_list->Bind(wxEVT_LIST_ITEM_DESELECTED, [update_label](wxListEvent&) { update_label(); });
         m_check->Bind(wxEVT_BUTTON, [this, selected_model](wxCommandEvent&) {
             const long row = m_list->GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
-            if (m_loading || (row < 0 && selected_model.empty()) ||
-                (row >= 0 && static_cast<size_t>(row) >= m_ids.size())) return;
-            m_requested_model = row >= 0 ? m_ids[row] : selected_model;
+            if (m_loading || (row >= 0 && static_cast<size_t>(row) >= m_ids.size())) return;
+            m_requested_model = m_auto_refresh ? std::string() :
+                row >= 0 ? m_ids[row] : selected_model;
+            m_auto_refresh = false;
             m_loading = true;
             m_fetching_profile = false;
             m_check->Disable();
@@ -654,6 +672,12 @@ public:
                     m_online = online;
                     m_checked = true;
                     refresh();
+                    if (m_requested_model.empty()) {
+                        m_loading = false;
+                        m_status->SetLabel(_L("GitHub macro catalog updated."));
+                        update_label();
+                        break;
+                    }
                     m_online_model = {};
                     for (const auto& model : m_online["models"]) {
                         if (bmcu_json_string(model, "model_id") == m_requested_model) {
@@ -722,30 +746,26 @@ public:
                 unload->SetFont(wxGetApp().code_font());
                 content->Add(unload, 1, wxEXPAND | wxBOTTOM, FromDIP(8));
                 auto* buttons = new wxBoxSizer(wxHORIZONTAL);
-                auto* copy_load = new wxButton(&preview, wxID_ANY, _L("Copy LOAD"));
-                auto* copy_unload = new wxButton(&preview, wxID_ANY, _L("Copy UNLOAD"));
-                buttons->Add(copy_load, 0, wxRIGHT, FromDIP(8));
-                buttons->Add(copy_unload);
+                auto* use_load = new wxButton(&preview, wxID_ANY, _L("Use this LOAD"));
+                auto* use_unload = new wxButton(&preview, wxID_ANY, _L("Use this UNLOAD"));
+                buttons->Add(use_load, 0, wxRIGHT, FromDIP(8));
+                buttons->Add(use_unload);
                 buttons->AddStretchSpacer();
                 buttons->Add(new wxButton(&preview, wxID_OK, _L("Close")));
                 content->Add(buttons, 0, wxEXPAND);
-                copy_load->Bind(wxEVT_BUTTON, [load_text](wxCommandEvent&) {
-                    if (wxTheClipboard->Open()) {
-                        wxTheClipboard->SetData(new wxTextDataObject(load_text));
-                        wxTheClipboard->Close();
-                    }
+                use_load->Bind(wxEVT_BUTTON, [this, load_text, &preview](wxCommandEvent&) {
+                    m_apply(load_text.ToStdString(wxConvUTF8), true);
+                    preview.EndModal(wxID_OK);
                 });
-                copy_unload->Bind(wxEVT_BUTTON, [unload_text](wxCommandEvent&) {
-                    if (wxTheClipboard->Open()) {
-                        wxTheClipboard->SetData(new wxTextDataObject(unload_text));
-                        wxTheClipboard->Close();
-                    }
+                use_unload->Bind(wxEVT_BUTTON, [this, unload_text, &preview](wxCommandEvent&) {
+                    m_apply(unload_text.ToStdString(wxConvUTF8), false);
+                    preview.EndModal(wxID_OK);
                 });
                 auto* outer = new wxBoxSizer(wxVERTICAL);
                 outer->Add(content, 1, wxEXPAND | wxALL, FromDIP(14));
                 preview.SetSizer(outer);
                 preview.CentreOnParent();
-                m_status->SetLabel(_L("Online macro ready to copy."));
+                m_status->SetLabel(_L("Choose a macro to insert into the editor."));
                 update_label();
                 preview.ShowModal();
                 break;
@@ -762,6 +782,10 @@ public:
             }
         });
         CentreOnParent();
+        CallAfter([this] {
+            wxCommandEvent event(wxEVT_BUTTON, m_check->GetId());
+            m_check->GetEventHandler()->ProcessEvent(event);
+        });
     }
 
     ~BMCUMacroCatalogDialog() override
@@ -771,6 +795,7 @@ public:
 
 private:
     nlohmann::json m_local;
+    std::function<void(const std::string&, bool)> m_apply;
     nlohmann::json m_online;
     bool m_checked = false;
     wxListCtrl* m_list = nullptr;
@@ -782,6 +807,7 @@ private:
     std::string m_requested_model;
     bool m_loading = false;
     bool m_fetching_profile = false;
+    bool m_auto_refresh = true;
 };
 
 BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL | wxBORDER_NONE)
@@ -860,11 +886,9 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
         m_retract_wait[unit] = new wxSpinCtrl(group, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(FromDIP(90), -1));
         m_retract_wait[unit]->SetRange(1, 3600);
         retract_row->Add(m_retract_wait[unit], 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(20));
-        retract_row->Add(new wxStaticText(group, wxID_ANY, _L("Wait for loading (s)")),
-            0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(8));
         m_load_wait[unit] = new wxSpinCtrl(group, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(FromDIP(90), -1));
         m_load_wait[unit]->SetRange(1, 300);
-        retract_row->Add(m_load_wait[unit], 0, wxALIGN_CENTER_VERTICAL);
+        m_load_wait[unit]->Hide();
         section->Add(retract_row, 0, wxBOTTOM, FromDIP(10));
         m_retract_rows[unit] = retract_row;
         const auto save_retract = [this, unit](wxCommandEvent&) {
@@ -995,10 +1019,11 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     m_full_retract->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { SendMotionCommand(13); });
     layout->Add(editor, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
     m_editor_section = editor;
+    layout->Show(editor, false, true);
 
     auto* test = new wxStaticBoxSizer(wxVERTICAL, this, _L("BMCU-EXT loading and unloading test"));
     auto* intro = new wxStaticText(this, wxID_ANY,
-        _L("BMCU-EXT only receives commands from the printer. The printer cannot tell when retraction has finished, so you must set the distance and waiting time."));
+        _L("Test 1: load and unload one channel. Test 2: load, unload, then load another channel."));
     intro->Wrap(FromDIP(900));
     test->Add(intro, 0, wxEXPAND | wxALL, FromDIP(8));
     auto* unit_row = new wxBoxSizer(wxHORIZONTAL);
@@ -1028,8 +1053,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     first_row->Add(new wxStaticText(this, wxID_ANY, "mm"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(18));
     m_stage1_test = new wxButton(this, wxID_ANY, _L("Test step 1"));
     first_row->Add(m_stage1_test, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(8));
-    m_stage1_confirm = new wxButton(this, wxID_ANY, _L("Confirm step 1"));
-    first_row->Add(m_stage1_confirm, 0, wxALIGN_CENTER_VERTICAL);
+
     step1->Add(first_row, 0, wxALL, FromDIP(8));
     test->Add(step1, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
 
@@ -1078,7 +1102,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     test->Add(motion_limit, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
     layout->Add(test, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
     m_test_section = test;
-    m_advanced_toggle = new wxButton(this, wxID_ANY, _L("Advanced"));
+    m_advanced_toggle = new wxButton(this, wxID_ANY, _L("Macros"));
     layout->Add(m_advanced_toggle, 0, wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
     m_advanced_panel = new wxPanel(this, wxID_ANY);
     auto* advanced = new wxBoxSizer(wxVERTICAL);
@@ -1088,14 +1112,14 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     advanced->Add(advanced_help, 0, wxEXPAND | wxBOTTOM, FromDIP(10));
     advanced->Add(new wxStaticText(m_advanced_panel, wxID_ANY, _L("LOAD macro")), 0, wxBOTTOM, FromDIP(4));
     m_macro_load = new wxTextCtrl(m_advanced_panel, wxID_ANY, wxEmptyString, wxDefaultPosition,
-        wxSize(-1, FromDIP(190)), wxTE_MULTILINE | wxTE_DONTWRAP | wxHSCROLL);
+        wxSize(FromDIP(490), FromDIP(190)), wxTE_MULTILINE | wxTE_DONTWRAP | wxHSCROLL);
     m_macro_load->SetFont(wxGetApp().code_font());
-    advanced->Add(m_macro_load, 0, wxEXPAND | wxBOTTOM, FromDIP(12));
+    advanced->Add(m_macro_load, 0, wxBOTTOM, FromDIP(12));
     advanced->Add(new wxStaticText(m_advanced_panel, wxID_ANY, _L("UNLOAD macro")), 0, wxBOTTOM, FromDIP(4));
     m_macro_unload = new wxTextCtrl(m_advanced_panel, wxID_ANY, wxEmptyString, wxDefaultPosition,
-        wxSize(-1, FromDIP(240)), wxTE_MULTILINE | wxTE_DONTWRAP | wxHSCROLL);
+        wxSize(FromDIP(490), FromDIP(240)), wxTE_MULTILINE | wxTE_DONTWRAP | wxHSCROLL);
     m_macro_unload->SetFont(wxGetApp().code_font());
-    advanced->Add(m_macro_unload, 0, wxEXPAND | wxBOTTOM, FromDIP(12));
+    advanced->Add(m_macro_unload, 0, wxBOTTOM, FromDIP(12));
     auto* macro_tokens = new wxStaticText(m_advanced_panel, wxID_ANY,
         "{{bmcu_keepalive}}  {{bmcu_load}}  {{bmcu_on_use}}  {{bmcu_before_pull_back}}  {{bmcu_pull_back}}  "
         "{{temperature}}  {{load_wait_s}}  {{retract_wait_s}}  {{retract_mm}}  {{unit}}  {{channel}}  {{nozzle}}");
@@ -1104,11 +1128,9 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     auto* macro_buttons = new wxWrapSizer(wxHORIZONTAL);
     m_macro_save = new wxButton(m_advanced_panel, wxID_ANY, _L("Save macros"));
     m_macro_reset = new wxButton(m_advanced_panel, wxID_ANY, _L("Clear saved macros"));
-    m_macro_preview = new wxButton(m_advanced_panel, wxID_ANY, _L("Preview default macros"));
     m_macro_catalog = new wxButton(m_advanced_panel, wxID_ANY, _L("Printer macro catalog"));
     macro_buttons->Add(m_macro_save, 0, wxRIGHT, FromDIP(10));
     macro_buttons->Add(m_macro_reset, 0, wxRIGHT, FromDIP(10));
-    macro_buttons->Add(m_macro_preview, 0, wxRIGHT, FromDIP(10));
     macro_buttons->Add(m_macro_catalog, 0, wxRIGHT, FromDIP(10));
     advanced->Add(macro_buttons, 0, wxBOTTOM, FromDIP(10));
     m_advanced_panel->SetSizer(advanced);
@@ -1123,40 +1145,10 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
         auto* manager = wxGetApp().getDeviceManager();
         const auto* device = manager ? manager->get_selected_machine() : nullptr;
         const std::string model_id = device && device->get_dev_id() == m_serial ? device->printer_type : "";
-        BMCUMacroCatalogDialog(this, model_id).ShowModal();
-    });
-    m_macro_preview->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-        const int unit = m_test_unit->GetSelection();
-        if (unit < 0 || unit > 3 || m_serial.empty()) return;
-        auto* manager = wxGetApp().getDeviceManager();
-        const auto* device = manager ? manager->get_selected_machine() : nullptr;
-        const std::string model_id = device && device->get_dev_id() == m_serial ? device->printer_type : "";
-        wxDialog dialog(this, wxID_ANY, _L("Default BMCU-EXT macros") +
-            wxString::Format(" - BMCU-EXT-%c", 'A' + unit),
-            wxDefaultPosition, FromDIP(wxSize(900, 680)), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
-        auto* content = new wxBoxSizer(wxVERTICAL);
-        auto* notice = new wxStaticText(&dialog, wxID_ANY,
-            _L("Read-only preview. Closing this window does not change or delete your saved or unsaved macros."));
-        notice->Wrap(FromDIP(850));
-        content->Add(notice, 0, wxEXPAND | wxBOTTOM, FromDIP(10));
-        content->Add(new wxStaticText(&dialog, wxID_ANY, _L("LOAD macro")), 0, wxBOTTOM, FromDIP(5));
-        auto* load = new wxTextCtrl(&dialog, wxID_ANY,
-            wxString::FromUTF8(bmcu_default_macro(model_id, true)), wxDefaultPosition,
-            wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP | wxHSCROLL);
-        load->SetFont(wxGetApp().code_font());
-        content->Add(load, 1, wxEXPAND | wxBOTTOM, FromDIP(12));
-        content->Add(new wxStaticText(&dialog, wxID_ANY, _L("UNLOAD macro")), 0, wxBOTTOM, FromDIP(5));
-        auto* unload = new wxTextCtrl(&dialog, wxID_ANY,
-            wxString::FromUTF8(bmcu_default_macro(model_id, false)), wxDefaultPosition,
-            wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP | wxHSCROLL);
-        unload->SetFont(wxGetApp().code_font());
-        content->Add(unload, 1, wxEXPAND | wxBOTTOM, FromDIP(12));
-        content->Add(new wxButton(&dialog, wxID_OK, _L("Close")), 0, wxALIGN_RIGHT);
-        auto* outer = new wxBoxSizer(wxVERTICAL);
-        outer->Add(content, 1, wxEXPAND | wxALL, FromDIP(15));
-        dialog.SetSizer(outer);
-        dialog.CentreOnParent();
-        dialog.ShowModal();
+        BMCUMacroCatalogDialog(this, model_id, [this](const std::string& macro, bool load) {
+            (load ? m_macro_load : m_macro_unload)->ChangeValue(wxString::FromUTF8(macro));
+            m_status->SetLabel(_L("Macro loaded into editor. Save macros to apply."));
+        }).ShowModal();
     });
     m_macro_save->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         const int unit = m_test_unit->GetSelection();
@@ -1239,7 +1231,6 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
     m_stage2_wait->Bind(wxEVT_SPINCTRL, save_wait);
     m_stage2_wait->Bind(wxEVT_TEXT, save_wait);
     m_stage1_test->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { RunMotionTest(1); });
-    m_stage1_confirm->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { ConfirmStage1(); });
     m_stage2_test->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { RunMotionTest(2); });
 
     m_split_help = new wxStaticText(this, wxID_ANY,
@@ -1272,7 +1263,6 @@ void BMCUSettingsPanel::SetPrinter(std::string serial, bool supported)
     }
     if (m_serial != serial) {
         m_selected_slot = -1;
-        m_stage1_sent.fill(false);
     }
     m_serial = std::move(serial);
     m_status->SetLabel(m_serial.empty() ? _L("Select a Bambu printer to configure BMCU-EXT.") :
@@ -1441,7 +1431,7 @@ void BMCUSettingsPanel::UpdateControls()
         std::any_of(m_units.begin(), m_units.end(), [](const wxCheckBox* unit) { return unit->GetValue(); });
     if (m_unload_help->IsShown() != any_enabled) {
         m_unload_help->Show(any_enabled);
-        GetSizer()->Show(m_editor_section, any_enabled, true);
+        GetSizer()->Show(m_editor_section, false, true);
         GetSizer()->Show(m_test_section, any_enabled, true);
         m_advanced_toggle->Show(any_enabled);
         if (!any_enabled) m_advanced_panel->Hide();
@@ -1506,24 +1496,6 @@ void BMCUSettingsPanel::LoadAdvancedMacros()
     m_macro_unload->ChangeValue(wxString::FromUTF8(bmcu_saved_macro(m_serial, model_id, unit, false)));
 }
 
-void BMCUSettingsPanel::ConfirmStage1()
-{
-    const int unit = m_test_unit ? m_test_unit->GetSelection() : -1;
-    if (unit < 0 || unit > 3 || !m_stage1_sent[unit] || m_sending || m_serial.empty()) return;
-    if (wxMessageBox(_L("Did the first channel load and unload correctly, with the filament ending at the chosen position?"),
-        "BMCU-EXT", wxYES_NO | wxICON_QUESTION, this) != wxYES) return;
-    if (auto* cfg = wxGetApp().app_config) {
-        const std::string section = "bmcu_" + m_serial;
-        const std::string suffix = std::to_string(unit);
-        cfg->set(section, "test_step1_confirmed_mm_" + suffix, std::to_string(m_stage1_distance->GetValue()));
-        cfg->set(section, "test_step1_confirmed_slot_" + suffix, std::to_string(m_stage1_channel->GetSelection()));
-        cfg->save();
-    }
-    m_stage1_sent[unit] = false;
-    m_status->SetLabel(_L("Distance confirmation saved for this printer and BMCU unit."));
-    UpdateTestControls();
-}
-
 void BMCUSettingsPanel::UpdateTestControls()
 {
     if (!m_test_unit || !m_stage1_test || !m_stage2_test) return;
@@ -1533,18 +1505,16 @@ void BMCUSettingsPanel::UpdateTestControls()
     const bool configured = !m_sending && m_supported && !m_serial.empty() &&
         unit >= 0 && unit < 4 && m_units[unit]->GetValue() && device &&
         device->get_dev_id() == m_serial;
-    const bool ready = configured &&
-        bmcu_test_supported_model(device->printer_type) &&
-        device->is_lan_mode_printer();
+    const bool ready = configured && bmcu_test_supported_model(device->printer_type);
     const auto* cfg = wxGetApp().app_config;
     const bool custom = cfg && configured &&
         (cfg->has("bmcu_" + m_serial, "macro_load_" + std::to_string(unit)) ||
          cfg->has("bmcu_" + m_serial, "macro_unload_" + std::to_string(unit)));
     const wxString scope = custom
-        ? _L("Custom LOAD/UNLOAD macros are active for this printer and BMCU unit. Physical cutting, toolhead loading and nozzle selection depend on the saved G-code; they are not automatically verified.")
+        ? _L("Custom LOAD/UNLOAD macros are active.")
         : device && bmcu_test_feeder_only(device->printer_type)
         ? _L("Macros not available - to be developed.")
-        : _L("LOAD, cutter and UNLOAD are defined for A1/A1 mini and P1/X1. Hardware-tested: A1 mini. BMCU motion uses F0-F3.");
+        : _L("Using printer macros. Verify the filament path before running a test.");
     if (m_test_scope->GetLabel() != scope) {
         m_test_scope->SetLabel(scope);
         m_test_scope->Wrap(FromDIP(860));
@@ -1565,14 +1535,12 @@ void BMCUSettingsPanel::UpdateTestControls()
         !bmcu_saved_macro(m_serial, device->printer_type, unit, true).empty() &&
         !bmcu_saved_macro(m_serial, device->printer_type, unit, false).empty();
     m_stage1_test->Enable(ready && first && has_macros);
-    m_stage1_confirm->Enable(ready && m_stage1_sent[unit]);
     m_stage2_test->Enable(ready && second && has_macros);
     const bool editable = !m_sending && m_supported && !m_serial.empty();
     m_macro_load->Enable(editable);
     m_macro_unload->Enable(editable);
     m_macro_save->Enable(editable);
     m_macro_reset->Enable(editable);
-    m_macro_preview->Enable(editable);
     m_macro_catalog->Enable(true);
 
 }
@@ -1586,9 +1554,8 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     auto* network = wxGetApp().getAgent();
     auto agent = network ? network->get_printer_agent() : nullptr;
     if (!device || !agent || agent->get_agent_info().id != "bbl" || device->get_dev_id() != m_serial ||
-        !bmcu_test_supported_model(device->printer_type) ||
-        !device->is_lan_mode_printer() || !m_units[unit]->GetValue()) {
-        m_status->SetLabel(_L("The test requires a supported Bambu printer in LAN mode and an enabled BMCU unit."));
+        !bmcu_test_supported_model(device->printer_type) || !m_units[unit]->GetValue()) {
+        m_status->SetLabel(_L("The test requires a supported Bambu printer and an enabled BMCU unit."));
         return;
     }
     if (bmcu_saved_macro(m_serial, device->printer_type, unit, true).empty() ||
@@ -1635,11 +1602,10 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     }
     m_retract_mm[unit]->SetValue(distance_mm);
     m_retract_wait[unit]->SetValue(wait_seconds);
-    if (stage == 1)
-        m_stage1_sent[unit] = false;
     m_sending = true;
     UpdateControls();
     const auto weak = std::weak_ptr<int>(m_alive);
+    const bool lan_mode = device->is_lan_mode_printer();
     const auto ip = device->get_dev_ip();
     const auto password = device->get_access_code();
     const auto folder = device->get_ftp_folder();
@@ -1655,7 +1621,7 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         m_load_wait[unit]->GetValue(), temp_a, temp_b, profile_a, profile_b,
         bmcu_saved_macro(serial, model_id, unit, true), bmcu_saved_macro(serial, model_id, unit, false));
     m_status->SetLabel(_L("Preparing and sending BMCU-EXT test to the printer..."));
-    std::thread([weak, this, agent, serial, ip, password, folder, ssl_ftp, ssl_mqtt,
+    std::thread([weak, this, agent, serial, lan_mode, ip, password, folder, ssl_ftp, ssl_mqtt,
                  gcode, model_id, nozzle_diameter, unit, stage] {
         const wxString filename = wxFileName::CreateTempFileName("bmcu-ext-test");
         wxRemoveFile(filename);
@@ -1672,14 +1638,15 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
             params.task_name = "BMCU-EXT calibration";
             params.project_name = "BMCU-EXT calibration";
             params.preset_name = "BMCU-EXT calibration";
-            params.connection_type = "lan";
+            params.connection_type = lan_mode ? "lan" : "cloud";
             params.print_type = "from_normal";
             params.plate_index = 1;
             params.use_ssl_for_ftp = ssl_ftp;
             params.use_ssl_for_mqtt = ssl_mqtt;
             params.task_use_ams = false;
             params.task_bed_type = "auto";
-            sent = agent->start_local_print(params, nullptr, nullptr) == 0;
+            sent = lan_mode ? agent->start_local_print(params, nullptr, nullptr) == 0
+                            : agent->start_print(params, nullptr, nullptr, nullptr) == 0;
         }
         wxRemoveFile(archive);
         wxGetApp().CallAfter([weak, this, serial, model_id, unit, stage, sent] {
@@ -1689,11 +1656,10 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
                 UpdateControls();
                 return;
             }
-            if (stage == 1 && sent) m_stage1_sent[unit] = true;
             m_status->SetLabel(!sent
-                ? _L("BMCU-EXT test could not be uploaded or started. Check the LAN connection and printer status.")
+                ? _L("BMCU-EXT test could not be uploaded or started. Check the printer connection and LAN/cloud configuration.")
                 : stage == 1
-                    ? _L("Test 1 sent. Check the filament position after it finishes. You may confirm the distance if you wish.")
+                    ? _L("Test 1 sent. Check the filament position after it finishes.")
                     : bmcu_test_feeder_only(model_id)
                         ? _L("Test 2 sent. After it finishes, check whether the second channel is fed to the BMCU output, not the toolhead.")
                         : _L("Test 2 sent. After it finishes, check whether the second channel is loaded."));
@@ -1790,17 +1756,14 @@ std::string BMCUSettingsPanel::PrintRuntime(const std::string& serial, const std
         if (channel.tool < 0) continue;
         const std::string suffix = std::to_string(channel.unit);
         const std::string prefix = channel_key(channel.unit, channel.slot);
-        const auto read_macro = [&](const char* key) {
-            const auto value = nlohmann::json::parse(cfg->get(section, std::string(key) + suffix), nullptr, false);
-            return value.is_string() ? value.get<std::string>() : std::string();
-        };
         const std::string material = cfg->get(section, prefix + "material");
         const std::string color = cfg->get(section, prefix + "color");
         const int low = settings(cfg->get(section, prefix + "min_temp"), 0, 0, 350);
         const int high = settings(cfg->get(section, prefix + "max_temp"), 0, 0, 350);
         tools[std::to_string(channel.tool)] = {
             {"unit", channel.unit}, {"slot", channel.slot}, {"nozzle", channel.nozzle},
-            {"load", read_macro("macro_load_")}, {"unload", read_macro("macro_unload_")},
+            {"load", bmcu_saved_macro(serial, model_id, channel.unit, true)},
+            {"unload", bmcu_saved_macro(serial, model_id, channel.unit, false)},
             {"profile", encode_bmcu_m1004(channel.unit, channel.slot, material, color, low, high)},
             {"material", material}, {"color", color}, {"min_temp", low}, {"max_temp", high},
             {"distance", settings(cfg->get(section, "retract_mm_" + suffix), 115, 1, 65535)},
@@ -1953,6 +1916,164 @@ bool BMCUSettingsPanel::AssignProjectFilament(int tool, int unit, int slot)
             }
     if (wxGetApp().plater()) wxGetApp().plater()->update(false, true);
     return true;
+}
+
+void BMCUSettingsPanel::EditProjectChannel(wxWindow* parent, int tool)
+{
+    BMCUExtPrinter printer;
+    if (!active_bmcu_ext_printer(printer)) return;
+    const auto channels = AvailableChannels();
+    const auto channel = std::find_if(channels.begin(), channels.end(), [tool](const Channel& c) {
+        return c.tool == tool;
+    });
+    if (channel == channels.end()) return;
+    auto* cfg = wxGetApp().app_config;
+    if (!cfg) return;
+    const std::string section = "bmcu_" + printer.serial;
+    const std::string prefix = channel_key(channel->unit, channel->slot);
+    wxDialog dialog(parent, wxID_ANY, wxString::Format("BMCU-EXT-%c / F%d - T%d", 'A' + channel->unit,
+        channel->slot, tool), wxDefaultPosition, parent->FromDIP(wxSize(425, 300)),
+        wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
+    auto* outer = new wxBoxSizer(wxVERTICAL);
+    auto* fields = new wxFlexGridSizer(2, parent->FromDIP(10), parent->FromDIP(12));
+    fields->AddGrowableCol(1);
+    fields->Add(new wxStaticText(&dialog, wxID_ANY, _L("Material")), 0, wxALIGN_CENTER_VERTICAL);
+    auto* material = new wxChoice(&dialog, wxID_ANY);
+    for (const char* name : bmcu_materials) material->Append(wxString::FromUTF8(name));
+    material->SetStringSelection(wxString::FromUTF8(channel->material));
+    fields->Add(material, 1, wxEXPAND);
+    fields->Add(new wxStaticText(&dialog, wxID_ANY, _L("Color")), 0, wxALIGN_CENTER_VERTICAL);
+    auto* color = new wxTextCtrl(&dialog, wxID_ANY, wxString::FromUTF8(channel->color));
+    fields->Add(color, 1, wxEXPAND);
+    auto* choose = new wxButton(&dialog, wxID_ANY, _L("Choose color"));
+    fields->AddSpacer(1);
+    fields->Add(choose, 0);
+    choose->Bind(wxEVT_BUTTON, [color, &dialog](wxCommandEvent&) {
+        wxColourData data;
+        data.SetColour(wxColour(color->GetValue()));
+        wxColourDialog picker(&dialog, &data);
+        if (picker.ShowModal() == wxID_OK)
+            color->ChangeValue(picker.GetColourData().GetColour().GetAsString(wxC2S_HTML_SYNTAX));
+    });
+    const auto temp = [&](const char* key, int fallback) {
+        int result = fallback;
+        const std::string stored = cfg->get(section, prefix + key);
+        const auto parsed = std::from_chars(stored.data(), stored.data() + stored.size(), result);
+        return parsed.ec == std::errc{} && parsed.ptr == stored.data() + stored.size() ? result : fallback;
+    };
+    fields->Add(new wxStaticText(&dialog, wxID_ANY, _L("Minimum temperature")), 0, wxALIGN_CENTER_VERTICAL);
+    auto* min_temp = new wxSpinCtrl(&dialog, wxID_ANY);
+    min_temp->SetRange(0, 350);
+    min_temp->SetValue(temp("min_temp", 190));
+    fields->Add(min_temp, 1, wxEXPAND);
+    fields->Add(new wxStaticText(&dialog, wxID_ANY, _L("Maximum temperature")), 0, wxALIGN_CENTER_VERTICAL);
+    auto* max_temp = new wxSpinCtrl(&dialog, wxID_ANY);
+    max_temp->SetRange(0, 350);
+    max_temp->SetValue(temp("max_temp", 230));
+    fields->Add(max_temp, 1, wxEXPAND);
+    outer->Add(fields, 1, wxEXPAND | wxALL, parent->FromDIP(14));
+    auto* buttons = dialog.CreateSeparatedButtonSizer(wxOK | wxCANCEL);
+    outer->Add(buttons, 0, wxEXPAND | wxALL, parent->FromDIP(12));
+    dialog.SetSizer(outer);
+    dialog.CentreOnParent();
+    if (dialog.ShowModal() != wxID_OK) return;
+    Profile profile;
+    profile.tool = tool;
+    profile.material = material->GetStringSelection().ToStdString();
+    profile.color = color->GetValue().ToStdString(wxConvUTF8);
+    profile.min_temp = min_temp->GetValue();
+    profile.max_temp = max_temp->GetValue();
+    if (!valid_bmcu_material(profile.material) || !valid_bmcu_color(profile.color) ||
+        profile.min_temp > profile.max_temp) {
+        wxMessageBox(_L("Invalid filament material, color or temperature range."), "BMCU-EXT",
+            wxOK | wxICON_ERROR, parent);
+        return;
+    }
+    std::transform(profile.color.begin(), profile.color.end(), profile.color.begin(),
+        [](unsigned char ch) { return static_cast<char>(std::toupper(ch)); });
+    cfg->set(section, prefix + "material", profile.material);
+    cfg->set(section, prefix + "color", profile.color);
+    cfg->set(section, prefix + "min_temp", std::to_string(profile.min_temp));
+    cfg->set(section, prefix + "max_temp", std::to_string(profile.max_temp));
+    cfg->save();
+    Transmit(printer.serial, printer.enabled, channel->unit, channel->slot, profile,
+        [tool](std::string message, bool sent) {
+            if (!sent && wxGetApp().plater())
+                wxGetApp().plater()->get_notification_manager()->push_plater_warning_notification(
+                    "BMCU-EXT T" + std::to_string(tool) + ": " + message);
+        });
+    if (wxGetApp().plater()) wxGetApp().plater()->update(false, true);
+}
+
+void BMCUSettingsPanel::SendProjectMotion(int tool, int opcode)
+{
+    if (opcode != 10 && opcode != 13) return;
+    BMCUExtPrinter printer;
+    if (!active_bmcu_ext_printer(printer)) return;
+    const auto channels = AvailableChannels();
+    const auto channel = std::find_if(channels.begin(), channels.end(), [tool](const Channel& c) {
+        return c.tool == tool;
+    });
+    if (channel == channels.end()) return;
+    static std::atomic<int> sequence{80};
+    const std::string command = bmcu_encode_motion(channel->unit, channel->slot, opcode, ++sequence);
+    auto* manager = wxGetApp().getDeviceManager();
+    const auto* device = manager ? manager->get_selected_machine() : nullptr;
+    auto* network = wxGetApp().getAgent();
+    auto agent = network ? network->get_printer_agent() : nullptr;
+    const bool native = device && device->get_dev_id() == printer.serial &&
+        device->printer_agent_id == "bbl" && agent && agent->get_agent_info().id == "bbl" &&
+        BBLNetworkPlugin::instance().network_abi() == NetworkAbi::Current;
+    const bool lan_mode = native && device->is_lan_mode_printer();
+    std::string request;
+    if (native) {
+        const nlohmann::json payload = {{"print", {{"command", "gcode_line"},
+            {"sequence_id", std::to_string(MachineObject::m_sequence_id++)}, {"param", command + "\n"}}}};
+        request = payload.dump();
+    }
+    std::thread([serial = printer.serial, unit = channel->unit, slot = channel->slot, opcode,
+                 agent = std::move(agent), request = std::move(request), lan_mode] {
+        std::lock_guard<std::mutex> guard(bmcu_publish_mutex);
+        bool sent = false;
+        if (agent && !request.empty()) {
+            const int flags = static_cast<int>(MessageFlag::MSG_SIGN) | static_cast<int>(MessageFlag::MSG_ENCRYPT);
+            const int status = lan_mode ? agent->send_message_to_printer(serial, request, 0, flags)
+                                        : agent->send_message(serial, request, 0, flags);
+            sent = status == 0;
+        }
+        if (!sent) {
+            bool matched = false;
+            Slic3r::Http::get("http://127.0.0.1:18766/api/state")
+                .timeout_connect(2).timeout_max(4)
+                .on_complete([&](std::string body, unsigned) {
+                    const auto reply = nlohmann::json::parse(body, nullptr, false);
+                    matched = reply.is_object() && reply.value("serial_guard_supported", false) &&
+                        reply.contains("data") && reply["data"].is_object() &&
+                        reply["data"].value("serial", std::string()) == serial;
+                }).perform_sync();
+            if (matched) {
+                const nlohmann::json payload = {{"source", "orcastudio-ext"}, {"serial", serial},
+                    {"unit", unit}, {"slot", slot}, {"opcode", opcode}};
+                Slic3r::Http::post("http://127.0.0.1:18766/api/motion")
+                    .timeout_connect(3).timeout_max(30)
+                    .header("Content-Type", "application/json")
+                    .header("X-BMCU-Local", "1")
+                    .set_post_body(payload.dump())
+                    .on_complete([&](std::string body, unsigned) {
+                        const auto reply = nlohmann::json::parse(body, nullptr, false);
+                        sent = reply.is_object() && reply.value("published_lines", 0) == 1 &&
+                            reply.value("confirmed_by_printer", false);
+                    }).perform_sync();
+            }
+        }
+        if (wxTheApp) wxTheApp->CallAfter([unit, slot, opcode, sent] {
+            if (!wxGetApp().plater() || wxGetApp().is_closing()) return;
+            wxGetApp().plater()->get_notification_manager()->push_plater_warning_notification(
+                wxString::Format("BMCU-EXT-%c / F%d: ", 'A' + unit, slot).ToStdString() +
+                (opcode == 10 ? "DM Load" : "Full Retract") +
+                (sent ? " - command submitted (no BMCU confirmation)" : " - send failed"));
+        });
+    }).detach();
 }
 
 void BMCUSettingsPanel::SyncProjectFilament(int tool, bool force)

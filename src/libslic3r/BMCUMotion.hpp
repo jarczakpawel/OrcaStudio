@@ -27,7 +27,7 @@ inline std::string bmcu_encode_motion(int unit, int slot, int opcode, int sequen
 }
 
 inline std::string bmcu_expand_macro(const std::string& macro, int unit, int slot, int nozzle, int temperature,
-                                     int distance_mm, int wait_seconds, int load_wait_seconds, int& sequence)
+                                     int distance_mm, int wait_seconds, int load_wait_seconds, int& sequence, double purge_length = 0.0)
 {
     std::string lines;
     size_t cursor = 0;
@@ -52,6 +52,16 @@ inline std::string bmcu_expand_macro(const std::string& macro, int unit, int slo
         else if (key == "bmcu_pull_back") opcode = 11;
         else if (key == "bmcu_stop") opcode = 15;
         if (opcode) lines += bmcu_encode_motion(unit, slot, opcode, ++sequence, opcode == 12 ? distance_mm : 0);
+        else if (key == "bmcu_purge") {
+            double remaining = purge_length > 0.0 ? purge_length : 30.0;
+            lines += "M83\nM106 P1 S60\n";
+            while (remaining > 0.001) {
+                const double amount = remaining > 20.0 ? 20.0 : remaining;
+                lines += "G1 E" + std::to_string(amount) + " F240\n";
+                remaining -= amount;
+            }
+            lines += "M106 P1 S0\n";
+        }
         else if (key == "temperature") lines += std::to_string(temperature);
         else if (key == "load_wait_s") lines += std::to_string(load_wait_seconds);
         else if (key == "retract_wait_s") lines += std::to_string(wait_seconds);

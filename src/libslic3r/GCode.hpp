@@ -293,8 +293,8 @@ public:
     GCodeWriter&    writer() { return m_writer; }
     const GCodeWriter& writer() const { return m_writer; }
     bool bmcu_has_tool(int filament_id) const;
-    std::string bmcu_command(int filament_id, bool load, int temperature);
-    std::string bmcu_transition(int previous_filament_id, int next_filament_id, int temperature);
+    std::string bmcu_command(int filament_id, bool load, int temperature, double purge_length = 0.0);
+    std::string bmcu_transition(int previous_filament_id, int next_filament_id, int temperature, double purge_length = 0.0);
     PlaceholderParser& placeholder_parser() { return m_placeholder_parser_integration.parser; }
     const PlaceholderParser& placeholder_parser() const { return m_placeholder_parser_integration.parser; }
     // Process a template through the placeholder parser, collect error messages to be reported

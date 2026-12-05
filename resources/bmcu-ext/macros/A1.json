@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "model_id": "N2S",
-  "revision": 4,
+  "revision": 5,
   "load": [
     "G1 X-48.2 F3000",
     "M104 S{{temperature}}",
@@ -10,15 +10,12 @@
     "{{bmcu_load}}",
     "M400 S{{load_wait_s}}",
     "M83",
-    "G1 E10 F180",
-    "G1 E10 F180",
-    "G1 E10 F180",
+    "{{bmcu_purge}}",
     "M400 S3",
     "{{bmcu_on_use}}"
   ],
   "unload": [
     "{{bmcu_before_pull_back}}",
-    "G28 X",
     "G1 X257 F18000",
     "G1 X283 F400",
     "G1 X257 F6000",

@@ -3770,19 +3770,19 @@ void Sidebar::init_filament_combo(PlaterPresetComboBox **combo, const int filame
     edit_btn->Bind(wxEVT_UPDATE_UI, [ext_btn, filament_idx](wxUpdateUIEvent& evt) {
         auto* manager = wxGetApp().getDeviceManager();
         const auto* device = manager ? manager->get_selected_machine() : nullptr;
-        const bool show = device && device->printer_agent_id == "bbl" &&
-            wxGetApp().preset_bundle && wxGetApp().preset_bundle->is_bbl_vendor() &&
-            BMCUSettingsPanel::HasEnabledUnit();
-        if (ext_btn->IsShown() != show) {
-            ext_btn->Show(show);
-            ext_btn->GetParent()->Layout();
-        }
         const auto channels = BMCUSettingsPanel::AvailableChannels();
         const auto current = std::find_if(channels.begin(), channels.end(), [filament_idx](const auto& channel) {
             return channel.tool == filament_idx;
         });
+        const bool show = device && device->printer_agent_id == "bbl" &&
+            wxGetApp().preset_bundle && wxGetApp().preset_bundle->is_bbl_vendor() &&
+            current != channels.end();
+        if (ext_btn->IsShown() != show) {
+            ext_btn->Show(show);
+            ext_btn->GetParent()->Layout();
+        }
         const wxString label = current == channels.end()
-            ? "EXT" : wxString::Format("%c/F%d", 'A' + current->unit, current->slot);
+            ? wxString("EXT") : wxString::Format("%c/F%d", 'A' + current->unit, current->slot);
         if (ext_btn->GetLabel() != label)
             ext_btn->SetLabel(label);
         if (current != channels.end())

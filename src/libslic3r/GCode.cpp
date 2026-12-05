@@ -1272,7 +1272,7 @@ static std::vector<Vec2d> get_path_of_change_filament(const Print& print)
         // Lift to the layer Z so the toolchange can't hit taller printed parts. Only a custom macro or
         // a switch to another physical extruder (whose firmware Tn may dock) can travel. The
         // compacted_below_object descent below brings Z back down once over the tower.
-        const bool tool_may_travel = !change_filament_gcode.empty()
+        const bool tool_may_travel = bmcu_incoming || bmcu_outgoing || !change_filament_gcode.empty()
             || (gcodegen.writer().filament() != nullptr && gcodegen.writer().filament()->extruder_id() != unsigned(new_extruder_id));
         std::string restore_layer_z_str;
         if (compacted_below_object && tool_may_travel && gcodegen.writer().get_position().z() < current_z - EPSILON) {
@@ -1503,8 +1503,13 @@ static std::vector<Vec2d> get_path_of_change_filament(const Print& print)
 
         if ((bmcu_incoming || bmcu_outgoing) && new_filament_id >= 0 &&
             bmcu_previous_filament != new_filament_id && tcr.is_tool_change) {
-            const int temp = gcodegen.m_config.nozzle_temperature.get_at(gcodegen.get_filament_config_index(new_filament_id));
-            toolchange_gcode_str = gcodegen.bmcu_transition(bmcu_previous_filament, new_filament_id, temp) + toolchange_gcode_str;
+            const size_t filament_config = gcodegen.get_filament_config_index(new_filament_id);
+            const int temp = gcodegen.m_config.nozzle_temperature.get_at(filament_config);
+            const double diameter = gcodegen.m_config.filament_diameter.get_at(filament_config);
+            const double area = M_PI * diameter * diameter / 4.0;
+            const double volume = tcr.purge_volume < EPSILON ? 0.0 : std::max(tcr.purge_volume, g_min_purge_volume);
+            const double bmcu_purge_length = area > 0.0 ? volume / area : 0.0;
+            toolchange_gcode_str = gcodegen.bmcu_transition(bmcu_previous_filament, new_filament_id, temp, bmcu_purge_length) + toolchange_gcode_str;
             need_travel_after_change_filament_gcode = true;
             gcodegen.writer().set_current_position_clear(false);
             double last_z = 0;
@@ -8369,7 +8374,7 @@ bool GCode::bmcu_has_tool(int filament_id) const
     return m_bmcu_tools.find(filament_id) != m_bmcu_tools.end();
 }
 
-std::string GCode::bmcu_command(int filament_id, bool load, int temperature)
+std::string GCode::bmcu_command(int filament_id, bool load, int temperature, double purge_length)
 {
     const auto item = m_bmcu_tools.find(filament_id);
     if (item == m_bmcu_tools.end()) return {};
@@ -8380,13 +8385,13 @@ std::string GCode::bmcu_command(int filament_id, bool load, int temperature)
     if (macro.empty() || (load && tool.profile.empty()))
         throw Slic3r::RuntimeError("BMCU-EXT: Missing saved LOAD/UNLOAD macro or channel profile for T" + std::to_string(filament_id));
     const std::string lines = bmcu_expand_macro(macro, tool.unit, tool.slot, tool.nozzle,
-        temperature, tool.distance, tool.wait, tool.load_wait, m_bmcu_sequence);
+        temperature, tool.distance, tool.wait, tool.load_wait, m_bmcu_sequence, purge_length);
     if (load) m_bmcu_loaded_tool = filament_id;
     else m_bmcu_loaded_tool = -1;
     return load ? tool.profile + "\n" + lines : lines;
 }
 
-std::string GCode::bmcu_transition(int previous_filament_id, int next_filament_id, int temperature)
+std::string GCode::bmcu_transition(int previous_filament_id, int next_filament_id, int temperature, double purge_length)
 {
     if (previous_filament_id == next_filament_id &&
         (m_bmcu_loaded_tool == next_filament_id ||
@@ -8411,7 +8416,7 @@ std::string GCode::bmcu_transition(int previous_filament_id, int next_filament_i
         if (stop == std::string::npos) gcode += '\n';
     }
     if (bmcu_has_tool(next_filament_id))
-        gcode += bmcu_command(next_filament_id, true, temperature);
+        gcode += bmcu_command(next_filament_id, true, temperature, purge_length);
     return gcode;
 }
 
@@ -11572,7 +11577,7 @@ std::string GCode::set_extruder(unsigned int new_filament_id, double print_z, bo
 
     std::string toolchange_gcode_parsed;
     if (bmcu_incoming || bmcu_has_tool(bmcu_previous_filament)) {
-        gcode += bmcu_transition(bmcu_previous_filament, int(new_filament_id), new_filament_temp);
+        gcode += bmcu_transition(bmcu_previous_filament, int(new_filament_id), new_filament_temp, wipe_length);
         m_writer.set_current_position_clear(false);
     }
     //Orca: Ignore change_filament_gcode if is the first call for a tool change and manual_filament_change is enabled

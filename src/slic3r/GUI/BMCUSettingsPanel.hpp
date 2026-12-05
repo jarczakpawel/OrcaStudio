@@ -48,6 +48,8 @@ public:
     static UnloadSettings GetUnloadSettings(const std::string& serial, int unit);
     static bool AssignProjectFilament(int tool, int unit, int slot);
     static void SyncProjectFilament(int tool, bool force = false);
+    static void EditProjectChannel(wxWindow* parent, int tool);
+    static void SendProjectMotion(int tool, int opcode);
 
 private:
     struct Profile {
@@ -65,7 +67,6 @@ private:
     void RunMotionTest(int stage);
     void LoadTestUnit();
     void LoadAdvancedMacros();
-    void ConfirmStage1();
     void SaveSlot();
     void SendUnitSettings();
     void SendSlot(int unit, int slot, const Profile& profile);
@@ -86,7 +87,6 @@ private:
     std::array<wxSpinCtrl*, 4> m_retract_mm{};
     std::array<wxSpinCtrl*, 4> m_retract_wait{};
     std::array<wxSpinCtrl*, 4> m_load_wait{};
-    std::array<bool, 4> m_stage1_sent{};
     wxChoice* m_test_unit = nullptr;
     wxChoice* m_stage1_channel = nullptr;
     wxChoice* m_stage2_first = nullptr;
@@ -94,7 +94,6 @@ private:
     wxSpinCtrl* m_stage1_distance = nullptr;
     wxSpinCtrl* m_stage2_wait = nullptr;
     wxButton* m_stage1_test = nullptr;
-    wxButton* m_stage1_confirm = nullptr;
     wxButton* m_stage2_test = nullptr;
     wxStaticText* m_test_scope = nullptr;
     wxStaticText* m_unload_help = nullptr;
@@ -108,7 +107,6 @@ private:
     wxTextCtrl* m_macro_unload = nullptr;
     wxButton* m_macro_save = nullptr;
     wxButton* m_macro_reset = nullptr;
-    wxButton* m_macro_preview = nullptr;
     wxButton* m_macro_catalog = nullptr;
     bool m_loading = false;
     std::array<BMCUExtSlotCard*, 16> m_cards{};
