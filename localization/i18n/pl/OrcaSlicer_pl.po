@@ -40073,3 +40073,12 @@ msgstr "BMCU Bridge odrzucił ustawienia jednostek."
 
 msgid "BMCU Bridge unit configuration failed."
 msgstr "Konfiguracja jednostek BMCU Bridge nie powiodła się."
+
+msgid "Newer bundled macros"
+msgstr "Nowsze makra wbudowane"
+
+msgid "Bundled revision %d is newer than GitHub revision %d."
+msgstr "Wbudowana rewizja %d jest nowsza niż rewizja %d z GitHub."
+
+msgid "GitHub revision %d."
+msgstr "Rewizja GitHub: %d."

@@ -777,16 +777,27 @@ public:
                     update_label();
                     break;
                 }
+                const auto bundled = bmcu_model_profile(m_requested_model);
+                const int online_revision = bmcu_json_int(profile, "revision");
+                const int bundled_revision = bmcu_json_int(bundled, "revision");
+                const bool use_bundled = bundled.is_object() && bundled_revision > online_revision &&
+                    bmcu_macro_lines(bundled["load"]).size() && bmcu_macro_lines(bundled["unload"]).size();
+                const auto& chosen = use_bundled ? bundled : profile;
                 const wxString name = wxString::FromUTF8(bmcu_json_string(m_online_model, "model"));
-                const wxString load_text = wxString::FromUTF8(bmcu_macro_lines(profile["load"]));
-                const wxString unload_text = wxString::FromUTF8(bmcu_macro_lines(profile["unload"]));
-                wxDialog preview(this, wxID_ANY, _L("GitHub macros") + " - " + name,
+                const wxString load_text = wxString::FromUTF8(bmcu_macro_lines(chosen["load"]));
+                const wxString unload_text = wxString::FromUTF8(bmcu_macro_lines(chosen["unload"]));
+                wxDialog preview(this, wxID_ANY,
+                    (use_bundled ? _L("Newer bundled macros") : _L("GitHub macros")) + " - " + name,
                     wxDefaultPosition, FromDIP(wxSize(900, 690)), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
                 auto* content = new wxBoxSizer(wxVERTICAL);
+                const wxString origin = use_bundled
+                    ? wxString::Format(_L("Bundled revision %d is newer than GitHub revision %d."),
+                        bundled_revision, online_revision)
+                    : wxString::Format(_L("GitHub revision %d."), online_revision);
                 auto* status = new wxStaticText(&preview, wxID_ANY,
-                    _L("Verification") + ": " +
-                    (bmcu_json_string(m_online_model, "status") == "hardware_tested" ? _L("Hardware tested") : _L("Prepared")) +
-                    " | " + _L("Online revision") + ": " + wxString::Format("%d", bmcu_json_int(profile, "revision")));
+                    origin + " | " + _L("Verification") + ": " +
+                    (!use_bundled && bmcu_json_string(m_online_model, "status") == "hardware_tested"
+                        ? _L("Hardware tested") : _L("Prepared")));
                 content->Add(status, 0, wxEXPAND | wxBOTTOM, FromDIP(8));
                 auto* editors = new wxBoxSizer(wxHORIZONTAL);
                 auto* load_col = new wxBoxSizer(wxVERTICAL);
@@ -1498,13 +1509,18 @@ void BMCUSettingsPanel::UpdateTestControls()
         unit >= 0 && unit < 4 && m_units[unit]->GetValue() && device &&
         device->get_dev_id() == m_serial;
     const bool ready = configured && bmcu_test_supported_model(device->printer_type);
+    const std::string load_macro = ready ? bmcu_saved_macro(m_serial, device->printer_type, unit, true) : "";
+    const std::string unload_macro = ready ? bmcu_saved_macro(m_serial, device->printer_type, unit, false) : "";
     const auto* cfg = wxGetApp().app_config;
-    const bool custom = cfg && configured &&
+    const bool has_custom = cfg && configured &&
         (cfg->has("bmcu_" + m_serial, "macro_load_" + std::to_string(unit)) ||
          cfg->has("bmcu_" + m_serial, "macro_unload_" + std::to_string(unit)));
+    const bool custom = has_custom &&
+        (load_macro != bmcu_default_macro(device->printer_type, true) ||
+         unload_macro != bmcu_default_macro(device->printer_type, false));
     const bool macros_saved = ready &&
-        m_macro_load->GetValue().ToStdString(wxConvUTF8) == bmcu_saved_macro(m_serial, device->printer_type, unit, true) &&
-        m_macro_unload->GetValue().ToStdString(wxConvUTF8) == bmcu_saved_macro(m_serial, device->printer_type, unit, false);
+        m_macro_load->GetValue().ToStdString(wxConvUTF8) == load_macro &&
+        m_macro_unload->GetValue().ToStdString(wxConvUTF8) == unload_macro;
     const wxString scope = !ready || !configured ? wxString()
         : !macros_saved ? _L("Save LOAD and UNLOAD macros before running a test.")
         : custom ? _L("Custom LOAD/UNLOAD macros are active.")
