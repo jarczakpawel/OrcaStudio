@@ -1004,7 +1004,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent)
         m_settings_save[unit]->Bind(wxEVT_BUTTON, save_retract);
         const auto changed = [this](wxCommandEvent&) {
             if (m_loading) return;
-            m_status->SetLabel(_L("Save unit settings before starting the test."));
+            m_status->SetLabel(_L("Retraction settings will be saved when the test starts."));
             UpdateTestControls();
         };
         m_retract_mm[unit]->Bind(wxEVT_SPINCTRL, changed);
@@ -1518,19 +1518,12 @@ void BMCUSettingsPanel::UpdateTestControls()
     }
     const bool first = m_stage1_channel->GetSelection() >= 0;
     const bool second = first && m_stage2_second->GetSelection() >= 0;
-    const auto settings = GetUnloadSettings(m_serial, unit);
-    const bool saved = unit >= 0 && unit < 4 &&
-        m_retract_mm[unit]->GetValue() == settings.distance_mm &&
-        m_retract_wait[unit]->GetValue() == settings.wait_seconds;
     m_test_unit->Enable(!m_sending && m_supported);
     for (auto* tab : m_unit_tabs) tab->Enable(!m_sending && m_supported);
     m_stage1_channel->Enable(configured);
     m_stage2_second->Enable(configured);
-    const bool has_macros = device &&
-        !bmcu_saved_macro(m_serial, device->printer_type, unit, true).empty() &&
-        !bmcu_saved_macro(m_serial, device->printer_type, unit, false).empty();
-    m_stage1_test->Enable(ready && first && has_macros && macros_saved && saved);
-    m_stage2_test->Enable(ready && second && has_macros && macros_saved && saved);
+    m_stage1_test->Enable(ready && first);
+    m_stage2_test->Enable(ready && second);
     const bool editable = !m_sending && m_supported && !m_serial.empty();
     m_macro_load->Enable(editable);
     m_macro_unload->Enable(editable);
@@ -1568,13 +1561,8 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     const int second = stage == 1 ? -1 : final_choice == 0 ? first : final_choice - 1;
     if (first < 0 || first > 3 || (stage == 2 && (final_choice < 0 || second < 0 || second > 3)))
         return;
-    const auto settings = GetUnloadSettings(m_serial, unit);
-    const int distance_mm = settings.distance_mm;
-    const int wait_seconds = settings.wait_seconds;
-    if (m_retract_mm[unit]->GetValue() != distance_mm || m_retract_wait[unit]->GetValue() != wait_seconds) {
-        m_status->SetLabel(_L("Save unit settings before starting the test."));
-        return;
-    }
+    const int distance_mm = m_retract_mm[unit]->GetValue();
+    const int wait_seconds = m_retract_wait[unit]->GetValue();
     if (distance_mm < 1 || distance_mm > 65535 || wait_seconds < 1 || wait_seconds > 3600) return;
     const auto* config = wxGetApp().app_config;
     const std::string section = "bmcu_" + m_serial;
