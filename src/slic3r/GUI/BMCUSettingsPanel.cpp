@@ -310,13 +310,13 @@ std::string bmcu_test_gcode(const std::string& model_id, int unit, int nozzle, i
     if (!feeder_only) lines += "G90\nG28 X\n";
     lines += "M400 S2\n" + first_profile + "\n";
     lines += bmcu_expand_macro(load_macro, unit, first_slot, nozzle, first_temp,
-        distance_mm, wait_seconds, load_wait_seconds, sequence, 30.0);
+        distance_mm, wait_seconds, load_wait_seconds, sequence, 30.0, 5.0);
     lines += bmcu_expand_macro(unload_macro, unit, first_slot, nozzle, first_temp,
         distance_mm, wait_seconds, load_wait_seconds, sequence);
     if (second_slot >= 0) {
         lines += second_profile + "\n";
         lines += bmcu_expand_macro(load_macro, unit, second_slot, nozzle, second_temp,
-            distance_mm, wait_seconds, load_wait_seconds, sequence, 30.0);
+            distance_mm, wait_seconds, load_wait_seconds, sequence, 30.0, 5.0);
     }
     lines += feeder_only ? "M400\nM73 P100 R0\n; EXECUTABLE_BLOCK_END\n"
               : corexy ? "M104 S0\nM82\nG1 X65 Y265 F12000\nM400\nM73 P100 R0\n; EXECUTABLE_BLOCK_END\n"
@@ -1553,8 +1553,8 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         device->GetExtderSystem()->GetNozzleDiameter(nozzle == 2 ? 1 : 0) : 0.0f;
     const float nozzle_diameter = detected_nozzle > 0.0f && detected_nozzle <= 2.0f ?
         detected_nozzle : 0.4f;
-    const auto* bundle = wxGetApp().preset_bundle;
-    if (!bundle || bundle->printers.get_selected_preset().get_printer_type(bundle) != model_id) {
+    auto* bundle = wxGetApp().preset_bundle;
+    if (!bundle || bundle->printers.get_edited_preset().get_printer_type(bundle) != model_id) {
         m_sending = false;
         m_status->SetLabel(_L("Select a printer preset matching the connected printer before testing."));
         UpdateControls();
@@ -1577,7 +1577,7 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     m_status->SetLabel(_L("Preparing and sending BMCU-EXT test to the printer..."));
     const wxString test_dir = wxStandardPaths::Get().GetUserLocalDataDir() + "/bmcu-ext-tests";
     std::thread([weak, this, agent, serial, lan_mode, ip, password, folder, ssl_ftp, ssl_mqtt,
-                 gcode, model_id, nozzle_diameter, stage, test_dir,
+                 gcode, model_id, nozzle_diameter, test_dir,
                  test_material, test_color, printer_model, printer_preset] {
         const bool directory_ready = wxDirExists(test_dir) ||
             wxFileName::Mkdir(test_dir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
@@ -1668,7 +1668,7 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
             if (!config_archive.empty() && wxFileExists(config_archive))
                 details += " [config 3MF: " + config_archive.ToStdString(wxConvUTF8) + "]";
         }
-        wxGetApp().CallAfter([weak, this, serial, model_id, stage, sent, details = std::move(details)] {
+        wxGetApp().CallAfter([weak, this, serial, sent, details = std::move(details)] {
             if (weak.expired()) return;
             m_sending = false;
             if (m_serial != serial) {
