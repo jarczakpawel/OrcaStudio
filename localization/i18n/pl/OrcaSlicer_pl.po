@@ -39959,3 +39959,18 @@ msgstr "Przed uruchomieniem testu BMCU-EXT drukarka musi być bezczynna lub mie�
 
 msgid "Printer did not confirm the BMCU-EXT test outcome within five minutes."
 msgstr "Drukarka nie potwierdziła wyniku testu BMCU-EXT w ciągu pięciu minut."
+
+msgid "Nozzle temperature comes from the assigned project filament (initial layer)."
+msgstr "Temperatura dyszy jest pobierana z przypisanego filamentu w projekcie (pierwsza warstwa)."
+
+msgid "Save LOAD and UNLOAD macros before running a test."
+msgstr "Zapisz makra LOAD i UNLOAD przed uruchomieniem testu."
+
+msgid "Assign each tested channel to a project filament with a valid nozzle temperature."
+msgstr "Przypisz testowane kanały do filamentów w projekcie i ustaw prawidłowe temperatury dyszy."
+
+msgid "\nFirst LOAD: %s, %d C (project filament)."
+msgstr "\nPierwsze LOAD: %s, %d °C (filament projektu)."
+
+msgid "\nFinal LOAD: %s, %d C (project filament)."
+msgstr "\nOstatnie LOAD: %s, %d °C (filament projektu)."

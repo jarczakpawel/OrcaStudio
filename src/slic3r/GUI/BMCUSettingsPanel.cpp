@@ -1132,6 +1132,9 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent)
     m_stage1_channel->SetSelection(2);
     channel_row->Add(m_stage1_channel, 0, wxALIGN_CENTER_VERTICAL);
     test->Add(channel_row, 0, wxALL, FromDIP(10));
+    auto* temperature_info = new wxStaticText(this, wxID_ANY,
+        _L("Nozzle temperature comes from the assigned project filament (initial layer)."));
+    test->Add(temperature_info, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(10));
     auto* test_cards = new wxBoxSizer(wxHORIZONTAL);
     auto* step1 = new wxStaticBoxSizer(wxVERTICAL, this, _L("Test 1 - Retraction distance"));
     step1->Add(new wxStaticText(this, wxID_ANY, _L("LOAD -> UNLOAD")), 0, wxALL, FromDIP(8));
@@ -1164,7 +1167,6 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent)
     test->Add(test_cards, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(10));
     m_test_scope = new wxStaticText(this, wxID_ANY, wxEmptyString);
     test->Add(m_test_scope, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(10));
-    layout->Add(test, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
     m_test_section = test;
 
     auto* macros_header = new wxBoxSizer(wxHORIZONTAL);
@@ -1199,6 +1201,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent)
     advanced->Add(macro_buttons, 0, wxEXPAND);
     m_advanced_panel->SetSizer(advanced);
     layout->Add(m_advanced_panel, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
+    layout->Add(test, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
     m_macro_catalog->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         auto* manager = wxGetApp().getDeviceManager();
         const auto* device = manager ? manager->get_selected_machine() : nullptr;
@@ -1206,8 +1209,14 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent)
         BMCUMacroCatalogDialog(this, model_id, [this](const std::string& macro, bool load) {
             (load ? m_macro_load : m_macro_unload)->ChangeValue(wxString::FromUTF8(macro));
             m_status->SetLabel(_L("Macros loaded into editor. Save macros to apply."));
+            UpdateTestControls();
         }).ShowModal();
     });
+    const auto macro_changed = [this](wxCommandEvent&) {
+        if (!m_loading) UpdateTestControls();
+    };
+    m_macro_load->Bind(wxEVT_TEXT, macro_changed);
+    m_macro_unload->Bind(wxEVT_TEXT, macro_changed);
     m_macro_save->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         const int unit = m_test_unit->GetSelection();
         if (unit < 0 || unit > 3 || m_serial.empty()) return;
@@ -1492,7 +1501,11 @@ void BMCUSettingsPanel::UpdateTestControls()
     const bool custom = cfg && configured &&
         (cfg->has("bmcu_" + m_serial, "macro_load_" + std::to_string(unit)) ||
          cfg->has("bmcu_" + m_serial, "macro_unload_" + std::to_string(unit)));
+    const bool macros_saved = ready &&
+        m_macro_load->GetValue().ToStdString(wxConvUTF8) == bmcu_saved_macro(m_serial, device->printer_type, unit, true) &&
+        m_macro_unload->GetValue().ToStdString(wxConvUTF8) == bmcu_saved_macro(m_serial, device->printer_type, unit, false);
     const wxString scope = !ready || !configured ? wxString()
+        : !macros_saved ? _L("Save LOAD and UNLOAD macros before running a test.")
         : custom ? _L("Custom LOAD/UNLOAD macros are active.")
         : bmcu_test_feeder_only(device->printer_type)
             ? _L("Macros not available - to be developed.") : wxString();
@@ -1515,8 +1528,8 @@ void BMCUSettingsPanel::UpdateTestControls()
     const bool has_macros = device &&
         !bmcu_saved_macro(m_serial, device->printer_type, unit, true).empty() &&
         !bmcu_saved_macro(m_serial, device->printer_type, unit, false).empty();
-    m_stage1_test->Enable(ready && first && has_macros && saved);
-    m_stage2_test->Enable(ready && second && has_macros && saved);
+    m_stage1_test->Enable(ready && first && has_macros && macros_saved && saved);
+    m_stage2_test->Enable(ready && second && has_macros && macros_saved && saved);
     const bool editable = !m_sending && m_supported && !m_serial.empty();
     m_macro_load->Enable(editable);
     m_macro_unload->Enable(editable);
@@ -1538,9 +1551,15 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         m_status->SetLabel(_L("The test requires a supported Bambu printer and an enabled BMCU unit."));
         return;
     }
-    if (bmcu_saved_macro(m_serial, device->printer_type, unit, true).empty() ||
-        bmcu_saved_macro(m_serial, device->printer_type, unit, false).empty()) {
+    const std::string load_macro = bmcu_saved_macro(m_serial, device->printer_type, unit, true);
+    const std::string unload_macro = bmcu_saved_macro(m_serial, device->printer_type, unit, false);
+    if (load_macro.empty() || unload_macro.empty()) {
         m_status->SetLabel(_L("Macros not available - to be developed."));
+        return;
+    }
+    if (m_macro_load->GetValue().ToStdString(wxConvUTF8) != load_macro ||
+        m_macro_unload->GetValue().ToStdString(wxConvUTF8) != unload_macro) {
+        m_status->SetLabel(_L("Save LOAD and UNLOAD macros before running a test."));
         return;
     }
     const int first = m_stage1_channel->GetSelection();
@@ -1576,19 +1595,42 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         }
         return value;
     };
-    const Profile a = read_profile(first);
-    const Profile b = read_profile(second < 0 ? first : second);
-    if (!config || config->get(section, channel_key(unit, first) + "material").empty() ||
-        (second >= 0 && config->get(section, channel_key(unit, second) + "material").empty()) ||
-        !valid_bmcu_material(a.material) || !valid_bmcu_material(b.material) ||
-        !valid_bmcu_color(a.color) || !valid_bmcu_color(b.color) ||
-        a.min_temp < 150 || a.max_temp > 350 || a.min_temp > a.max_temp ||
-        b.min_temp < 150 || b.max_temp > 350 || b.min_temp > b.max_temp) {
-        m_status->SetLabel(_L("Configure the material and nozzle temperature range for both test channels first."));
+    auto* bundle = wxGetApp().preset_bundle;
+    if (!bundle) return;
+    const auto full_config = bundle->full_config();
+    const auto* project_temperatures = full_config.option<ConfigOptionInts>("nozzle_temperature_initial_layer");
+    const auto* project_types = full_config.option<ConfigOptionStrings>("filament_type");
+    const auto* project_colors = full_config.option<ConfigOptionStrings>("filament_colour");
+    const auto* project_low = full_config.option<ConfigOptionInts>("nozzle_temperature_range_low");
+    const auto* project_high = full_config.option<ConfigOptionInts>("nozzle_temperature_range_high");
+    const auto project_profile = [&](Profile& profile) {
+        if (profile.tool < 0 || !project_temperatures || !project_types || !project_colors ||
+            static_cast<size_t>(profile.tool) >= project_temperatures->values.size() ||
+            static_cast<size_t>(profile.tool) >= project_types->values.size() ||
+            static_cast<size_t>(profile.tool) >= project_colors->values.size()) return 0;
+        const size_t index = static_cast<size_t>(profile.tool);
+        profile.material = project_types->values[index];
+        profile.color = project_colors->values[index];
+        if (project_low && project_high && index < project_low->values.size() &&
+            index < project_high->values.size() && project_low->values[index] >= 150 &&
+            project_high->values[index] <= 350 && project_low->values[index] <= project_high->values[index]) {
+            profile.min_temp = project_low->values[index];
+            profile.max_temp = project_high->values[index];
+        }
+        const int temperature = project_temperatures->values[index];
+        return valid_bmcu_material(profile.material) && valid_bmcu_color(profile.color) &&
+            profile.min_temp >= 150 && profile.max_temp <= 350 && profile.min_temp <= profile.max_temp &&
+            temperature >= profile.min_temp && temperature <= profile.max_temp ? temperature : 0;
+    };
+    Profile a = read_profile(first);
+    Profile b = read_profile(second < 0 ? first : second);
+    const int temp_a = project_profile(a);
+    const int temp_b = second < 0 || second == first ? temp_a : project_profile(b);
+    if (second < 0 || second == first) b = a;
+    if (!temp_a || !temp_b) {
+        m_status->SetLabel(_L("Assign each tested channel to a project filament with a valid nozzle temperature."));
         return;
     }
-    const int temp_a = (a.min_temp + a.max_temp) / 2;
-    const int temp_b = (b.min_temp + b.max_temp) / 2;
     const auto profile_a = encode_bmcu_m1004(unit, first, a.material, a.color, a.min_temp, a.max_temp);
     const auto profile_b = encode_bmcu_m1004(unit, second < 0 ? first : second,
         b.material, b.color, b.min_temp, b.max_temp);
@@ -1599,9 +1641,16 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         return;
     }
     const bool feeder_only = bmcu_test_feeder_only(device->printer_type);
-    const wxString confirmation = wxString::Format(feeder_only
+    wxString confirmation = wxString::Format(feeder_only
         ? _L("The test moves filament in the BMCU feeder only. The printer will not heat, cut or extrude. Verify that the filament is not held by the toolhead, then start test %d?")
         : _L("The printer will heat the nozzle and physically move filament. Verify the filament path, then start test %d?"), stage);
+    if (!feeder_only) {
+        confirmation += wxString::Format(_L("\nFirst LOAD: %s, %d C (project filament)."),
+            wxString::FromUTF8(a.material), temp_a);
+        if (stage == 2)
+            confirmation += wxString::Format(_L("\nFinal LOAD: %s, %d C (project filament)."),
+                wxString::FromUTF8(b.material), temp_b);
+    }
     if (wxMessageBox(confirmation, "BMCU-EXT", wxYES_NO | wxICON_WARNING, this) != wxYES) return;
     const std::string serial = m_serial;
     if (auto* cfg = wxGetApp().app_config) {
@@ -1627,8 +1676,7 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     const auto* extruders = device->GetExtderSystem();
     const float nozzle_diameter = extruders && nozzle_index < extruders->GetTotalExtderCount()
         ? extruders->GetNozzleDiameter(nozzle_index) : 0.0f;
-    auto* bundle = wxGetApp().preset_bundle;
-    if (!bundle || bundle->printers.get_edited_preset().get_printer_type(bundle) != model_id) {
+    if (bundle->printers.get_edited_preset().get_printer_type(bundle) != model_id) {
         m_sending = false;
         m_status->SetLabel(_L("Select a printer preset matching the connected printer before testing."));
         UpdateControls();
@@ -1640,7 +1688,6 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         UpdateControls();
         return;
     }
-    const auto full_config = bundle->full_config();
     const auto* configured_nozzles = full_config.option<ConfigOptionFloats>("nozzle_diameter");
     if (!configured_nozzles || static_cast<size_t>(nozzle_index) >= configured_nozzles->values.size() ||
         std::abs(configured_nozzles->values[nozzle_index] - nozzle_diameter) > 0.001) {
@@ -1688,7 +1735,7 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     const std::string test_color = a.color;
     const auto gcode = bmcu_test_gcode(model_id, unit, nozzle, first, second, distance_mm, wait_seconds,
         m_load_wait[unit]->GetValue(), temp_a, temp_b, profile_a, profile_b,
-        bmcu_saved_macro(serial, model_id, unit, true), bmcu_saved_macro(serial, model_id, unit, false));
+        load_macro, unload_macro);
     if (gcode.empty()) {
         m_status->SetLabel(_L("BMCU-EXT test has invalid numeric formatting or unsupported macro placeholders."));
         m_sending = false;
