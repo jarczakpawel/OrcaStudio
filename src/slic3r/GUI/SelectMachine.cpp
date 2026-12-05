@@ -1234,7 +1234,10 @@ void SelectMachineDialog::sync_ams_mapping_result(std::vector<FilamentInfo> &res
 
 void SelectMachineDialog::sync_bmcu_print_mapping()
 {
-    if (m_print_type != PrintFromType::FROM_NORMAL || !obj_ || obj_->printer_agent_id != "bbl")
+    DeviceManager* dev = wxGetApp().getDeviceManager();
+    MachineObject* obj_ = dev ? dev->get_selected_machine() : nullptr;
+    if (m_print_type != PrintFromType::FROM_NORMAL || !obj_ ||
+        obj_->get_dev_id() != m_printer_last_select || obj_->printer_agent_id != "bbl")
         return;
     auto& plates = m_plater->get_partplate_list();
     auto* plate = m_print_plate_idx >= 0 ? plates.get_plate(m_print_plate_idx) : plates.get_curr_plate();

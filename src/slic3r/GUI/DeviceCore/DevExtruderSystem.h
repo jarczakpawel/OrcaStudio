@@ -47,6 +47,15 @@ public:
 public:
     // Ext
     int  GetExtId() const { return m_ext_id; }
+    static int to_physical_extruder_id(int total_ext_count, int extruder_id)
+    {
+        if (total_ext_count == 1)
+            return extruder_id == 0 ? MAIN_EXTRUDER_ID : INVALID_EXTRUDER_ID;
+        if (total_ext_count == 2)
+            return extruder_id == 0 ? DEPUTY_EXTRUDER_ID :
+                   extruder_id == 1 ? MAIN_EXTRUDER_ID : INVALID_EXTRUDER_ID;
+        return INVALID_EXTRUDER_ID;
+    }
 
     // display
     wxString GetDisplayLoc() const;
