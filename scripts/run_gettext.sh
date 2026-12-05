@@ -6,6 +6,11 @@
 
 list_file="./localization/i18n/list.txt"
 pot_file="./localization/i18n/OrcaSlicer.pot"
+app_key=$(sed -n 's/^set(SLIC3R_APP_KEY "\([^"]*\)").*/\1/p' version.inc)
+if [ -z "$app_key" ]; then
+    echo "Missing SLIC3R_APP_KEY in version.inc" >&2
+    exit 1
+fi
 filtered_list=""
 missing_list=""
 generated_root_dir=""
@@ -124,6 +129,9 @@ do
         if ! msgfmt --check-format --check-header -o "resources/i18n/${lang}/OrcaSlicer.mo" "$dir/OrcaSlicer_${lang}.po"; then
             echo "Error encountered with msgfmt command for language ${lang}."
             exit 1  # Exit the script with an error status
+        fi
+        if [ "$app_key" != "OrcaSlicer" ]; then
+            cp "resources/i18n/${lang}/OrcaSlicer.mo" "resources/i18n/${lang}/${app_key}.mo"
         fi
     fi
 done

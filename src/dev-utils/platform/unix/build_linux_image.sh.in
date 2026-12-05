@@ -185,6 +185,10 @@ echo -n "[9/9] Generating Linux app..."
     fi
 
     cp -Rf ../resources "$APPDIR/resources"
+    if [ ! -s "$APPDIR/resources/i18n/pl/@SLIC3R_APP_KEY@.mo" ]; then
+        echo "Error: Polish translation missing from Linux package: i18n/pl/@SLIC3R_APP_KEY@.mo" >&2
+        exit 1
+    fi
 
     ORIGINAL_BINARY_LOCATION=""
     if [ -f "src/${CONFIG}/@SLIC3R_APP_CMD@" ]; then
