@@ -1307,6 +1307,13 @@ wxBoxSizer *PreferencesDialog::create_item_bambu_cloud(wxString title, wxString 
     cb->SetValue(app_config->has_cloud_provider(BBL_CLOUD_PROVIDER));
     cb->SetToolTip(tooltip);
 
+    cb->Bind(wxEVT_UPDATE_UI, [this, cb](wxUpdateUIEvent& event) {
+        const bool enabled = app_config->has_cloud_provider(BBL_CLOUD_PROVIDER);
+        if (cb->GetValue() != enabled)
+            cb->SetValue(enabled);
+        event.Skip();
+    });
+
     cb->Bind(wxEVT_TOGGLEBUTTON, [this, cb](wxCommandEvent &e) {
         e.Skip(); // let CheckBox::update() refresh the bitmap
         if (cb->GetValue()) {

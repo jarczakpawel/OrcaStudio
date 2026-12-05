@@ -2038,11 +2038,18 @@ int GuideFrame::DownloadPlugin()
 
 int GuideFrame::InstallPlugin()
 {
-    return wxGetApp().install_plugin("plugins", "network_plugin.zip",
+    const int result = wxGetApp().install_plugin("plugins", "network_plugin.zip",
         [this](int status, int percent, bool &cancel) {
             return ShowPluginStatus(status, percent, cancel);
         }
     );
+    if (result == 0) {
+        auto* config = wxGetApp().app_config;
+        config->set_bool("installed_networking", true);
+        config->add_cloud_provider(BBL_CLOUD_PROVIDER);
+        config->save();
+    }
+    return result;
 }
 
 int GuideFrame::ShowPluginStatus(int status, int percent, bool& cancel)

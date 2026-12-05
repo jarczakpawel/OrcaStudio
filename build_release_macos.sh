@@ -378,6 +378,10 @@ function build_slicer() {
             resources_path=$(readlink ./OrcaSlicer.app/Contents/Resources)
             rm ./OrcaSlicer.app/Contents/Resources
             cp -R "$resources_path" ./OrcaSlicer.app/Contents/Resources
+            if [ ! -s ./OrcaSlicer.app/Contents/Resources/i18n/pl/OrcaStudio.mo ]; then
+                echo "Missing Polish OrcaStudio translation in macOS bundle" >&2
+                exit 1
+            fi
             relocate_python_runtime ./OrcaSlicer.app
             if [ "${ORCASTUDIO_LINUX_RUNTIME:-0}" = "1" ]; then
             runtime_dst="./OrcaSlicer.app/Contents/Resources/plugins"

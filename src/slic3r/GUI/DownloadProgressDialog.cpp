@@ -29,6 +29,7 @@
 //#include "ConfigWizard.hpp"
 #include "slic3r/GUI/MainFrame.hpp"
 #include "slic3r/GUI/MsgDialog.hpp"
+#include "slic3r/GUI/WebViewDialog.hpp"
 #include "GUI_App.hpp"
 #include "Jobs/BoostThreadWorker.hpp"
 #include "Jobs/PlaterWorker.hpp"
@@ -226,6 +227,15 @@ std::unique_ptr<UpgradeNetworkJob> DownloadProgressDialog::make_job() { return s
 
 void DownloadProgressDialog::on_finish()
 {
+    auto* config = wxGetApp().app_config;
+    if (config) {
+        config->set_bool("installed_networking", true);
+        config->add_cloud_provider(BBL_CLOUD_PROVIDER);
+        config->save();
+        if (auto* home = WebViewPanel::if_built())
+            home->SendCloudProvidersInfo();
+    }
+
     if (wxGetApp().hot_reload_network_plugin()) {
         return;
     }

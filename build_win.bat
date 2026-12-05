@@ -759,6 +759,10 @@ if "%build_slicer%" == "ON" (
     if not "%no_gettext%" == "ON" (
         call :print_and_run call scripts/run_gettext.bat
         %error_check%
+        if not exist "resources\i18n\pl\OrcaStudio.mo" (
+            echo Missing Polish OrcaStudio translation.
+            exit /b 1
+        )
     )
 
     if "%install_slicer%" == "ON" (
