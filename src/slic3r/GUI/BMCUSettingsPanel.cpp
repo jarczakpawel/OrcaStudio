@@ -288,14 +288,14 @@ std::string bmcu_saved_macro(const std::string& serial, const std::string& model
             const bool a1mini = model_id == "N1";
             const bool a1 = model_id == "N2S";
             const bool corexy = bmcu_test_corexy(model_id);
-            const bool old_load = a1mini && hash == "9b42ccbd9f5463f12c0056cae590d4b1b38ffb5d00f2c12839deeac542d1028a" ||
-                                  a1 && hash == "c8019a1d082c2046a5094b1e6d42d891f4ea3e66b9334612a89bd2192ae9b79c" ||
-                                  corexy && (hash == "538aa5b78b62882fbbaed4d2d3686c4c044a5c7d0cfe80b00fa9cb3af32e463d" ||
-                                             hash == "678949c9e693bc1a4af2dd09bad8e7c72c1e6430fea45a414e57d9a1bfc7ad13");
-            const bool old_unload = a1mini && hash == "5b3239bc69f2e581436420c3ed6898243a10932081ed4da63e883f1fff018f18" ||
-                                    a1 && hash == "54820cb79efc1581214285cb647e7de83b93c876c4b431026fd8fc200f95a029" ||
-                                    corexy && (hash == "e79324de0c49e02c630ed462239576846bd8bc946ee305fa94a46d0ce59e05fe" ||
-                                               hash == "3b2f04764e83c77d9d15ee1641142d04d720cef386b59832018b85bd49a1667c");
+            const bool old_load = (a1mini && hash == "9b42ccbd9f5463f12c0056cae590d4b1b38ffb5d00f2c12839deeac542d1028a") ||
+                                  (a1 && hash == "c8019a1d082c2046a5094b1e6d42d891f4ea3e66b9334612a89bd2192ae9b79c") ||
+                                  (corexy && (hash == "538aa5b78b62882fbbaed4d2d3686c4c044a5c7d0cfe80b00fa9cb3af32e463d" ||
+                                              hash == "678949c9e693bc1a4af2dd09bad8e7c72c1e6430fea45a414e57d9a1bfc7ad13"));
+            const bool old_unload = (a1mini && hash == "5b3239bc69f2e581436420c3ed6898243a10932081ed4da63e883f1fff018f18") ||
+                                    (a1 && hash == "54820cb79efc1581214285cb647e7de83b93c876c4b431026fd8fc200f95a029") ||
+                                    (corexy && (hash == "e79324de0c49e02c630ed462239576846bd8bc946ee305fa94a46d0ce59e05fe" ||
+                                                hash == "3b2f04764e83c77d9d15ee1641142d04d720cef386b59832018b85bd49a1667c"));
             if ((load && old_load) || (!load && old_unload))
                 return bmcu_default_macro(model_id, load);
             return macro;
@@ -1651,7 +1651,7 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
                             : agent->start_print(params, nullptr, nullptr, nullptr) == 0;
         }
         wxRemoveFile(archive);
-        wxGetApp().CallAfter([weak, this, serial, model_id, unit, stage, sent] {
+        wxGetApp().CallAfter([weak, this, serial, model_id, stage, sent] {
             if (weak.expired()) return;
             m_sending = false;
             if (m_serial != serial) {
