@@ -319,10 +319,10 @@ std::string bmcu_saved_macro(const std::string& serial, const std::string& model
                                               hash == "678949c9e693bc1a4af2dd09bad8e7c72c1e6430fea45a414e57d9a1bfc7ad13" ||
                                               hash == "9c4748a496eef632b0fc970e31bb3439172bd4e3869c6680c35990a25f28c84d" ||
                                               hash == "954ff6d61d4dfd543412d46d5a73a8df84dc4b9e01512b0968644d84d92a676c"));
-            const bool old_unload = (a1mini && hash == "5b3239bc69f2e581436420c3ed6898243a10932081ed4da63e883f1fff018f18" ||
-                                                hash == "c4359f61e9e886e47e01ed3b011cb5b91b34127fc9ebc536a03b0a950ced8947") ||
-                                    (a1 && hash == "54820cb79efc1581214285cb647e7de83b93c876c4b431026fd8fc200f95a029" ||
-                                          hash == "a9371dd69e342bc0a433956bd43d83788836006fc525d4c604a23f5130c30c2f") ||
+            const bool old_unload = (a1mini && (hash == "5b3239bc69f2e581436420c3ed6898243a10932081ed4da63e883f1fff018f18" ||
+                                                 hash == "c4359f61e9e886e47e01ed3b011cb5b91b34127fc9ebc536a03b0a950ced8947")) ||
+                                    (a1 && (hash == "54820cb79efc1581214285cb647e7de83b93c876c4b431026fd8fc200f95a029" ||
+                                            hash == "a9371dd69e342bc0a433956bd43d83788836006fc525d4c604a23f5130c30c2f")) ||
                                     (corexy && (hash == "e79324de0c49e02c630ed462239576846bd8bc946ee305fa94a46d0ce59e05fe" ||
                                                 hash == "3b2f04764e83c77d9d15ee1641142d04d720cef386b59832018b85bd49a1667c"));
             if ((load && old_load) || (!load && old_unload))
