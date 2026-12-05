@@ -39995,3 +39995,27 @@ msgstr "Wysyłka lub uruchomienie testu BMCU-EXT nie powiodły się: "
 
 msgid "Active channel unavailable (one-way)"
 msgstr "Aktywny kanał niedostępny (komunikacja jednokierunkowa)"
+
+msgid "T%d is already assigned to another BMCU-EXT channel."
+msgstr "T%d jest już przypisany do innego kanału BMCU-EXT."
+
+msgid "The selected BMCU-EXT channel is no longer available."
+msgstr "Wybrany kanał BMCU-EXT nie jest już dostępny."
+
+msgid "Missing BMCU-EXT configuration."
+msgstr "Brak konfiguracji BMCU-EXT."
+
+msgid "BMCU-EXT Split cannot be safely activated: M1004 S4 F0-F3 also controls extension fans. Disable Split until a separate verified control command and compatible firmware are available."
+msgstr "Nie można bezpiecznie włączyć Split w BMCU-EXT: M1004 S4 F0-F3 steruje też wentylatorami rozszerzeń. Wyłącz Split do czasu weryfikacji osobnej komendy i zgodnego firmware."
+
+msgid "BMCU-EXT: Configure and save the selected channel before printing."
+msgstr "BMCU-EXT: Skonfiguruj i zapisz wybrany kanał przed drukiem."
+
+msgid "BMCU-EXT: Invalid temperature range on the selected channel."
+msgstr "BMCU-EXT: Nieprawidłowy zakres temperatur wybranego kanału."
+
+msgid "BMCU-EXT: Invalid selected channel profile."
+msgstr "BMCU-EXT: Nieprawidłowy profil wybranego kanału."
+
+msgid "BMCU-EXT: unsupported material, color or temperature for T"
+msgstr "BMCU-EXT: Nieobsługiwany materiał, kolor lub temperatura dla T"

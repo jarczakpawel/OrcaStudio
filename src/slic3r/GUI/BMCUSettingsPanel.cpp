@@ -1907,7 +1907,7 @@ void BMCUSettingsPanel::SaveSlot()
     if (profile.tool >= 0) {
         for (size_t other = 0; other < m_profiles.size(); ++other) {
             if (other != static_cast<size_t>(index) && m_units[other / 4]->GetValue() && m_profiles[other].tool == profile.tool) {
-                m_status->SetLabel(wxString::Format("T%d is already assigned to another BMCU-EXT channel.", profile.tool));
+                m_status->SetLabel(wxString::Format(_L("T%d is already assigned to another BMCU-EXT channel."), profile.tool));
                 return;
             }
         }
@@ -2067,27 +2067,26 @@ bool BMCUSettingsPanel::PreparePrint(int unit, int slot, std::string& error)
     if (!active_bmcu_ext_printer(printer) ||
         unit < 0 || unit > 3 || slot < 0 || slot > 3 ||
         std::find(printer.enabled.begin(), printer.enabled.end(), unit) == printer.enabled.end()) {
-        error = "The selected BMCU-EXT channel is no longer available.";
+        error = _L("The selected BMCU-EXT channel is no longer available.").ToStdString();
         return false;
     }
     const auto* cfg = wxGetApp().app_config;
     if (!cfg) {
-        error = "Missing BMCU-EXT configuration.";
+        error = _L("Missing BMCU-EXT configuration.").ToStdString();
         return false;
     }
     const std::string section = "bmcu_" + printer.serial;
     if (std::any_of(printer.enabled.begin(), printer.enabled.end(), [&](int enabled_unit) {
         return cfg->get_bool(section, "split_" + std::to_string(enabled_unit));
     })) {
-        error = "BMCU-EXT Split cannot be safely activated: M1004 S4 F0-F3 also controls extension fans. "
-                "Disable Split until a separate verified control command and compatible firmware are available.";
+        error = _L("BMCU-EXT Split cannot be safely activated: M1004 S4 F0-F3 also controls extension fans. Disable Split until a separate verified control command and compatible firmware are available.").ToStdString();
         return false;
     }
     const std::string prefix = channel_key(unit, slot);
     const std::string material = cfg->get(section, prefix + "material");
     const std::string color = cfg->get(section, prefix + "color");
     if (!valid_bmcu_material(material) || !valid_bmcu_color(color)) {
-        error = "BMCU-EXT: Configure and save the selected channel before printing.";
+        error = _L("BMCU-EXT: Configure and save the selected channel before printing.").ToStdString();
         return false;
     }
     int low = 0, high = 0;
@@ -2098,11 +2097,11 @@ bool BMCUSettingsPanel::PreparePrint(int unit, int slot, std::string& error)
     if (l.ec != std::errc{} || h.ec != std::errc{} ||
         l.ptr != raw_low.data() + raw_low.size() || h.ptr != raw_high.data() + raw_high.size() ||
         low < 0 || low > high || high > 350) {
-        error = "BMCU-EXT: Invalid temperature range on the selected channel.";
+        error = _L("BMCU-EXT: Invalid temperature range on the selected channel.").ToStdString();
         return false;
     }
     if (encode_bmcu_m1004(unit, slot, material, color, low, high).empty()) {
-        error = "BMCU-EXT: Invalid selected channel profile.";
+        error = _L("BMCU-EXT: Invalid selected channel profile.").ToStdString();
         return false;
     }
     return true;
@@ -2275,7 +2274,7 @@ void BMCUSettingsPanel::SyncProjectFilament(int tool, bool force)
         profile.min_temp < 0 || profile.max_temp > 350 || profile.min_temp > profile.max_temp) {
         if (wxGetApp().plater())
             wxGetApp().plater()->get_notification_manager()->push_plater_warning_notification(
-                "BMCU-EXT: unsupported material, color or temperature for T" + std::to_string(tool));
+                _L("BMCU-EXT: unsupported material, color or temperature for T").ToStdString() + std::to_string(tool));
         return;
     }
     std::transform(profile.color.begin(), profile.color.end(), profile.color.begin(),
