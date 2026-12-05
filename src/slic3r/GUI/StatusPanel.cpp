@@ -3005,18 +3005,29 @@ void StatusPanel::update(MachineObject *obj)
     update_ams(obj);
     if (m_bmcu_channels) {
         wxString label;
-        for (const auto& channel : BMCUSettingsPanel::AvailableChannels()) {
-            if (channel.tool < 0) continue;
-            if (!label.empty()) label += "  |  ";
-            label += wxString::Format("BMCU-EXT-%c / F%d (T%d)", 'A' + channel.unit, channel.slot, channel.tool);
+        for (int unit = 0; unit < 4; ++unit) {
+            wxString slots;
+            for (const auto& channel : BMCUSettingsPanel::AvailableChannels()) {
+                if (channel.unit != unit || channel.tool < 0) continue;
+                if (!slots.empty()) slots += ", ";
+                slots += wxString::Format("F%d (T%d)", channel.slot, channel.tool);
+            }
+            if (slots.empty()) continue;
+            if (!label.empty()) label += "\n";
+            label += wxString::Format("BMCU-EXT-%c: ", 'A' + unit) + slots;
         }
-        if (!label.empty()) label += " - " + _L("configured; active channel unavailable (one-way)");
-        if (m_bmcu_channels->GetLabel() != label)
+        if (!label.empty()) label += "\n" + _L("Active channel unavailable (one-way)");
+        bool changed = false;
+        if (m_bmcu_channels->GetLabel() != label) {
             m_bmcu_channels->SetLabel(label);
+            m_bmcu_channels->Wrap(FromDIP(550));
+            changed = true;
+        }
         if (m_bmcu_channels->IsShown() != !label.empty()) {
             m_bmcu_channels->Show(!label.empty());
-            m_ams_control_box->Layout();
+            changed = true;
         }
+        if (changed) m_ams_control_box->Layout();
     }
     update_cali(obj);
 
