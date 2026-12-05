@@ -40096,7 +40096,7 @@ msgid "Starts feeding filament."
 msgstr "Rozpoczyna podawanie filamentu."
 
 msgid "ON_USE status - filament loaded, printing in this state."
-msgstr "Status ON_USE - filament załadowany, na tym statusie drukuje."
+msgstr "Filament załadowany, status podczas drukowania."
 
 msgid "First retraction stage - removes filament from the toolhead."
 msgstr "Pierwszy etap cofania filamentu - wyprowadzenie filamentu z toolheada."
@@ -40114,10 +40114,10 @@ msgid "Nozzle temperature (C)."
 msgstr "Temperatura dyszy (°C)."
 
 msgid "Wait after retraction (s) - set in this panel."
-msgstr "Czas oczekiwania po cofnięciu (s) - ustawiany w panelu."
+msgstr "Czas oczekiwania po cofnięciu (s) - ustawiany w tym panelu."
 
 msgid "Retraction distance (mm) - set in this panel."
-msgstr "Długość cofania (mm) - ustawiana w panelu."
+msgstr "Długość cofania (mm), ustawiana w tym panelu."
 
 msgid "BMCU unit number (0-3)."
 msgstr "Numer jednostki BMCU (0-3)."
