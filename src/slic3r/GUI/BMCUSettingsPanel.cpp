@@ -15,10 +15,13 @@
 #include "slic3r/GUI/Plater.hpp"
 #include "slic3r/GUI/NotificationManager.hpp"
 #include "libslic3r/Preset.hpp"
+#include "libslic3r_version.h"
 #include "slic3r/Utils/bambu_networking.hpp"
 
 #include <nlohmann/json.hpp>
 #include <fstream>
+#include <sstream>
+#include <cmath>
 #include <charconv>
 #include <algorithm>
 #include <utility>
@@ -338,8 +341,10 @@ std::string bmcu_test_gcode(const std::string& model_id, int unit, int nozzle, i
 }
 
 bool write_bmcu_test_archive(const wxString& output, const std::string& gcode, const std::string& model_id,
-                             float nozzle_diameter, const std::string& material, const std::string& color,
-                             const std::string& printer_model, const std::string& printer_preset)
+                             float nozzle_diameter, int nozzle_index, const std::string& nozzle_diameters,
+                             const std::string& nozzle_type, const std::string& extruder_types,
+                             const std::string& nozzle_volume_types, const std::string& nozzle_volume_type,
+                             const std::string& material, const std::string& color, const std::string& project_settings)
 {
     if (gcode.empty()) return false;
     wxFFileInputStream file_in(wxString::FromUTF8(Slic3r::resources_dir() + "/bmcu-ext/test_template.gcode.3mf"));
@@ -389,13 +394,37 @@ bool write_bmcu_test_archive(const wxString& output, const std::string& gcode, c
                              "printer_model_id\" value=\"" + model_id + "\"");
             const auto diameter_pos = metadata.find("nozzle_diameters\" value=\"0.4\"");
             if (diameter_pos == std::string::npos) return false;
-            const std::string diameters = "nozzle_diameters\" value=\"" +
-                float_to_string_decimal_point(nozzle_diameter, 2) + "\"";
+            const std::string diameters = "nozzle_diameters\" value=\"" + nozzle_diameters + "\"";
             metadata.replace(diameter_pos, sizeof("nozzle_diameters\" value=\"0.4\"") - 1, diameters);
+            for (const auto& change : {std::pair<std::string, std::string>{
+                     "key=\"extruder_type\" value=\"0\"",
+                     "key=\"extruder_type\" value=\"" + extruder_types + "\""},
+                 {"key=\"nozzle_volume_type\" value=\"0\"",
+                  "key=\"nozzle_volume_type\" value=\"" + nozzle_volume_types + "\""},
+                 {"volume_type=\"Standard\"", "volume_type=\"" + nozzle_volume_type + "\""}}) {
+                const size_t index = metadata.find(change.first);
+                if (index == std::string::npos) return false;
+                metadata.replace(index, change.first.size(), change.second);
+            }
             const std::string generic = "type=\"PLA\" color=\"#FFFFFF\"";
             const size_t filament_pos = metadata.find(generic);
             if (filament_pos == std::string::npos) return false;
             metadata.replace(filament_pos, generic.size(), "type=\"" + material + "\" color=\"" + color + "\"");
+            const std::string filament_diameter = "nozzle_diameter=\"0.40\"";
+            const size_t filament_diameter_pos = metadata.find(filament_diameter);
+            if (filament_diameter_pos == std::string::npos) return false;
+            metadata.replace(filament_diameter_pos, filament_diameter.size(),
+                "nozzle_diameter=\"" + float_to_string_decimal_point(nozzle_diameter, 2) + "\"");
+            const std::string current_version = SLIC3R_VERSION;
+            for (const char* key : {"X-BBL-Client-Version", "OrcaSlicer-Version"}) {
+                const std::string prefix = std::string("key=\"") + key + "\" value=\"";
+                size_t offset = metadata.find(prefix);
+                if (offset == std::string::npos) return false;
+                offset += prefix.size();
+                const size_t quote = metadata.find('"', offset);
+                if (quote == std::string::npos) return false;
+                metadata.replace(offset, quote - offset, current_version);
+            }
             archive_out.Write(metadata.data(), metadata.size());
         } else if (name == "Metadata/project_settings.config" || name == "Metadata/plate_1.json") {
             if (name == "Metadata/project_settings.config") found_project = true;
@@ -408,14 +437,21 @@ bool write_bmcu_test_archive(const wxString& output, const std::string& gcode, c
                 if (!n) break;
                 body.append(buffer, n);
             }
-            auto metadata = nlohmann::json::parse(body, nullptr, false);
+            auto metadata = nlohmann::json::parse(
+                name == "Metadata/project_settings.config" ? project_settings : body, nullptr, false);
             if (!metadata.is_object()) return false;
             if (name == "Metadata/project_settings.config") {
-                metadata["printer_model"] = printer_model;
-                metadata["printer_settings_id"] = printer_preset;
-                metadata["nozzle_diameter"] = {float_to_string_decimal_point(nozzle_diameter, 2)};
-                metadata["filament_type"] = {material};
-                metadata["filament_colour"] = {color};
+                if (!metadata.contains("nozzle_type") || !metadata.contains("nozzle_diameter") ||
+                    !metadata.contains("printer_settings_id") || !metadata.contains("printer_model")) return false;
+                if (!metadata["nozzle_type"].is_array() ||
+                    static_cast<size_t>(nozzle_index) >= metadata["nozzle_type"].size() ||
+                    !metadata.contains("filament_type") || !metadata["filament_type"].is_array() ||
+                    metadata["filament_type"].empty() ||
+                    !metadata.contains("filament_colour") || !metadata["filament_colour"].is_array() ||
+                    metadata["filament_colour"].empty()) return false;
+                if (!nozzle_type.empty()) metadata["nozzle_type"][nozzle_index] = nozzle_type;
+                metadata["filament_type"][0] = material;
+                metadata["filament_colour"][0] = color;
             } else {
                 metadata["nozzle_diameter"] = nozzle_diameter;
                 metadata["filament_colors"] = {color};
@@ -827,8 +863,38 @@ private:
     bool m_auto_refresh = true;
 };
 
-BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL | wxBORDER_NONE)
+BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent)
+    : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL | wxBORDER_NONE),
+      m_test_monitor(this)
 {
+    Bind(wxEVT_TIMER, [this](wxTimerEvent&) {
+        if (m_serial != m_test_monitor_serial) {
+            m_test_monitor.Stop();
+            return;
+        }
+        if (++m_test_monitor_ticks > 300) {
+            m_test_monitor.Stop();
+            m_status->SetLabel(_L("Printer did not confirm the BMCU-EXT test outcome within five minutes."));
+            return;
+        }
+        auto* manager = wxGetApp().getDeviceManager();
+        auto* device = manager ? manager->get_selected_machine() : nullptr;
+        if (!device || device->get_dev_id() != m_test_monitor_serial) return;
+        if (device->m_gcode_file == "BMCU-EXT calibration.3mf" &&
+            (device->is_in_prepare() || device->is_in_printing() || device->is_in_printing_pause()))
+            m_test_seen_active = true;
+        if (!m_test_seen_active) return;
+        if (device->print_status == "PAUSE" || device->print_status == "FAILED") {
+            m_test_monitor.Stop();
+            const std::string error = device->get_print_error_str();
+            m_status->SetLabel(device->print_error == 0x0500803c
+                ? _L("BMCU-EXT test paused: printer nozzle settings do not match the slicing file (0500-803C).")
+                : _L("BMCU-EXT test stopped by printer: ") + wxString::FromUTF8(error));
+        } else if (device->print_status == "FINISH") {
+            m_test_monitor.Stop();
+            m_status->SetLabel(_L("Printer reports BMCU-EXT test finished. Check the filament position."));
+        }
+    }, m_test_monitor.GetId());
     SetScrollRate(0, FromDIP(12));
     SetBackgroundColour(wxGetApp().dark_mode() ? wxColour("#212427") : wxColour("#FFFFFF"));
     auto* layout = new wxBoxSizer(wxVERTICAL);
@@ -1184,6 +1250,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent) : wxScrolledWindow(parent
 
 BMCUSettingsPanel::~BMCUSettingsPanel()
 {
+    m_test_monitor.Stop();
     m_alive.reset();
 }
 
@@ -1194,6 +1261,7 @@ void BMCUSettingsPanel::SetPrinter(std::string serial, bool supported)
         return;
     }
     if (m_serial != serial) {
+        m_test_monitor.Stop();
         m_selected_slot = -1;
     }
     m_serial = std::move(serial);
@@ -1525,6 +1593,11 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     const auto profile_b = encode_bmcu_m1004(unit, second < 0 ? first : second,
         b.material, b.color, b.min_temp, b.max_temp);
     if (profile_a.empty() || profile_b.empty()) return;
+    if (!device->print_status.empty() && device->print_status != "IDLE" &&
+        device->print_status != "FINISH") {
+        m_status->SetLabel(_L("The printer must be idle or finished before starting a BMCU-EXT test."));
+        return;
+    }
     const bool feeder_only = bmcu_test_feeder_only(device->printer_type);
     const wxString confirmation = wxString::Format(feeder_only
         ? _L("The test moves filament in the BMCU feeder only. The printer will not heat, cut or extrude. Verify that the filament is not held by the toolhead, then start test %d?")
@@ -1538,6 +1611,7 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     }
     m_retract_mm[unit]->SetValue(distance_mm);
     m_retract_wait[unit]->SetValue(wait_seconds);
+    m_test_monitor.Stop();
     m_sending = true;
     UpdateControls();
     const auto weak = std::weak_ptr<int>(m_alive);
@@ -1549,10 +1623,10 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     const bool ssl_mqtt = device->local_use_ssl;
     const auto model_id = device->printer_type;
     const int nozzle = m_unit_nozzle[unit]->IsShown() ? m_unit_nozzle[unit]->GetSelection() : 0;
-    const float detected_nozzle = device->GetExtderSystem() ?
-        device->GetExtderSystem()->GetNozzleDiameter(nozzle == 2 ? 1 : 0) : 0.0f;
-    const float nozzle_diameter = detected_nozzle > 0.0f && detected_nozzle <= 2.0f ?
-        detected_nozzle : 0.4f;
+    const int nozzle_index = nozzle == 2 ? 1 : 0;
+    const auto* extruders = device->GetExtderSystem();
+    const float nozzle_diameter = extruders && nozzle_index < extruders->GetTotalExtderCount()
+        ? extruders->GetNozzleDiameter(nozzle_index) : 0.0f;
     auto* bundle = wxGetApp().preset_bundle;
     if (!bundle || bundle->printers.get_edited_preset().get_printer_type(bundle) != model_id) {
         m_sending = false;
@@ -1560,9 +1634,56 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         UpdateControls();
         return;
     }
-    const auto& preset = bundle->printers.get_selected_preset();
-    const std::string printer_model = preset.config.opt_string("printer_model");
-    const std::string printer_preset = preset.name;
+    if (nozzle_diameter <= 0.0f || nozzle_diameter > 2.0f) {
+        m_sending = false;
+        m_status->SetLabel(_L("Cannot read the installed nozzle diameter. Reconnect the printer before testing."));
+        UpdateControls();
+        return;
+    }
+    const auto full_config = bundle->full_config();
+    const auto* configured_nozzles = full_config.option<ConfigOptionFloats>("nozzle_diameter");
+    if (!configured_nozzles || static_cast<size_t>(nozzle_index) >= configured_nozzles->values.size() ||
+        std::abs(configured_nozzles->values[nozzle_index] - nozzle_diameter) > 0.001) {
+        m_sending = false;
+        m_status->SetLabel(_L("The installed nozzle diameter differs from the active printer preset."));
+        UpdateControls();
+        return;
+    }
+    const auto nozzle_type_it = NozzleTypeEumnToStr.find(extruders->GetNozzleType(nozzle_index));
+    std::ostringstream settings_stream;
+    try {
+        full_config.save_to_json(settings_stream, "project_settings", "project", SLIC3R_VERSION);
+    } catch (const std::exception&) {
+        m_sending = false;
+        m_status->SetLabel(_L("Unable to export the printer configuration for the BMCU-EXT test."));
+        UpdateControls();
+        return;
+    }
+    const auto* extruder_options = full_config.option<ConfigOptionEnumsGeneric>("extruder_type");
+    const auto* volume_options = full_config.option<ConfigOptionEnumsGeneric>("nozzle_volume_type");
+    if (!extruder_options || extruder_options->values.empty() || !volume_options ||
+        static_cast<size_t>(nozzle_index) >= volume_options->values.size()) {
+        m_sending = false;
+        m_status->SetLabel(_L("Unable to read nozzle and extruder settings from the printer preset."));
+        UpdateControls();
+        return;
+    }
+    const auto enum_values = [](const ConfigOptionEnumsGeneric& values) {
+        std::string result;
+        for (const int value : values.values) {
+            if (!result.empty()) result += ' ';
+            result += std::to_string(value);
+        }
+        return result;
+    };
+    const std::string project_settings = settings_stream.str();
+    const std::string nozzle_diameters = full_config.opt_serialize("nozzle_diameter");
+    const std::string nozzle_type = nozzle_type_it != NozzleTypeEumnToStr.end() &&
+        nozzle_type_it->second != "undefine" ? nozzle_type_it->second : std::string();
+    const std::string extruder_types = enum_values(*extruder_options);
+    const std::string nozzle_volume_types = enum_values(*volume_options);
+    const std::string nozzle_volume_type = get_nozzle_volume_type_string(
+        static_cast<NozzleVolumeType>(volume_options->values[nozzle_index]));
     const std::string test_material = a.material;
     const std::string test_color = a.color;
     const auto gcode = bmcu_test_gcode(model_id, unit, nozzle, first, second, distance_mm, wait_seconds,
@@ -1577,8 +1698,9 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     m_status->SetLabel(_L("Preparing and sending BMCU-EXT test to the printer..."));
     const wxString test_dir = wxStandardPaths::Get().GetUserLocalDataDir() + "/bmcu-ext-tests";
     std::thread([weak, this, agent, serial, lan_mode, ip, password, folder, ssl_ftp, ssl_mqtt,
-                 gcode, model_id, nozzle_diameter, test_dir,
-                 test_material, test_color, printer_model, printer_preset] {
+                 gcode, model_id, nozzle_diameter, nozzle_index, nozzle_diameters, nozzle_type,
+                 extruder_types, nozzle_volume_types, nozzle_volume_type, test_dir,
+                 test_material, test_color, project_settings] {
         const bool directory_ready = wxDirExists(test_dir) ||
             wxFileName::Mkdir(test_dir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
         const wxString filename = directory_ready ? wxFileName::CreateTempFileName(test_dir + "/test-") : wxString();
@@ -1590,8 +1712,10 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         std::string details = directory_ready && !filename.empty()
             ? "BMCU-EXT 3MF archive generation failed." : "Cannot create BMCU-EXT test directory or temporary file.";
         if (directory_ready && !filename.empty() &&
-            write_bmcu_test_archive(archive, gcode, model_id, nozzle_diameter,
-                test_material, test_color, printer_model, printer_preset) && wxFileExists(archive) &&
+            write_bmcu_test_archive(archive, gcode, model_id, nozzle_diameter, nozzle_index,
+                nozzle_diameters, nozzle_type, extruder_types, nozzle_volume_types, nozzle_volume_type,
+                test_material, test_color, project_settings) &&
+            wxFileExists(archive) &&
             wxCopyFile(archive, config_archive, true) && wxFileExists(config_archive)) {
             PrintParams params{};
             params.dev_id = serial;
@@ -1678,6 +1802,12 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
             m_status->SetLabel(!sent
                 ? _L("BMCU-EXT test upload/start failed: ") + wxString::FromUTF8(details)
                 : _L("Test 3MF uploaded. Printer acceptance and execution are not yet confirmed."));
+            if (sent) {
+                m_test_monitor_serial = serial;
+                m_test_seen_active = false;
+                m_test_monitor_ticks = 0;
+                m_test_monitor.Start(1000);
+            }
             UpdateControls();
         });
     }).detach();

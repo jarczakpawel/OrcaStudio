@@ -6,6 +6,7 @@
 #include <memory>
 #include <string>
 #include <wx/scrolwin.h>
+#include <wx/timer.h>
 
 class wxCheckBox;
 class wxChoice;
@@ -118,6 +119,10 @@ private:
     wxSpinCtrl* m_max_temp = nullptr;
     wxStaticText* m_status = nullptr;
     std::shared_ptr<int> m_alive = std::make_shared<int>(0);
+    wxTimer m_test_monitor;
+    int m_test_monitor_ticks = 0;
+    bool m_test_seen_active = false;
+    std::string m_test_monitor_serial;
 };
 
 }

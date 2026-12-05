@@ -39931,3 +39931,31 @@ msgstr "Wysyłanie konfiguracji wydruku BMCU-EXT..."
 
 msgid "Starting BMCU-EXT test on printer..."
 msgstr "Uruchamianie testu BMCU-EXT na drukarce..."
+
+msgid "Cannot read the installed nozzle diameter. Reconnect the printer before testing."
+msgstr "Nie można odczytać średnicy dyszy. Połącz ponownie drukarkę przed testem."
+
+msgid "The installed nozzle diameter differs from the active printer preset."
+msgstr "Średnica dyszy drukarki nie zgadza się z aktywnym profilem drukarki."
+
+
+msgid "Unable to export the printer configuration for the BMCU-EXT test."
+msgstr "Nie udało się wyeksportować konfiguracji drukarki dla testu BMCU-EXT."
+
+msgid "BMCU-EXT test paused: printer nozzle settings do not match the slicing file (0500-803C)."
+msgstr "Test BMCU-EXT zatrzymany: ustawienia dyszy drukarki nie zgadzają się z plikiem cięcia (0500-803C)."
+
+msgid "BMCU-EXT test stopped by printer: "
+msgstr "Test BMCU-EXT zatrzymany przez drukarkę: "
+
+msgid "Printer reports BMCU-EXT test finished. Check the filament position."
+msgstr "Drukarka zgłasza zakończenie testu BMCU-EXT. Sprawdź pozycję filamentu."
+
+msgid "Unable to read nozzle and extruder settings from the printer preset."
+msgstr "Nie można odczytać ustawień dyszy i ekstrudera z profilu drukarki."
+
+msgid "The printer must be idle or finished before starting a BMCU-EXT test."
+msgstr "Przed uruchomieniem testu BMCU-EXT drukarka musi być bezczynna lub mieć zakończony poprzedni wydruk."
+
+msgid "Printer did not confirm the BMCU-EXT test outcome within five minutes."
+msgstr "Drukarka nie potwierdziła wyniku testu BMCU-EXT w ciągu pięciu minut."
