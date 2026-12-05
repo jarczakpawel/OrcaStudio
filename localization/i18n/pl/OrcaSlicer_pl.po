@@ -39847,3 +39847,63 @@ msgstr "Polecenie wysłano do drukarki; brak potwierdzenia z BMCU."
 
 msgid "Could not send signed BMCU-EXT command."
 msgstr "Nie udało się wysłać podpisanego polecenia BMCU-EXT."
+
+msgid "Enable unit"
+msgstr "Włącz jednostkę"
+
+msgid "Change filament material and color in Prepare."
+msgstr "Typ i kolor filamentu zmienisz w zakładce Przygotowanie."
+
+msgid "Unit settings"
+msgstr "Ustawienia jednostki"
+
+msgid "Save settings"
+msgstr "Zapisz ustawienia"
+
+msgid "BMCU-EXT settings saved."
+msgstr "Ustawienia BMCU-EXT zapisane."
+
+msgid "Filament tests"
+msgstr "Testy filamentu"
+
+msgid "Test 1 - Retraction distance"
+msgstr "Test 1 - Długość cofania"
+
+msgid "Loads and retracts the selected filament. Check whether the saved retraction distance is correct."
+msgstr "Ładuje i wycofuje wybrany filament. Sprawdź poprawność zapisanej długości cofania."
+
+msgid "Run test 1"
+msgstr "Uruchom test 1"
+
+msgid "Test 2 - Filament change"
+msgstr "Test 2 - Zmiana filamentu"
+
+msgid "Loads and retracts the selected filament, then loads the same or another channel."
+msgstr "Ładuje i wycofuje wybrany filament, następnie ładuje go ponownie lub wybiera inny kanał."
+
+msgid "Final LOAD"
+msgstr "Ostatnie ładowanie"
+
+msgid "Same channel"
+msgstr "Ten sam kanał"
+
+msgid "Run test 2"
+msgstr "Uruchom test 2"
+
+msgid "LOAD / UNLOAD macros"
+msgstr "Makra LOAD / UNLOAD"
+
+msgid "Download ready-made macros from GitHub"
+msgstr "Pobierz gotowe makra z GitHub"
+
+msgid "Use LOAD and UNLOAD"
+msgstr "Użyj LOAD i UNLOAD"
+
+msgid "Choose Use to insert both macros into the editor."
+msgstr "Wybierz Użyj, aby wstawić oba makra do edytora."
+
+msgid "Macros loaded into editor. Save macros to apply."
+msgstr "Makra wczytano do edytora. Zapisz je, aby zastosować."
+
+msgid "Save unit settings before starting the test."
+msgstr "Zapisz ustawienia jednostki przed uruchomieniem testu."

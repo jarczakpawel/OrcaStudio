@@ -3135,12 +3135,18 @@ nlohmann::json LinuxRuntimeHost::handle(const std::string& method, const nlohman
         if (!f || !a) return not_supported(method);
         const auto job_id = payload.value("client_job_id", 0LL);
         const auto params_json = payload.value("params", nlohmann::json::object());
+        const auto params = print_params_from_json(params_json);
+        host_log_json("net.start_local_print_with_record.params", {
+            {"filename", params.filename}, {"filename_exists", path_exists(params.filename)},
+            {"config_filename", params.config_filename},
+            {"config_exists", params.config_filename.empty() || path_exists(params.config_filename)}
+        });
         auto job = std::make_shared<HostJobState>();
         job->job_id = job_id;
         job->agent_handle = agent_id;
         job->kind = "start_local_print_with_record";
         register_job(job);
-        const int ret = f(a, print_params_from_json(params_json),
+        const int ret = f(a, params,
             [this, job](int status, int code, std::string msg) {
                 queue_event(job->agent_handle, "job.update_status", {{"job_id", job->job_id}, {"kind", job->kind}, {"status", status}, {"code", code}, {"msg", msg}});
             },
@@ -3159,12 +3165,16 @@ nlohmann::json LinuxRuntimeHost::handle(const std::string& method, const nlohman
         if (!f || !a) return not_supported(method);
         const auto job_id = payload.value("client_job_id", 0LL);
         const auto params_json = payload.value("params", nlohmann::json::object());
+        const auto params = print_params_from_json(params_json);
+        host_log_json("net.start_local_print.params", {
+            {"filename", params.filename}, {"filename_exists", path_exists(params.filename)}
+        });
         auto job = std::make_shared<HostJobState>();
         job->job_id = job_id;
         job->agent_handle = agent_id;
         job->kind = "start_local_print";
         register_job(job);
-        const int ret = f(a, print_params_from_json(params_json),
+        const int ret = f(a, params,
             [this, job](int status, int code, std::string msg) {
                 queue_event(job->agent_handle, "job.update_status", {{"job_id", job->job_id}, {"kind", job->kind}, {"status", status}, {"code", code}, {"msg", msg}});
             },

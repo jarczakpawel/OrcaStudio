@@ -4516,6 +4516,15 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
         file.writeln(imex_processed_gcode);
 
     // Write the custom start G-code
+    if (!m_bmcu_tools.empty()) {
+        std::vector<int> profile_tools;
+        profile_tools.reserve(m_bmcu_tools.size());
+        for (const auto& entry : m_bmcu_tools)
+            if (!entry.second.profile.empty()) profile_tools.push_back(entry.first);
+        std::sort(profile_tools.begin(), profile_tools.end());
+        for (int tool : profile_tools)
+            file.writeln(m_bmcu_tools.at(tool).profile);
+    }
     file.writeln(machine_start_gcode);
     // Mark the end of the machine start g-code so the GCodeProcessor usage-block builder knows where user
     // g-code ends and can start attributing filament/extruder usage. Gated on enable_pre_heating: only the
