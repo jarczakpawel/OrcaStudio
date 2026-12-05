@@ -40019,3 +40019,57 @@ msgstr "BMCU-EXT: Nieprawidłowy profil wybranego kanału."
 
 msgid "BMCU-EXT: unsupported material, color or temperature for T"
 msgstr "BMCU-EXT: Nieobsługiwany materiał, kolor lub temperatura dla T"
+
+msgid "BMCU-EXT 3MF archive generation failed."
+msgstr "Nie udało się wygenerować archiwum 3MF dla testu BMCU-EXT."
+
+msgid "Cannot create BMCU-EXT test directory or temporary file."
+msgstr "Nie można utworzyć katalogu ani pliku tymczasowego testu BMCU-EXT."
+
+msgid "Profile submitted to printer; BMCU acknowledgement unavailable."
+msgstr "Wysłano profil do drukarki. Brak potwierdzenia z BMCU."
+
+msgid "Newer BMCU-EXT profile is queued; outdated update skipped."
+msgstr "Nowszy profil BMCU-EXT oczekuje na wysłanie, starszy pominięto."
+
+msgid "Signed M1004 submitted through Bambu Network LAN. MCU confirmation unavailable."
+msgstr "Wysłano podpisane M1004 przez Bambu Network LAN. Brak potwierdzenia z MCU."
+
+msgid "Signed M1004 submitted through Bambu Network cloud. MCU confirmation unavailable."
+msgstr "Wysłano podpisane M1004 przez chmurę Bambu Network. Brak potwierdzenia z MCU."
+
+msgid "Bambu Network did not accept M1004 and no BMCU Bridge is available. Saved locally."
+msgstr "Bambu Network odrzuciło M1004, a BMCU Bridge jest niedostępny. Zapisano lokalnie."
+
+msgid "BMCU Bridge selected printer differs or lacks serial guard. Nothing sent."
+msgstr "BMCU Bridge wskazuje inną drukarkę lub nie sprawdza numeru seryjnego. Nie wysłano polecenia."
+
+msgid "BMCU Bridge refused unit configuration. Nothing sent."
+msgstr "BMCU Bridge odrzucił konfigurację jednostek. Nie wysłano polecenia."
+
+msgid "BMCU unit sync failed. Nothing sent."
+msgstr "Synchronizacja jednostek BMCU nie powiodła się. Nie wysłano polecenia."
+
+msgid "M1004 published to printer. MCU acknowledgement unavailable."
+msgstr "Wysłano M1004 do drukarki. Brak potwierdzenia z MCU."
+
+msgid "BMCU Bridge returned no confirmed MQTT publication."
+msgstr "BMCU Bridge nie potwierdził publikacji MQTT."
+
+msgid "BMCU transmission failed; the profile remains saved locally."
+msgstr "Transmisja BMCU nie powiodła się. Profil pozostał zapisany lokalnie."
+
+msgid "Units saved locally. BMCU Bridge is unavailable."
+msgstr "Jednostki zapisano lokalnie. BMCU Bridge jest niedostępny."
+
+msgid "BMCU Bridge printer identity mismatch; units saved locally only."
+msgstr "Drukarka BMCU Bridge nie zgadza się z wybraną. Jednostki zapisano tylko lokalnie."
+
+msgid "BMCU-EXT units synchronized with Bridge."
+msgstr "Jednostki BMCU-EXT zsynchronizowano z Bridge."
+
+msgid "BMCU Bridge did not accept unit settings."
+msgstr "BMCU Bridge odrzucił ustawienia jednostek."
+
+msgid "BMCU Bridge unit configuration failed."
+msgstr "Konfiguracja jednostek BMCU Bridge nie powiodła się."

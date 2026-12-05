@@ -1745,10 +1745,12 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     }
     m_status->SetLabel(_L("Preparing and sending BMCU-EXT test to the printer..."));
     const wxString test_dir = wxStandardPaths::Get().GetUserLocalDataDir() + "/bmcu-ext-tests";
+    const std::string archive_error = _L("BMCU-EXT 3MF archive generation failed.").ToStdString();
+    const std::string directory_error = _L("Cannot create BMCU-EXT test directory or temporary file.").ToStdString();
     std::thread([weak, this, agent, serial, lan_mode, ip, password, folder, ssl_ftp, ssl_mqtt,
                  gcode, model_id, nozzle_diameter, nozzle_index, nozzle_diameters, nozzle_type,
                  extruder_types, nozzle_volume_types, nozzle_volume_type, test_dir,
-                 test_material, test_color, project_settings] {
+                 test_material, test_color, project_settings, archive_error, directory_error] {
         const bool directory_ready = wxDirExists(test_dir) ||
             wxFileName::Mkdir(test_dir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
         const wxString filename = directory_ready ? wxFileName::CreateTempFileName(test_dir + "/test-") : wxString();
@@ -1757,8 +1759,7 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         const wxString config_archive = filename + ".config.3mf";
         bool sent = false;
         int result = -1;
-        std::string details = directory_ready && !filename.empty()
-            ? "BMCU-EXT 3MF archive generation failed." : "Cannot create BMCU-EXT test directory or temporary file.";
+        std::string details = directory_ready && !filename.empty() ? archive_error : directory_error;
         if (directory_ready && !filename.empty() &&
             write_bmcu_test_archive(archive, gcode, model_id, nozzle_diameter, nozzle_index,
                 nozzle_diameters, nozzle_type, extruder_types, nozzle_volume_types, nozzle_volume_type,
@@ -2223,8 +2224,9 @@ void BMCUSettingsPanel::SendProjectMotion(int tool, int opcode)
             if (!wxGetApp().plater() || wxGetApp().is_closing()) return;
             wxGetApp().plater()->get_notification_manager()->push_plater_warning_notification(
                 wxString::Format("BMCU-EXT-%c / %d: ", 'A' + unit, slot + 1).ToStdString() +
-                (opcode == 10 ? "DM Load" : "Full Retract") +
-                (sent ? " - command submitted (no BMCU confirmation)" : " - send failed"));
+                (opcode == 10 ? _L("DM Load") : _L("Full Retract")).ToStdString() + ": " +
+                (sent ? _L("Command submitted to printer; BMCU confirmation unavailable.").ToStdString()
+                      : _L("Could not send signed BMCU-EXT command.").ToStdString()));
         });
     }).detach();
 }
@@ -2301,7 +2303,7 @@ void BMCUSettingsPanel::SyncProjectFilament(int tool, bool force)
                 std::to_string(slot + 1) + " (T" + std::to_string(tool) + ")";
             if (sent)
                 wxGetApp().plater()->get_notification_manager()->push_notification(
-                    label + ": profile sent to printer; BMCU acknowledgement unavailable.");
+                    label + ": " + _L("Profile submitted to printer; BMCU acknowledgement unavailable.").ToStdString());
             else
                 wxGetApp().plater()->get_notification_manager()->push_plater_warning_notification(
                     label + ": " + message);
@@ -2347,7 +2349,7 @@ void BMCUSettingsPanel::Transmit(std::string serial, std::vector<int> enabled, i
                 if (wxTheApp)
                     wxTheApp->CallAfter([done = std::move(done)] {
                         if (!wxGetApp().is_closing())
-                            done("Newer BMCU-EXT profile is queued; outdated update skipped.", true);
+                            done(_L("Newer BMCU-EXT profile is queued; outdated update skipped.").ToStdString(), true);
                     });
                 return;
             }
@@ -2363,8 +2365,8 @@ void BMCUSettingsPanel::Transmit(std::string serial, std::vector<int> enabled, i
                         bmcu_accepted_profiles[key] = fingerprint;
                 }
                 const std::string message = lan_mode
-                    ? "Signed M1004 submitted through Bambu Network LAN. MCU confirmation unavailable."
-                    : "Signed M1004 submitted through Bambu Network cloud. MCU confirmation unavailable.";
+                    ? _L("Signed M1004 submitted through Bambu Network LAN. MCU confirmation unavailable.").ToStdString()
+                    : _L("Signed M1004 submitted through Bambu Network cloud. MCU confirmation unavailable.").ToStdString();
                 if (wxTheApp)
                     wxTheApp->CallAfter([done = std::move(done), message] {
                         if (!wxGetApp().is_closing())
@@ -2373,7 +2375,7 @@ void BMCUSettingsPanel::Transmit(std::string serial, std::vector<int> enabled, i
                 return;
             }
         }
-        std::string message = "Bambu Network did not accept M1004 and no BMCU Bridge is available. Saved locally.";
+        std::string message = _L("Bambu Network did not accept M1004 and no BMCU Bridge is available. Saved locally.").ToStdString();
         bool verified = false;
         Slic3r::Http::get("http://127.0.0.1:18766/api/state")
             .timeout_connect(2).timeout_max(4)
@@ -2385,7 +2387,7 @@ void BMCUSettingsPanel::Transmit(std::string serial, std::vector<int> enabled, i
                     json.contains("serial_guard_supported") && json["serial_guard_supported"].is_boolean() &&
                     json["serial_guard_supported"].get<bool>();
                 if (!verified)
-                    message = "BMCU Bridge selected printer differs or lacks serial guard. Nothing sent.";
+                    message = _L("BMCU Bridge selected printer differs or lacks serial guard. Nothing sent.").ToStdString();
             }).perform_sync();
         bool sent = false;
         if (verified) {
@@ -2402,13 +2404,13 @@ void BMCUSettingsPanel::Transmit(std::string serial, std::vector<int> enabled, i
                     synced = response.is_object() && response.contains("saved") &&
                         response["saved"].is_boolean() && response["saved"].get<bool>();
                     if (!synced)
-                        message = "BMCU Bridge refused unit configuration. Nothing sent.";
+                        message = _L("BMCU Bridge refused unit configuration. Nothing sent.").ToStdString();
                 })
                 .on_error([&](std::string body, std::string, unsigned) {
                     const auto response = nlohmann::json::parse(body, nullptr, false);
                     message = response.is_object() && response.contains("error") && response["error"].is_string()
                         ? response["error"].get<std::string>()
-                        : "BMCU unit sync failed. Nothing sent.";
+                        : _L("BMCU unit sync failed. Nothing sent.").ToStdString();
                 }).perform_sync();
             if (synced) {
                 const nlohmann::json payload = {{"serial", serial}, {"source", "orcastudio-ext"}, {"unit", unit}, {"slot", slot},
@@ -2429,14 +2431,14 @@ void BMCUSettingsPanel::Transmit(std::string serial, std::vector<int> enabled, i
                             response["transport"].contains("published_lines") &&
                             response["transport"]["published_lines"].is_number_integer() &&
                             response["transport"]["published_lines"].get<int>() > 0;
-                        message = sent ? "M1004 published to printer. MCU acknowledgement unavailable."
-                            : "BMCU Bridge returned no confirmed MQTT publication.";
+                        message = sent ? _L("M1004 published to printer. MCU acknowledgement unavailable.").ToStdString()
+                            : _L("BMCU Bridge returned no confirmed MQTT publication.").ToStdString();
                     })
                     .on_error([&](std::string body, std::string, unsigned) {
                         const auto response = nlohmann::json::parse(body, nullptr, false);
                         message = response.is_object() && response.contains("error") && response["error"].is_string()
                             ? response["error"].get<std::string>()
-                            : "BMCU transmission failed; the profile remains saved locally.";
+                            : _L("BMCU transmission failed; the profile remains saved locally.").ToStdString();
                     }).perform_sync();
             }
         }
@@ -2542,7 +2544,7 @@ void BMCUSettingsPanel::SendUnitSettings()
     const std::weak_ptr<int> alive = m_alive;
     std::thread([this, serial, enabled = std::move(enabled), alive] {
         std::lock_guard<std::mutex> guard(bmcu_publish_mutex);
-        std::string message = "Units saved locally. BMCU Bridge is unavailable.";
+        std::string message = _L("Units saved locally. BMCU Bridge is unavailable.").ToStdString();
         bool verified = false;
         Slic3r::Http::get("http://127.0.0.1:18766/api/state")
             .timeout_connect(2).timeout_max(4)
@@ -2554,7 +2556,7 @@ void BMCUSettingsPanel::SendUnitSettings()
                     response.contains("serial_guard_supported") && response["serial_guard_supported"].is_boolean() &&
                     response["serial_guard_supported"].get<bool>();
                 if (!verified)
-                    message = "BMCU Bridge printer identity mismatch; units saved locally only.";
+                    message = _L("BMCU Bridge printer identity mismatch; units saved locally only.").ToStdString();
             }).perform_sync();
         bool saved = false;
         if (verified) {
@@ -2569,14 +2571,14 @@ void BMCUSettingsPanel::SendUnitSettings()
                     const auto response = nlohmann::json::parse(body, nullptr, false);
                     saved = response.is_object() && response.contains("saved") &&
                         response["saved"].is_boolean() && response["saved"].get<bool>();
-                    message = saved ? "BMCU-EXT units synchronized with Bridge."
-                                    : "BMCU Bridge did not accept unit settings.";
+                    message = saved ? _L("BMCU-EXT units synchronized with Bridge.").ToStdString()
+                                    : _L("BMCU Bridge did not accept unit settings.").ToStdString();
                 })
                 .on_error([&](std::string body, std::string, unsigned) {
                     const auto response = nlohmann::json::parse(body, nullptr, false);
                     message = response.is_object() && response.contains("error") && response["error"].is_string()
                         ? response["error"].get<std::string>()
-                        : "BMCU Bridge unit configuration failed.";
+                        : _L("BMCU Bridge unit configuration failed.").ToStdString();
                 }).perform_sync();
         }
         if (wxTheApp)
