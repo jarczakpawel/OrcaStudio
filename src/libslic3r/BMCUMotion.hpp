@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include "LocalesUtils.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -60,24 +61,28 @@ inline std::string bmcu_expand_macro(const std::string& macro, int unit, int slo
             lines += "M83\nM106 P1 S60\n";
             while (initial > 0.001) {
                 const double amount = std::min(initial, 20.0);
-                lines += "G1 E" + std::to_string(amount) + " F240\n";
+                lines += "G1 E" + float_to_string_decimal_point(amount, 3) + " F240\n";
                 initial -= amount;
             }
             const double pulse = std::max(0.0, length - 23.7);
             for (int i = 0; i < 4 && pulse > 0.001; ++i) {
-                lines += "G1 E" + std::to_string(pulse * 0.02) + " F50\n";
-                lines += "G1 E" + std::to_string(pulse * 0.23) + " F240\n";
+                lines += "G1 E" + float_to_string_decimal_point(pulse * 0.02, 3) + " F50\n";
+                lines += "G1 E" + float_to_string_decimal_point(pulse * 0.23, 3) + " F240\n";
             }
             lines += "M106 P1 S0\n";
         }
-        else if (key == "bmcu_prime" && purge_length > 0.0 && prime_length > 0.0)
-            lines += "M83\nG1 E" + std::to_string(prime_length) + " F240\n";
-        else if (key == "bmcu_prime_x1e" && purge_length > 0.0 && prime_length > 0.0) {
-            lines += "M83\n";
-            if (prime_length > 2.0)
-                lines += "G1 E" + std::to_string(prime_length - 2.0) + " F200\nG1 E2 F20\n";
-            else
-                lines += "G1 E" + std::to_string(prime_length) + " F20\n";
+        else if (key == "bmcu_prime") {
+            if (purge_length > 0.0 && prime_length > 0.0)
+                lines += "M83\nG1 E" + float_to_string_decimal_point(prime_length, 3) + " F240\n";
+        }
+        else if (key == "bmcu_prime_x1e") {
+            if (purge_length > 0.0 && prime_length > 0.0) {
+                lines += "M83\n";
+                if (prime_length > 2.0)
+                    lines += "G1 E" + float_to_string_decimal_point(prime_length - 2.0, 3) + " F200\nG1 E2 F20\n";
+                else
+                    lines += "G1 E" + float_to_string_decimal_point(prime_length, 3) + " F20\n";
+            }
         }
         else if (key == "bmcu_compensate_5" || key == "bmcu_compensate_6" || key == "bmcu_compensate_2") {
             if (purge_length > 0.0)

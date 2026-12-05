@@ -39910,3 +39910,24 @@ msgstr "Zapisz ustawienia jednostki przed uruchomieniem testu."
 
 msgid "Channels 1-4"
 msgstr "Kanały 1-4"
+
+msgid "Select a printer preset matching the connected printer before testing."
+msgstr "Przed testem wybierz profil zgodny z podłączoną drukarką."
+
+msgid "BMCU-EXT test has invalid numeric formatting or unsupported macro placeholders."
+msgstr "Test BMCU-EXT zawiera błędne liczby lub nierozpoznane znaczniki makr."
+
+msgid "Test 3MF uploaded. Printer acceptance and execution are not yet confirmed."
+msgstr "Plik testu 3MF wysłano. Drukarka nie potwierdziła jeszcze jego przyjęcia ani wykonania."
+
+msgid "Uploading BMCU-EXT test: %d%%"
+msgstr "Wysyłanie testu BMCU-EXT: %d%%"
+
+msgid "Waiting for printer communication..."
+msgstr "Oczekiwanie na komunikację z drukarką..."
+
+msgid "Sending BMCU-EXT print configuration..."
+msgstr "Wysyłanie konfiguracji wydruku BMCU-EXT..."
+
+msgid "Starting BMCU-EXT test on printer..."
+msgstr "Uruchamianie testu BMCU-EXT na drukarce..."

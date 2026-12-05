@@ -310,23 +310,38 @@ std::string bmcu_test_gcode(const std::string& model_id, int unit, int nozzle, i
     if (!feeder_only) lines += "G90\nG28 X\n";
     lines += "M400 S2\n" + first_profile + "\n";
     lines += bmcu_expand_macro(load_macro, unit, first_slot, nozzle, first_temp,
-        distance_mm, wait_seconds, load_wait_seconds, sequence);
+        distance_mm, wait_seconds, load_wait_seconds, sequence, 30.0);
     lines += bmcu_expand_macro(unload_macro, unit, first_slot, nozzle, first_temp,
         distance_mm, wait_seconds, load_wait_seconds, sequence);
     if (second_slot >= 0) {
         lines += second_profile + "\n";
         lines += bmcu_expand_macro(load_macro, unit, second_slot, nozzle, second_temp,
-            distance_mm, wait_seconds, load_wait_seconds, sequence);
+            distance_mm, wait_seconds, load_wait_seconds, sequence, 30.0);
     }
     lines += feeder_only ? "M400\nM73 P100 R0\n; EXECUTABLE_BLOCK_END\n"
               : corexy ? "M104 S0\nM82\nG1 X65 Y265 F12000\nM400\nM73 P100 R0\n; EXECUTABLE_BLOCK_END\n"
                        : "M104 S0\nM82\nG1 X0 F6000\nM400\nM73 P100 R0\n; EXECUTABLE_BLOCK_END\n";
+    if (lines.find("{{") != std::string::npos || lines.find("}}") != std::string::npos)
+        return {};
+    size_t start = 0;
+    while (start < lines.size()) {
+        const size_t newline = lines.find('\n', start);
+        const size_t end = newline == std::string::npos ? lines.size() : newline;
+        const size_t comment = lines.find(';', start);
+        const size_t limit = comment < end ? comment : end;
+        for (size_t pos = start + 1; pos + 1 < limit; ++pos)
+            if (lines[pos] == ',' && lines[pos - 1] >= '0' && lines[pos - 1] <= '9' &&
+                lines[pos + 1] >= '0' && lines[pos + 1] <= '9') return {};
+        start = end + 1;
+    }
     return lines;
 }
 
 bool write_bmcu_test_archive(const wxString& output, const std::string& gcode, const std::string& model_id,
-                             float nozzle_diameter)
+                             float nozzle_diameter, const std::string& material, const std::string& color,
+                             const std::string& printer_model, const std::string& printer_preset)
 {
+    if (gcode.empty()) return false;
     wxFFileInputStream file_in(wxString::FromUTF8(Slic3r::resources_dir() + "/bmcu-ext/test_template.gcode.3mf"));
     wxFFileOutputStream file_out(output);
     if (!file_in.IsOk() || !file_out.IsOk()) return false;
@@ -347,7 +362,7 @@ bool write_bmcu_test_archive(const wxString& output, const std::string& gcode, c
         checksum += digits[digest[i] >> 4];
         checksum += digits[digest[i] & 15];
     }
-    bool found_gcode = false, found_md5 = false;
+    bool found_gcode = false, found_md5 = false, found_slice = false, found_project = false, found_plate = false;
     while (auto* entry = archive_in.GetNextEntry()) {
         std::unique_ptr<wxZipEntry> current(entry);
         const wxString name = current->GetName();
@@ -359,6 +374,7 @@ bool write_bmcu_test_archive(const wxString& output, const std::string& gcode, c
             found_md5 = true;
             archive_out.Write(checksum.data(), checksum.size());
         } else if (name == "Metadata/slice_info.config") {
+            found_slice = true;
             std::string metadata;
             char buffer[8192];
             while (archive_in.CanRead()) {
@@ -374,9 +390,38 @@ bool write_bmcu_test_archive(const wxString& output, const std::string& gcode, c
             const auto diameter_pos = metadata.find("nozzle_diameters\" value=\"0.4\"");
             if (diameter_pos == std::string::npos) return false;
             const std::string diameters = "nozzle_diameters\" value=\"" +
-                std::to_string(nozzle_diameter) + "\"";
+                float_to_string_decimal_point(nozzle_diameter, 2) + "\"";
             metadata.replace(diameter_pos, sizeof("nozzle_diameters\" value=\"0.4\"") - 1, diameters);
+            const std::string generic = "type=\"PLA\" color=\"#FFFFFF\"";
+            const size_t filament_pos = metadata.find(generic);
+            if (filament_pos == std::string::npos) return false;
+            metadata.replace(filament_pos, generic.size(), "type=\"" + material + "\" color=\"" + color + "\"");
             archive_out.Write(metadata.data(), metadata.size());
+        } else if (name == "Metadata/project_settings.config" || name == "Metadata/plate_1.json") {
+            if (name == "Metadata/project_settings.config") found_project = true;
+            else found_plate = true;
+            std::string body;
+            char buffer[8192];
+            while (archive_in.CanRead()) {
+                archive_in.Read(buffer, sizeof(buffer));
+                const auto n = archive_in.LastRead();
+                if (!n) break;
+                body.append(buffer, n);
+            }
+            auto metadata = nlohmann::json::parse(body, nullptr, false);
+            if (!metadata.is_object()) return false;
+            if (name == "Metadata/project_settings.config") {
+                metadata["printer_model"] = printer_model;
+                metadata["printer_settings_id"] = printer_preset;
+                metadata["nozzle_diameter"] = {float_to_string_decimal_point(nozzle_diameter, 2)};
+                metadata["filament_type"] = {material};
+                metadata["filament_colour"] = {color};
+            } else {
+                metadata["nozzle_diameter"] = nozzle_diameter;
+                metadata["filament_colors"] = {color};
+            }
+            const std::string encoded = metadata.dump();
+            archive_out.Write(encoded.data(), encoded.size());
         } else {
             char buffer[8192];
             while (archive_in.CanRead()) {
@@ -388,7 +433,8 @@ bool write_bmcu_test_archive(const wxString& output, const std::string& gcode, c
         }
         if (!archive_out.CloseEntry()) return false;
     }
-    return found_gcode && found_md5 && archive_out.Close() && file_out.IsOk();
+    return found_gcode && found_md5 && found_slice && found_project && found_plate &&
+        archive_out.Close() && file_out.IsOk();
 }
 
 std::mutex bmcu_publish_mutex;
@@ -1502,18 +1548,37 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     const bool ssl_ftp = device->local_use_ssl_for_ftp;
     const bool ssl_mqtt = device->local_use_ssl;
     const auto model_id = device->printer_type;
+    const int nozzle = m_unit_nozzle[unit]->IsShown() ? m_unit_nozzle[unit]->GetSelection() : 0;
     const float detected_nozzle = device->GetExtderSystem() ?
-        device->GetExtderSystem()->GetNozzleDiameter(0) : 0.0f;
+        device->GetExtderSystem()->GetNozzleDiameter(nozzle == 2 ? 1 : 0) : 0.0f;
     const float nozzle_diameter = detected_nozzle > 0.0f && detected_nozzle <= 2.0f ?
         detected_nozzle : 0.4f;
-    const int nozzle = m_unit_nozzle[unit]->IsShown() ? m_unit_nozzle[unit]->GetSelection() : 0;
+    const auto* bundle = wxGetApp().preset_bundle;
+    if (!bundle || bundle->printers.get_selected_preset().get_printer_type(bundle) != model_id) {
+        m_sending = false;
+        m_status->SetLabel(_L("Select a printer preset matching the connected printer before testing."));
+        UpdateControls();
+        return;
+    }
+    const auto& preset = bundle->printers.get_selected_preset();
+    const std::string printer_model = preset.config.opt_string("printer_model");
+    const std::string printer_preset = preset.name;
+    const std::string test_material = a.material;
+    const std::string test_color = a.color;
     const auto gcode = bmcu_test_gcode(model_id, unit, nozzle, first, second, distance_mm, wait_seconds,
         m_load_wait[unit]->GetValue(), temp_a, temp_b, profile_a, profile_b,
         bmcu_saved_macro(serial, model_id, unit, true), bmcu_saved_macro(serial, model_id, unit, false));
+    if (gcode.empty()) {
+        m_status->SetLabel(_L("BMCU-EXT test has invalid numeric formatting or unsupported macro placeholders."));
+        m_sending = false;
+        UpdateControls();
+        return;
+    }
     m_status->SetLabel(_L("Preparing and sending BMCU-EXT test to the printer..."));
     const wxString test_dir = wxStandardPaths::Get().GetUserLocalDataDir() + "/bmcu-ext-tests";
     std::thread([weak, this, agent, serial, lan_mode, ip, password, folder, ssl_ftp, ssl_mqtt,
-                 gcode, model_id, nozzle_diameter, stage, test_dir] {
+                 gcode, model_id, nozzle_diameter, stage, test_dir,
+                 test_material, test_color, printer_model, printer_preset] {
         const bool directory_ready = wxDirExists(test_dir) ||
             wxFileName::Mkdir(test_dir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
         const wxString filename = directory_ready ? wxFileName::CreateTempFileName(test_dir + "/test-") : wxString();
@@ -1525,7 +1590,8 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         std::string details = directory_ready && !filename.empty()
             ? "BMCU-EXT 3MF archive generation failed." : "Cannot create BMCU-EXT test directory or temporary file.";
         if (directory_ready && !filename.empty() &&
-            write_bmcu_test_archive(archive, gcode, model_id, nozzle_diameter) && wxFileExists(archive) &&
+            write_bmcu_test_archive(archive, gcode, model_id, nozzle_diameter,
+                test_material, test_color, printer_model, printer_preset) && wxFileExists(archive) &&
             wxCopyFile(archive, config_archive, true) && wxFileExists(config_archive)) {
             PrintParams params{};
             params.dev_id = serial;
@@ -1548,12 +1614,29 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
             params.try_emmc_print = false;
             details.clear();
             auto upload_state = std::make_shared<std::pair<std::mutex, std::string>>();
-            const auto update = [upload_state](int status, int code, std::string info) {
+            auto progress = std::make_shared<std::atomic<int>>(-1);
+            const auto update = [upload_state, progress, weak, this, serial](int status, int code, std::string info) {
                 if (code < 0 || code > 100 || status == SendingPrintJobStage::PrintingStageERROR) {
                     std::lock_guard<std::mutex> lock(upload_state->first);
                     upload_state->second = "stage=" + std::to_string(status) + ", code=" +
                         std::to_string(code) + ": " + info;
+                    return;
                 }
+                const int percentage = status == SendingPrintJobStage::PrintingStageUpload ? code / 10 * 10 : 0;
+                const int step = status * 101 + percentage;
+                if (progress->exchange(step) == step) return;
+                wxGetApp().CallAfter([weak, this, serial, status, percentage] {
+                    if (weak.expired() || !m_sending || m_serial != serial) return;
+                    if (status == SendingPrintJobStage::PrintingStageUpload)
+                        m_status->SetLabel(wxString::Format(_L("Uploading BMCU-EXT test: %d%%"), percentage));
+                    else if (status == SendingPrintJobStage::PrintingStageWaitPrinter ||
+                             status == SendingPrintJobStage::PrintingStageWaiting)
+                        m_status->SetLabel(_L("Waiting for printer communication..."));
+                    else if (status == SendingPrintJobStage::PrintingStageRecord)
+                        m_status->SetLabel(_L("Sending BMCU-EXT print configuration..."));
+                    else if (status == SendingPrintJobStage::PrintingStageSending)
+                        m_status->SetLabel(_L("Starting BMCU-EXT test on printer..."));
+                });
             };
             const auto canceled = [] { return false; };
             if (lan_mode) {
@@ -1594,11 +1677,7 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
             }
             m_status->SetLabel(!sent
                 ? _L("BMCU-EXT test upload/start failed: ") + wxString::FromUTF8(details)
-                : stage == 1
-                    ? _L("Test 1 sent. Check the filament position after it finishes.")
-                    : bmcu_test_feeder_only(model_id)
-                        ? _L("Test 2 sent. After it finishes, check whether the second channel is fed to the BMCU output, not the toolhead.")
-                        : _L("Test 2 sent. After it finishes, check whether the second channel is loaded."));
+                : _L("Test 3MF uploaded. Printer acceptance and execution are not yet confirmed."));
             UpdateControls();
         });
     }).detach();
