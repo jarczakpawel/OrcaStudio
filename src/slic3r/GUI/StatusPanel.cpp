@@ -3004,10 +3004,11 @@ void StatusPanel::update(MachineObject *obj)
 
     update_ams(obj);
     if (m_bmcu_channels) {
+        const auto channels = BMCUSettingsPanel::AvailableChannels();
         wxString label;
         for (int unit = 0; unit < 4; ++unit) {
             wxString slots;
-            for (const auto& channel : BMCUSettingsPanel::AvailableChannels()) {
+            for (const auto& channel : channels) {
                 if (channel.unit != unit || channel.tool < 0) continue;
                 if (!slots.empty()) slots += ", ";
                 slots += wxString::Format("F%d (T%d)", channel.slot, channel.tool);
