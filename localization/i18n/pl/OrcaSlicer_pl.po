@@ -40085,3 +40085,87 @@ msgstr "Rewizja GitHub: %d."
 
 msgid "Outdated macros were upgraded to the current bundled version."
 msgstr "Przestarzałe makra zaktualizowano do bieżącej wersji wbudowanej."
+
+msgid "BMCU macro help"
+msgstr "Pomoc - makra BMCU-EXT"
+
+msgid "BMCU control"
+msgstr "Sterowanie BMCU"
+
+msgid "Starts feeding filament."
+msgstr "Rozpoczyna podawanie filamentu."
+
+msgid "ON_USE status - filament loaded, printing in this state."
+msgstr "Status ON_USE - filament załadowany, na tym statusie drukuje."
+
+msgid "First retraction stage - removes filament from the toolhead."
+msgstr "Pierwszy etap cofania filamentu - wyprowadzenie filamentu z toolheada."
+
+msgid "Retracts filament."
+msgstr "Wycofanie filamentu."
+
+msgid "Stops the feeder."
+msgstr "Zatrzymuje podajnik."
+
+msgid "Dynamic values"
+msgstr "Wartości dynamiczne"
+
+msgid "Nozzle temperature (C)."
+msgstr "Temperatura dyszy (°C)."
+
+msgid "Wait after retraction (s) - set in this panel."
+msgstr "Czas oczekiwania po cofnięciu (s) - ustawiany w panelu."
+
+msgid "Retraction distance (mm) - set in this panel."
+msgstr "Długość cofania (mm) - ustawiana w panelu."
+
+msgid "BMCU unit number (0-3)."
+msgstr "Numer jednostki BMCU (0-3)."
+
+msgid "Channel number (0-3)."
+msgstr "Numer kanału (0-3)."
+
+msgid "Nozzle number."
+msgstr "Numer dyszy."
+
+msgid "Extrusion and purging"
+msgstr "Ekstruzja i czyszczenie"
+
+msgid "Initial filament feed length (mm)."
+msgstr "Długość wstępnego podania filamentu (mm)."
+
+msgid "Faster initial filament feed on X1E (mm)."
+msgstr "Szybsza część podania filamentu w X1E (mm)."
+
+msgid "Slower final filament feed on X1E (mm)."
+msgstr "Wolniejsza końcówka podania w X1E (mm)."
+
+msgid "First nozzle purging segment (mm)."
+msgstr "Pierwsza część czyszczenia dyszy (mm)."
+
+msgid "Second nozzle purging segment (mm)."
+msgstr "Druga część czyszczenia dyszy (mm)."
+
+msgid "Slow purging pulse length (mm)."
+msgstr "Wolniejsza część impulsu czyszczenia (mm)."
+
+msgid "Fast purging pulse length (mm)."
+msgstr "Szybsza część impulsu czyszczenia (mm)."
+
+msgid "Additional filament feed: 2 mm when purging is needed."
+msgstr "Dodatkowe podanie 2 mm filamentu, gdy wymagane jest czyszczenie."
+
+msgid "Additional filament feed: 5 mm when purging is needed."
+msgstr "Dodatkowe podanie 5 mm filamentu, gdy wymagane jest czyszczenie."
+
+msgid "Additional filament feed: 6 mm when purging is needed."
+msgstr "Dodatkowe podanie 6 mm filamentu, gdy wymagane jest czyszczenie."
+
+msgid "LOAD -> UNLOAD -> LOAD -> UNLOAD"
+msgstr "LOAD → UNLOAD → LOAD → UNLOAD"
+
+msgid "Loads and unloads the first channel, then loads and unloads the second channel."
+msgstr "Ładuje i wycofuje pierwszy kanał, następnie ładuje i wycofuje drugi kanał."
+
+msgid "\nSecond LOAD: %s, %d C (project filament)."
+msgstr "\nDrugie LOAD: %s, %d °C (filament projektu)."

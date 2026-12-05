@@ -360,6 +360,8 @@ std::string bmcu_test_gcode(const std::string& model_id, int unit, int nozzle, i
         lines += second_profile + "\n";
         lines += bmcu_expand_macro(load_macro, unit, second_slot, nozzle, second_temp,
             distance_mm, wait_seconds, sequence, 30.0, 5.0);
+        lines += bmcu_expand_macro(unload_macro, unit, second_slot, nozzle, second_temp,
+            distance_mm, wait_seconds, sequence);
     }
     lines += feeder_only ? "M400\nM73 P100 R0\n; EXECUTABLE_BLOCK_END\n"
               : corexy ? "M104 S0\nM82\nG1 X65 Y265 F12000\nM400\nM73 P100 R0\n; EXECUTABLE_BLOCK_END\n"
@@ -1171,15 +1173,6 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent)
     layout->Show(editor, false, true);
 
     auto* test = new wxStaticBoxSizer(wxVERTICAL, this, _L("Filament tests"));
-    auto* channel_row = new wxBoxSizer(wxHORIZONTAL);
-    channel_row->Add(new wxStaticText(this, wxID_ANY, _L("Channel")), 0,
-        wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(12));
-    m_stage1_channel = new wxChoice(this, wxID_ANY, wxDefaultPosition, wxSize(FromDIP(62), -1));
-    for (int slot = 0; slot < 4; ++slot)
-        m_stage1_channel->Append(wxString::Format("%d", slot + 1));
-    m_stage1_channel->SetSelection(2);
-    channel_row->Add(m_stage1_channel, 0, wxALIGN_CENTER_VERTICAL);
-    test->Add(channel_row, 0, wxALL, FromDIP(10));
     auto* temperature_info = new wxStaticText(this, wxID_ANY,
         _L("Nozzle temperature comes from the assigned project filament (initial layer)."));
     test->Add(temperature_info, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(10));
@@ -1190,25 +1183,40 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent)
         _L("Loads and retracts the selected filament. Check whether the saved retraction distance is correct."));
     step1_info->Wrap(FromDIP(380));
     step1->Add(step1_info, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
+    auto* channel_row = new wxBoxSizer(wxHORIZONTAL);
+    channel_row->Add(new wxStaticText(this, wxID_ANY, _L("Channel")), 0,
+        wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(10));
+    m_stage1_channel = new wxChoice(this, wxID_ANY, wxDefaultPosition, wxSize(FromDIP(90), -1));
+    for (int slot = 0; slot < 4; ++slot)
+        m_stage1_channel->Append(wxString::Format("%d", slot + 1));
+    m_stage1_channel->SetSelection(2);
+    channel_row->Add(m_stage1_channel, 0, wxALIGN_CENTER_VERTICAL);
+    step1->Add(channel_row, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
     m_stage1_test = new wxButton(this, wxID_ANY, _L("Run test 1"));
     step1->Add(m_stage1_test, 0, wxALL, FromDIP(8));
     test_cards->Add(step1, 1, wxEXPAND | wxRIGHT, FromDIP(10));
     auto* step2 = new wxStaticBoxSizer(wxVERTICAL, this, _L("Test 2 - Filament change"));
-    step2->Add(new wxStaticText(this, wxID_ANY, _L("LOAD -> UNLOAD -> LOAD")), 0, wxALL, FromDIP(8));
+    step2->Add(new wxStaticText(this, wxID_ANY, _L("LOAD -> UNLOAD -> LOAD -> UNLOAD")), 0, wxALL, FromDIP(8));
     auto* step2_info = new wxStaticText(this, wxID_ANY,
-        _L("Loads and retracts the selected filament, then loads the same or another channel."));
+        _L("Loads and unloads the first channel, then loads and unloads the second channel."));
     step2_info->Wrap(FromDIP(380));
     step2->Add(step2_info, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
-    auto* final_load_row = new wxBoxSizer(wxHORIZONTAL);
-    final_load_row->Add(new wxStaticText(this, wxID_ANY, _L("Final LOAD")), 0,
-        wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(10));
-    m_stage2_second = new wxChoice(this, wxID_ANY, wxDefaultPosition, wxSize(FromDIP(126), -1));
-    m_stage2_second->Append(_L("Same channel"));
-    for (int slot = 0; slot < 4; ++slot)
+    auto* stage2_row = new wxBoxSizer(wxHORIZONTAL);
+    stage2_row->Add(new wxStaticText(this, wxID_ANY, _L("First channel")), 0,
+        wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(8));
+    m_stage2_first = new wxChoice(this, wxID_ANY, wxDefaultPosition, wxSize(FromDIP(80), -1));
+    m_stage2_second = new wxChoice(this, wxID_ANY, wxDefaultPosition, wxSize(FromDIP(80), -1));
+    for (int slot = 0; slot < 4; ++slot) {
+        m_stage2_first->Append(wxString::Format("%d", slot + 1));
         m_stage2_second->Append(wxString::Format("%d", slot + 1));
-    m_stage2_second->SetSelection(0);
-    final_load_row->Add(m_stage2_second, 0, wxALIGN_CENTER_VERTICAL);
-    step2->Add(final_load_row, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
+    }
+    m_stage2_first->SetSelection(2);
+    m_stage2_second->SetSelection(2);
+    stage2_row->Add(m_stage2_first, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(12));
+    stage2_row->Add(new wxStaticText(this, wxID_ANY, _L("Second channel")), 0,
+        wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(8));
+    stage2_row->Add(m_stage2_second, 0, wxALIGN_CENTER_VERTICAL);
+    step2->Add(stage2_row, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
     m_stage2_test = new wxButton(this, wxID_ANY, _L("Run test 2"));
     step2->Add(m_stage2_test, 0, wxALL, FromDIP(8));
     test_cards->Add(step2, 1, wxEXPAND);
@@ -1222,7 +1230,9 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent)
         0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(20));
     macros_header->AddStretchSpacer();
     m_macro_catalog = new wxButton(this, wxID_ANY, _L("Download ready-made macros from GitHub"));
-    macros_header->Add(m_macro_catalog, 0);
+    macros_header->Add(m_macro_catalog, 0, wxRIGHT, FromDIP(8));
+    auto* macro_help = new wxButton(this, wxID_ANY, _L("Help"));
+    macros_header->Add(macro_help, 0);
     layout->Add(macros_header, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
     m_advanced_panel = new wxPanel(this, wxID_ANY);
     auto* advanced = new wxBoxSizer(wxVERTICAL);
@@ -1250,6 +1260,71 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent)
     m_advanced_panel->SetSizer(advanced);
     layout->Add(m_advanced_panel, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
     layout->Add(test, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(18));
+    macro_help->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        wxDialog dialog(this, wxID_ANY, _L("BMCU macro help"), wxDefaultPosition,
+            FromDIP(wxSize(800, 640)), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
+        auto* layout = new wxBoxSizer(wxVERTICAL);
+        auto* scroll = new wxScrolledWindow(&dialog, wxID_ANY, wxDefaultPosition,
+            wxDefaultSize, wxVSCROLL | wxBORDER_NONE);
+        scroll->SetScrollRate(0, FromDIP(12));
+        auto* body = new wxBoxSizer(wxVERTICAL);
+        const auto section = [this, scroll, body](const wxString& heading,
+            std::initializer_list<std::pair<const char*, wxString>> entries) {
+            auto* title = new wxStaticText(scroll, wxID_ANY, heading);
+            auto font = title->GetFont();
+            font.SetWeight(wxFONTWEIGHT_BOLD);
+            title->SetFont(font);
+            body->Add(title, 0, wxTOP | wxBOTTOM, FromDIP(12));
+            for (const auto& [key, description] : entries) {
+                auto* row = new wxBoxSizer(wxHORIZONTAL);
+                auto* token = new wxStaticText(scroll, wxID_ANY, wxString::FromUTF8(key));
+                token->SetFont(wxGetApp().code_font());
+                token->SetMinSize(FromDIP(wxSize(238, -1)));
+                row->Add(token, 0, wxRIGHT, FromDIP(12));
+                auto* meaning = new wxStaticText(scroll, wxID_ANY, description);
+                meaning->Wrap(FromDIP(440));
+                row->Add(meaning, 1, wxEXPAND);
+                body->Add(row, 0, wxEXPAND | wxBOTTOM, FromDIP(9));
+            }
+        };
+        section(_L("BMCU control"), {
+            {"{{bmcu_load}}", _L("Starts feeding filament.")},
+            {"{{bmcu_on_use}}", _L("ON_USE status - filament loaded, printing in this state.")},
+            {"{{bmcu_before_pull_back}}", _L("First retraction stage - removes filament from the toolhead.")},
+            {"{{bmcu_pull_back}}", _L("Retracts filament.")},
+            {"{{bmcu_stop}}", _L("Stops the feeder.")}
+        });
+        section(_L("Dynamic values"), {
+            {"{{temperature}}", _L("Nozzle temperature (C).")},
+            {"{{retract_wait_s}}", _L("Wait after retraction (s) - set in this panel.")},
+            {"{{retract_mm}}", _L("Retraction distance (mm) - set in this panel.")},
+            {"{{unit}}", _L("BMCU unit number (0-3).")},
+            {"{{channel}}", _L("Channel number (0-3).")},
+            {"{{nozzle}}", _L("Nozzle number.")}
+        });
+        section(_L("Extrusion and purging"), {
+            {"{{prime_length}}", _L("Initial filament feed length (mm).")},
+            {"{{prime_x1e_fast}}", _L("Faster initial filament feed on X1E (mm).")},
+            {"{{prime_x1e_slow}}", _L("Slower final filament feed on X1E (mm).")},
+            {"{{purge_initial_1}}", _L("First nozzle purging segment (mm).")},
+            {"{{purge_initial_2}}", _L("Second nozzle purging segment (mm).")},
+            {"{{purge_pulse_slow}}", _L("Slow purging pulse length (mm).")},
+            {"{{purge_pulse_fast}}", _L("Fast purging pulse length (mm).")},
+            {"{{compensate_2}}", _L("Additional filament feed: 2 mm when purging is needed.")},
+            {"{{compensate_5}}", _L("Additional filament feed: 5 mm when purging is needed.")},
+            {"{{compensate_6}}", _L("Additional filament feed: 6 mm when purging is needed.")}
+        });
+        scroll->SetSizer(body);
+        scroll->FitInside();
+        layout->Add(scroll, 1, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(16));
+        auto* footer = new wxBoxSizer(wxHORIZONTAL);
+        footer->AddStretchSpacer();
+        footer->Add(new wxButton(&dialog, wxID_OK, _L("Close")));
+        layout->Add(footer, 0, wxEXPAND | wxALL, FromDIP(12));
+        dialog.SetSizer(layout);
+        dialog.CentreOnParent();
+        dialog.ShowModal();
+    });
     m_macro_catalog->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         auto* manager = wxGetApp().getDeviceManager();
         const auto* device = manager ? manager->get_selected_machine() : nullptr;
@@ -1304,12 +1379,14 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent)
             const std::string section = "bmcu_" + m_serial;
             const std::string suffix = std::to_string(unit);
             cfg->set(section, "test_stage1_slot_" + suffix, std::to_string(m_stage1_channel->GetSelection()));
-            cfg->set(section, "test_second_slot_" + suffix, std::to_string(m_stage2_second->GetSelection() - 1));
+            cfg->set(section, "test_stage2_first_slot_" + suffix, std::to_string(m_stage2_first->GetSelection()));
+            cfg->set(section, "test_second_slot_" + suffix, std::to_string(m_stage2_second->GetSelection()));
             cfg->save();
         }
         UpdateTestControls();
     };
     m_stage1_channel->Bind(wxEVT_CHOICE, save_channels);
+    m_stage2_first->Bind(wxEVT_CHOICE, save_channels);
     m_stage2_second->Bind(wxEVT_CHOICE, save_channels);
     m_stage1_test->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { RunMotionTest(1); });
     m_stage2_test->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { RunMotionTest(2); });
@@ -1518,8 +1595,11 @@ void BMCUSettingsPanel::LoadTestUnit()
             result >= minimum && result <= maximum ? result : fallback;
     };
     m_loading = true;
-    m_stage1_channel->SetSelection(read("test_stage1_slot_", 2, 0, 3));
-    m_stage2_second->SetSelection(read("test_second_slot_", -1, -1, 3) + 1);
+    const int first = read("test_stage1_slot_", 2, 0, 3);
+    m_stage1_channel->SetSelection(first);
+    m_stage2_first->SetSelection(read("test_stage2_first_slot_", first, 0, 3));
+    const int second = read("test_second_slot_", -1, -1, 3);
+    m_stage2_second->SetSelection(second < 0 ? m_stage2_first->GetSelection() : second);
     m_loading = false;
     LoadAdvancedMacros();
     UpdateTestControls();
@@ -1570,10 +1650,11 @@ void BMCUSettingsPanel::UpdateTestControls()
         FitInside();
     }
     const bool first = m_stage1_channel->GetSelection() >= 0;
-    const bool second = first && m_stage2_second->GetSelection() >= 0;
+    const bool second = m_stage2_first->GetSelection() >= 0 && m_stage2_second->GetSelection() >= 0;
     m_test_unit->Enable(!m_sending && m_supported);
     for (auto* tab : m_unit_tabs) tab->Enable(!m_sending && m_supported);
     m_stage1_channel->Enable(configured);
+    m_stage2_first->Enable(configured);
     m_stage2_second->Enable(configured);
     m_stage1_test->Enable(ready && first);
     m_stage2_test->Enable(ready && second);
@@ -1609,10 +1690,9 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         m_status->SetLabel(_L("Save LOAD and UNLOAD macros before running a test."));
         return;
     }
-    const int first = m_stage1_channel->GetSelection();
-    const int final_choice = m_stage2_second->GetSelection();
-    const int second = stage == 1 ? -1 : final_choice == 0 ? first : final_choice - 1;
-    if (first < 0 || first > 3 || (stage == 2 && (final_choice < 0 || second < 0 || second > 3)))
+    const int first = stage == 1 ? m_stage1_channel->GetSelection() : m_stage2_first->GetSelection();
+    const int second = stage == 1 ? -1 : m_stage2_second->GetSelection();
+    if (first < 0 || first > 3 || (stage == 2 && (second < 0 || second > 3)))
         return;
     const int distance_mm = m_retract_mm[unit]->GetValue();
     const int wait_seconds = m_retract_wait[unit]->GetValue();
@@ -1690,7 +1770,7 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         confirmation += wxString::Format(_L("\nFirst LOAD: %s, %d C (project filament)."),
             wxString::FromUTF8(a.material), temp_a);
         if (stage == 2)
-            confirmation += wxString::Format(_L("\nFinal LOAD: %s, %d C (project filament)."),
+            confirmation += wxString::Format(_L("\nSecond LOAD: %s, %d C (project filament)."),
                 wxString::FromUTF8(b.material), temp_b);
     }
     if (wxMessageBox(confirmation, "BMCU-EXT", wxYES_NO | wxICON_WARNING, this) != wxYES) return;

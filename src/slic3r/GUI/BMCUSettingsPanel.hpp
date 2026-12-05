@@ -91,6 +91,7 @@ private:
     std::array<wxSpinCtrl*, 4> m_retract_wait{};
     wxChoice* m_test_unit = nullptr;
     wxChoice* m_stage1_channel = nullptr;
+    wxChoice* m_stage2_first = nullptr;
     wxChoice* m_stage2_second = nullptr;
     wxButton* m_stage1_test = nullptr;
     wxButton* m_stage2_test = nullptr;
