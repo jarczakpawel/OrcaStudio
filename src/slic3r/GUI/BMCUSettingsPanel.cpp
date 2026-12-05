@@ -1025,7 +1025,7 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent)
             cards->Add(m_cards[index], 0, wxRIGHT | wxBOTTOM, FromDIP(8));
         }
         m_unit_cards[unit]->SetSizer(cards);
-        section->Add(m_unit_cards[unit], 0, wxBOTTOM, FromDIP(8));
+        section->Add(m_unit_cards[unit], 0, wxEXPAND | wxBOTTOM, FromDIP(8));
         section->Add(new wxStaticText(group, wxID_ANY, _L("Change filament material and color in Prepare.")),
             0, wxBOTTOM, FromDIP(18));
         section->Add(new wxStaticText(group, wxID_ANY, _L("Unit settings")), 0, wxBOTTOM, FromDIP(8));
