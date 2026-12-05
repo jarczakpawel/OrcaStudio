@@ -781,7 +781,7 @@ public:
                 const int online_revision = bmcu_json_int(profile, "revision");
                 const int bundled_revision = bmcu_json_int(bundled, "revision");
                 const bool use_bundled = bundled.is_object() && bundled_revision > online_revision &&
-                    bmcu_macro_lines(bundled["load"]).size() && bmcu_macro_lines(bundled["unload"]).size();
+                    !bmcu_macro_lines(bundled["load"]).empty() && !bmcu_macro_lines(bundled["unload"]).empty();
                 const auto& chosen = use_bundled ? bundled : profile;
                 const wxString name = wxString::FromUTF8(bmcu_json_string(m_online_model, "model"));
                 const wxString load_text = wxString::FromUTF8(bmcu_macro_lines(chosen["load"]));
@@ -1234,12 +1234,28 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent)
         if (unit < 0 || unit > 3 || m_serial.empty()) return;
         if (auto* cfg = wxGetApp().app_config) {
             const std::string section = "bmcu_" + m_serial;
-            cfg->set(section, "macro_load_" + std::to_string(unit),
-                nlohmann::json(m_macro_load->GetValue().ToStdString(wxConvUTF8)).dump());
-            cfg->set(section, "macro_unload_" + std::to_string(unit),
-                nlohmann::json(m_macro_unload->GetValue().ToStdString(wxConvUTF8)).dump());
+            const std::string load_key = "macro_load_" + std::to_string(unit);
+            const std::string unload_key = "macro_unload_" + std::to_string(unit);
+            const std::string load_text = m_macro_load->GetValue().ToStdString(wxConvUTF8);
+            const std::string unload_text = m_macro_unload->GetValue().ToStdString(wxConvUTF8);
+            cfg->set(section, load_key, nlohmann::json(load_text).dump());
+            cfg->set(section, unload_key, nlohmann::json(unload_text).dump());
+            auto* manager = wxGetApp().getDeviceManager();
+            const auto* device = manager ? manager->get_selected_machine() : nullptr;
+            const std::string model = device && device->get_dev_id() == m_serial ? device->printer_type : "";
+            const std::string active_load = bmcu_saved_macro(m_serial, model, unit, true);
+            const std::string active_unload = bmcu_saved_macro(m_serial, model, unit, false);
+            const bool upgraded = !active_load.empty() && !active_unload.empty() &&
+                (load_text != active_load || unload_text != active_unload);
+            if (upgraded) {
+                cfg->set(section, load_key, nlohmann::json(active_load).dump());
+                cfg->set(section, unload_key, nlohmann::json(active_unload).dump());
+                m_macro_load->ChangeValue(wxString::FromUTF8(active_load));
+                m_macro_unload->ChangeValue(wxString::FromUTF8(active_unload));
+            }
             cfg->save();
-            m_status->SetLabel(_L("Custom macros saved for this printer and BMCU unit."));
+            m_status->SetLabel(upgraded ? _L("Outdated macros were upgraded to the current bundled version.") :
+                _L("Custom macros saved for this printer and BMCU unit."));
             UpdateTestControls();
             if (wxGetApp().plater()) wxGetApp().plater()->update(false, true);
         }

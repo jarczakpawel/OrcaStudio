@@ -40082,3 +40082,6 @@ msgstr "Wbudowana rewizja %d jest nowsza niż rewizja %d z GitHub."
 
 msgid "GitHub revision %d."
 msgstr "Rewizja GitHub: %d."
+
+msgid "Outdated macros were upgraded to the current bundled version."
+msgstr "Przestarzałe makra zaktualizowano do bieżącej wersji wbudowanej."
