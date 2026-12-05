@@ -39974,3 +39974,24 @@ msgstr "\nPierwsze LOAD: %s, %d °C (filament projektu)."
 
 msgid "\nFinal LOAD: %s, %d C (project filament)."
 msgstr "\nOstatnie LOAD: %s, %d °C (filament projektu)."
+
+msgid "GitHub macro catalog updated."
+msgstr "Katalog makr GitHub zaktualizowany."
+
+msgid "LOAD -> UNLOAD"
+msgstr "LOAD → UNLOAD"
+
+msgid "LOAD -> UNLOAD -> LOAD"
+msgstr "LOAD → UNLOAD → LOAD"
+
+msgid "Custom LOAD/UNLOAD macros are active."
+msgstr "Aktywne są własne makra LOAD/UNLOAD."
+
+msgid "The test requires a supported Bambu printer and an enabled BMCU unit."
+msgstr "Test wymaga obsługiwanej drukarki Bambu i włączonej jednostki BMCU."
+
+msgid "BMCU-EXT test upload/start failed: "
+msgstr "Wysyłka lub uruchomienie testu BMCU-EXT nie powiodły się: "
+
+msgid "Active channel unavailable (one-way)"
+msgstr "Aktywny kanał niedostępny (komunikacja jednokierunkowa)"
