@@ -460,6 +460,7 @@ protected:
     StaticBox*                          m_filament_right_panel;
 
     wxBoxSizer*                         m_filament_panel_sizer;
+    wxStaticText*                       m_bmcu_mapping_summary{ nullptr };
     wxBoxSizer*                         m_filament_panel_left_sizer;
     wxBoxSizer*                         m_filament_panel_right_sizer;
     wxBoxSizer*                         m_sizer_filament_2extruder;

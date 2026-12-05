@@ -3743,7 +3743,7 @@ void Sidebar::init_filament_combo(PlaterPresetComboBox **combo, const int filame
     edit_btn->Bind(wxEVT_BUTTON, [this, edit_btn, combobox, filament_idx](wxCommandEvent) {
         bool single_or_bbl     = should_show_SEMM_buttons();
         bool is_multi_material = p->combos_filament.size() > 1;
-        if(single_or_bbl && is_multi_material) {
+        if(single_or_bbl && (is_multi_material || BMCUSettingsPanel::HasEnabledUnit())) {
            // MULTI MATERIAL Show menu
             auto menu = p->plater->filament_action_menu(filament_idx);
             wxPoint pt { 0, edit_btn->GetSize().GetHeight() + FromDIP(2) };
@@ -3767,16 +3767,21 @@ void Sidebar::init_filament_combo(PlaterPresetComboBox **combo, const int filame
         wxSize(FromDIP(42), FromDIP(26)));
     ext_btn->SetToolTip(_L("Assign this project filament to a BMCU-EXT channel"));
     ext_btn->Hide();
-    edit_btn->Bind(wxEVT_UPDATE_UI, [ext_btn, filament_idx](wxUpdateUIEvent& evt) {
+    edit_btn->Bind(wxEVT_UPDATE_UI, [ext_btn, combobox, filament_idx](wxUpdateUIEvent& evt) {
         auto* manager = wxGetApp().getDeviceManager();
         const auto* device = manager ? manager->get_selected_machine() : nullptr;
         const auto channels = BMCUSettingsPanel::AvailableChannels();
         const auto current = std::find_if(channels.begin(), channels.end(), [filament_idx](const auto& channel) {
             return channel.tool == filament_idx;
         });
+        const int selection = combobox->GetSelection();
+        const bool from_ams = selection != wxNOT_FOUND && device &&
+            device->GetFilaSystem() && device->GetFilaSystem()->HasAms() &&
+            combobox->GetFlag(selection) == (int)PresetComboBox::FilamentAMSType::FROM_AMS;
         const bool show = device && device->printer_agent_id == "bbl" &&
             wxGetApp().preset_bundle && wxGetApp().preset_bundle->is_bbl_vendor() &&
-            current != channels.end();
+            !channels.empty() &&
+            (current != channels.end() || (!from_ams && !BMCUSettingsPanel::MatchesNativeAms(filament_idx)));
         if (ext_btn->IsShown() != show) {
             ext_btn->Show(show);
             ext_btn->GetParent()->Layout();

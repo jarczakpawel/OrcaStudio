@@ -1793,6 +1793,36 @@ bool BMCUSettingsPanel::HasEnabledUnit()
     return active_bmcu_ext_printer(printer) && !printer.enabled.empty();
 }
 
+bool BMCUSettingsPanel::MatchesNativeAms(int tool)
+{
+    auto* manager = wxGetApp().getDeviceManager();
+    const auto* device = manager ? manager->get_selected_machine() : nullptr;
+    const auto* bundle = wxGetApp().preset_bundle;
+    if (!device || !device->GetFilaSystem() || !bundle || tool < 0 ||
+        static_cast<size_t>(tool) >= bundle->filament_presets.size())
+        return false;
+    const auto* preset = bundle->filaments.find_preset(bundle->filament_presets[tool], false);
+    if (!preset) return false;
+    const std::string type = preset->config.opt_string("filament_type", 0u);
+    const wxColour color(wxString::FromUTF8(
+        bundle->project_config.opt_string("filament_colour", static_cast<unsigned>(tool))));
+    if (type.empty() || !color.IsOk()) return false;
+    for (const auto& entry : device->GetFilaSystem()->GetAmsList()) {
+        const auto* ams = entry.second;
+        if (!ams || !ams->IsExist() || ams->GetAmsType() == DevAms::EXT_SPOOL) continue;
+        for (const auto& slot : ams->GetTrays()) {
+            const auto* tray = slot.second;
+            if (!tray || !tray->is_exists || !tray->is_tray_info_ready()) continue;
+            const wxColour native = tray->get_color();
+            if (tray->m_fila_type == type && native.IsOk() &&
+                native.Red() == color.Red() && native.Green() == color.Green() &&
+                native.Blue() == color.Blue())
+                return true;
+        }
+    }
+    return false;
+}
+
 std::vector<BMCUSettingsPanel::Channel> BMCUSettingsPanel::AvailableChannels()
 {
     BMCUExtPrinter printer;

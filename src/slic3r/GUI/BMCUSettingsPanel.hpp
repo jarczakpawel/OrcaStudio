@@ -38,6 +38,7 @@ public:
     };
     static std::vector<Channel> AvailableChannels();
     static bool HasEnabledUnit();
+    static bool MatchesNativeAms(int tool);
     static std::string PrintRuntime(const std::string& serial, const std::string& model_id);
     static DynamicPrintConfig SlicingConfig(DynamicPrintConfig config);
     static bool PreparePrint(int unit, int slot, std::string& error);

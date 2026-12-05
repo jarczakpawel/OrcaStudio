@@ -926,6 +926,9 @@ SelectMachineDialog::SelectMachineDialog(Plater *plater)
     m_scroll_sizer->Add(sizer_split_filament, 1, wxEXPAND|wxLEFT|wxRIGHT, FromDIP(15));
     m_scroll_sizer->Add(m_filament_panel, 0, wxALIGN_CENTER|wxLEFT|wxRIGHT, FromDIP(15));
     m_scroll_sizer->Add(m_sizer_filament_2extruder, 0, wxEXPAND|wxLEFT|wxRIGHT, FromDIP(15));
+    m_bmcu_mapping_summary = new wxStaticText(m_scroll_area, wxID_ANY, wxEmptyString);
+    m_bmcu_mapping_summary->Hide();
+    m_scroll_sizer->Add(m_bmcu_mapping_summary, 0, wxLEFT|wxRIGHT|wxTOP, FromDIP(15));
     m_scroll_sizer->Add(0, 0, 0, wxTOP, FromDIP(6));
     m_scroll_sizer->Add(m_statictext_ams_msg, 0, wxLEFT|wxRIGHT, FromDIP(15));
     m_scroll_sizer->Add(0, 0, 0, wxTOP, FromDIP(10));
@@ -1174,11 +1177,20 @@ void SelectMachineDialog::sync_ams_mapping_result(std::vector<FilamentInfo> &res
         Layout();
     };
 
+    const auto bmcu_channels = m_print_type == PrintFromType::FROM_NORMAL ?
+        BMCUSettingsPanel::AvailableChannels() : std::vector<BMCUSettingsPanel::Channel>();
+    const auto bmcu_name = [&bmcu_channels](int tool) -> wxString {
+        const auto channel = std::find_if(bmcu_channels.begin(), bmcu_channels.end(),
+            [tool](const auto& candidate) { return candidate.tool == tool; });
+        return channel == bmcu_channels.end() ? wxString() :
+            wxString::Format("%c/F%d", 'A' + channel->unit, channel->slot);
+    };
     if (result.empty()) {
         BOOST_LOG_TRIVIAL(info) << "ams_mapping result is empty";
         for (auto it = m_materialList.begin(); it != m_materialList.end(); it++) {
-            wxString ams_id = _L("Ext");//
-            wxColour ams_col = wxColour(0xCE, 0xCE, 0xCE);
+            const wxString name = bmcu_name(it->second->id);
+            const wxString ams_id = name.empty() ? _L("Ext") : name;
+            const wxColour ams_col = wxColour(0xCE, 0xCE, 0xCE);
             it->second->item->set_ams_info(ams_col, ams_id);
             it->second->item->set_nozzle_info(get_mapped_nozzle_str(it->first));
         }
@@ -1201,7 +1213,8 @@ void SelectMachineDialog::sync_ams_mapping_result(std::vector<FilamentInfo> &res
 
                 if (f->tray_id == VIRTUAL_TRAY_MAIN_ID || f->tray_id == VIRTUAL_TRAY_DEPUTY_ID)
                 {
-                    ams_id = _L("Ext");
+                    ams_id = bmcu_name(f->id);
+                    if (ams_id.empty()) ams_id = _L("Ext");
                 }else if (f->tray_id >= 0) {
                     ams_id = wxGetApp().transition_tridid(f->tray_id);
                 } else {
@@ -1237,8 +1250,13 @@ void SelectMachineDialog::sync_bmcu_print_mapping()
     DeviceManager* dev = wxGetApp().getDeviceManager();
     MachineObject* obj_ = dev ? dev->get_selected_machine() : nullptr;
     if (m_print_type != PrintFromType::FROM_NORMAL || !obj_ ||
-        obj_->get_dev_id() != m_printer_last_select || obj_->printer_agent_id != "bbl")
+        obj_->get_dev_id() != m_printer_last_select || obj_->printer_agent_id != "bbl") {
+        if (m_bmcu_mapping_summary && m_bmcu_mapping_summary->IsShown()) {
+            m_bmcu_mapping_summary->Hide();
+            m_scroll_area->Layout();
+        }
         return;
+    }
     auto& plates = m_plater->get_partplate_list();
     auto* plate = m_print_plate_idx >= 0 ? plates.get_plate(m_print_plate_idx) : plates.get_curr_plate();
     if (!plate) return;
@@ -1247,9 +1265,13 @@ void SelectMachineDialog::sync_bmcu_print_mapping()
         obj_->GetExtderSystem()->GetTotalExtderCount() > 1;
     const auto config = wxGetApp().preset_bundle->full_config();
     bool changed = false;
+    wxString summary;
     for (const auto& channel : BMCUSettingsPanel::AvailableChannels()) {
         if (channel.tool < 0 || std::find(used.begin(), used.end(), channel.tool + 1) == used.end())
             continue;
+        if (!summary.empty()) summary += "  |  ";
+        summary += wxString::Format("BMCU-EXT-%c / F%d (T%d)", 'A' + channel.unit,
+            channel.slot, channel.tool);
         auto mapped = std::find_if(m_ams_mapping_result.begin(), m_ams_mapping_result.end(),
             [tool = channel.tool](const FilamentInfo& filament) { return filament.id == tool; });
         if (mapped == m_ams_mapping_result.end()) {
@@ -1265,12 +1287,24 @@ void SelectMachineDialog::sync_bmcu_print_mapping()
             VIRTUAL_TRAY_DEPUTY_ID : VIRTUAL_TRAY_MAIN_ID;
         const std::string tray = std::to_string(virtual_tray);
         if (mapped->tray_id != virtual_tray || mapped->ams_id != tray ||
-            mapped->slot_id != tray || mapped->color != channel.color) {
+            mapped->slot_id != tray || mapped->color != channel.color ||
+            mapped->type != channel.material) {
             mapped->tray_id = virtual_tray;
             mapped->ams_id = tray;
             mapped->slot_id = tray;
             mapped->color = channel.color;
+            mapped->type = channel.material;
             changed = true;
+        }
+    }
+    if (m_bmcu_mapping_summary) {
+        if (m_bmcu_mapping_summary->GetLabel() != summary) {
+            m_bmcu_mapping_summary->SetLabel(summary);
+            m_bmcu_mapping_summary->Wrap(FromDIP(620));
+        }
+        if (m_bmcu_mapping_summary->IsShown() != !summary.empty()) {
+            m_bmcu_mapping_summary->Show(!summary.empty());
+            m_scroll_area->Layout();
         }
     }
     if (changed) sync_ams_mapping_result(m_ams_mapping_result);
@@ -5592,8 +5626,13 @@ void SelectMachineDialog::update_show_status(MachineObject* obj_)
     check_timelapse_storage_warning(obj_);
 
     // Orca: show warning if external filament does not match
+    const auto configured_bmcu = m_print_type == PrintFromType::FROM_NORMAL ?
+        BMCUSettingsPanel::AvailableChannels() : std::vector<BMCUSettingsPanel::Channel>();
     for (auto& m : m_ams_mapping_result) {
         if (devPrinterUtil::IsVirtualSlot(m.ams_id)) {
+            if (std::any_of(configured_bmcu.begin(), configured_bmcu.end(), [&m](const auto& channel) {
+                return channel.tool == m.id;
+            })) continue;
             for (auto& fs : m_filaments) {
                 if (fs.id == m.id && m.type != fs.type) {
                     show_status(PrintDialogStatus::PrintStatusWarningExtFilamentNotMatch);

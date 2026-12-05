@@ -21,41 +21,41 @@
       "model_id": "C11",
       "model": "P1P",
       "file": "P1P.json",
-      "revision": 5,
+      "revision": 6,
       "status": "prepared",
-      "sha256": "9d95158c6616549335ce249d61d3f8df6b3cdaf5a9a5ded519e72864c4a6451b"
+      "sha256": "26f67e96bde4f813a22f3d4943999136dacc317479543b95657220a6132b5242"
     },
     {
       "model_id": "C12",
       "model": "P1S",
       "file": "P1S.json",
-      "revision": 5,
+      "revision": 6,
       "status": "prepared",
-      "sha256": "fef32430975061d860cad117f9b19d4aefba89f0a2bb1374af47e2fdd1270711"
+      "sha256": "931963d9191fdf2602e2363b7e1e076a2b80cb3e05ed00ced168604e6575a326"
     },
     {
       "model_id": "BL-P002",
       "model": "X1",
       "file": "X1.json",
-      "revision": 5,
+      "revision": 6,
       "status": "prepared",
-      "sha256": "7349b8a1b45e14bea122651350a12cb02bfe0a6f187f3699113898de104a5dcb"
+      "sha256": "bae8dc4fce79dfd31235284acc4076b6e96944615a68dc772589543678efde6f"
     },
     {
       "model_id": "BL-P001",
       "model": "X1 Carbon",
       "file": "X1-Carbon.json",
-      "revision": 5,
+      "revision": 6,
       "status": "prepared",
-      "sha256": "1e97ee25c117837f88a70023da4658919475f08d0d60a7e3a58a08442277fb5f"
+      "sha256": "e7544fcee886498c3d40ee167aaf1b3c57ab548bf6f48c5a51a56bcf724369c4"
     },
     {
       "model_id": "C13",
       "model": "X1E",
       "file": "X1E.json",
-      "revision": 5,
+      "revision": 6,
       "status": "prepared",
-      "sha256": "5078dbc7b81d9effebba36ae05a037723f02e15f5d27367b4843620821be1c33"
+      "sha256": "ffdc3ada1d0e46825a47430ab8964be7ce5ebe756a42ef4e90f7953a21640f34"
     }
   ]
 }
