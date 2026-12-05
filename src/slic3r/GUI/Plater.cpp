@@ -3787,11 +3787,11 @@ void Sidebar::init_filament_combo(PlaterPresetComboBox **combo, const int filame
             ext_btn->GetParent()->Layout();
         }
         const wxString label = current == channels.end()
-            ? wxString("EXT") : wxString::Format("%c/F%d", 'A' + current->unit, current->slot);
+            ? wxString("EXT") : wxString::Format("%c/%d", 'A' + current->unit, current->slot + 1);
         if (ext_btn->GetLabel() != label)
             ext_btn->SetLabel(label);
         if (current != channels.end())
-            ext_btn->SetToolTip(wxString::Format("BMCU-EXT-%c / F%d", 'A' + current->unit, current->slot) +
+            ext_btn->SetToolTip(wxString::Format("BMCU-EXT-%c / %d", 'A' + current->unit, current->slot + 1) +
                 (current->nozzle == 1 ? " - " + _L("Left nozzle") :
                  current->nozzle == 2 ? " - " + _L("Right nozzle") : wxString()));
         ext_btn->Enable(!channels.empty());
@@ -3817,7 +3817,7 @@ void Sidebar::init_filament_combo(PlaterPresetComboBox **combo, const int filame
         }, none->GetId());
         bool assigned = false;
         for (const auto& channel : channels) {
-            wxString label = wxString::Format("BMCU-EXT-%c / F%d - ", 'A' + channel.unit, channel.slot) +
+            wxString label = wxString::Format("BMCU-EXT-%c / %d - ", 'A' + channel.unit, channel.slot + 1) +
                 wxString::FromUTF8(channel.material) + " " + wxString::FromUTF8(channel.color);
             if (channel.nozzle > 0)
                 label += wxString(" - ") + (channel.nozzle == 1 ? _L("Left nozzle") : _L("Right nozzle"));

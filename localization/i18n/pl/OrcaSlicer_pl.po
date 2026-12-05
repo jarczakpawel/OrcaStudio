@@ -39907,3 +39907,6 @@ msgstr "Makra wczytano do edytora. Zapisz je, aby zastosować."
 
 msgid "Save unit settings before starting the test."
 msgstr "Zapisz ustawienia jednostki przed uruchomieniem testu."
+
+msgid "Channels 1-4"
+msgstr "Kanały 1-4"

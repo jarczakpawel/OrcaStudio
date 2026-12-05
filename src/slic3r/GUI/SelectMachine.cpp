@@ -1183,7 +1183,7 @@ void SelectMachineDialog::sync_ams_mapping_result(std::vector<FilamentInfo> &res
         const auto channel = std::find_if(bmcu_channels.begin(), bmcu_channels.end(),
             [tool](const auto& candidate) { return candidate.tool == tool; });
         return channel == bmcu_channels.end() ? wxString() :
-            wxString::Format("%c/F%d", 'A' + channel->unit, channel->slot);
+            wxString::Format("%c/%d", 'A' + channel->unit, channel->slot + 1);
     };
     if (result.empty()) {
         BOOST_LOG_TRIVIAL(info) << "ams_mapping result is empty";
@@ -1270,8 +1270,8 @@ void SelectMachineDialog::sync_bmcu_print_mapping()
         if (channel.tool < 0 || std::find(used.begin(), used.end(), channel.tool + 1) == used.end())
             continue;
         if (!summary.empty()) summary += "  |  ";
-        summary += wxString::Format("BMCU-EXT-%c / F%d (T%d)", 'A' + channel.unit,
-            channel.slot, channel.tool);
+        summary += wxString::Format("BMCU-EXT-%c / %d (T%d)", 'A' + channel.unit,
+            channel.slot + 1, channel.tool);
         auto mapped = std::find_if(m_ams_mapping_result.begin(), m_ams_mapping_result.end(),
             [tool = channel.tool](const FilamentInfo& filament) { return filament.id == tool; });
         if (mapped == m_ams_mapping_result.end()) {

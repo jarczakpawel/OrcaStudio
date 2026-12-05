@@ -3011,7 +3011,7 @@ void StatusPanel::update(MachineObject *obj)
             for (const auto& channel : channels) {
                 if (channel.unit != unit || channel.tool < 0) continue;
                 if (!slots.empty()) slots += ", ";
-                slots += wxString::Format("F%d (T%d)", channel.slot, channel.tool);
+                slots += wxString::Format("%d (T%d)", channel.slot + 1, channel.tool);
             }
             if (slots.empty()) continue;
             if (!label.empty()) label += "\n";
