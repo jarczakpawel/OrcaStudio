@@ -269,6 +269,33 @@ std::string bmcu_default_macro(const std::string& model_id, bool load)
     return bmcu_macro_lines(profile[load ? "load" : "unload"]);
 }
 
+std::string bmcu_migrate_legacy_macro(std::string macro)
+{
+    const std::pair<const char*, const char*> replacements[] = {
+        {"{{bmcu_keepalive}}", ""},
+        {"{{bmcu_prime}}", "M83\nG1 E{{prime_length}} F240"},
+        {"{{bmcu_prime_x1e}}", "M83\nG1 E{{prime_x1e_fast}} F200\nG1 E{{prime_x1e_slow}} F20"},
+        {"{{bmcu_purge}}", "M83\nM106 P1 S60\nG1 E{{purge_initial_1}} F240\nG1 E{{purge_initial_2}} F240\n"
+            "G1 E{{purge_pulse_slow}} F50\nG1 E{{purge_pulse_fast}} F240\n"
+            "G1 E{{purge_pulse_slow}} F50\nG1 E{{purge_pulse_fast}} F240\n"
+            "G1 E{{purge_pulse_slow}} F50\nG1 E{{purge_pulse_fast}} F240\n"
+            "G1 E{{purge_pulse_slow}} F50\nG1 E{{purge_pulse_fast}} F240\nM106 P1 S0"},
+        {"{{bmcu_compensate_2}}", "M106 P1 S60\nG1 E{{compensate_2}} F240\nM106 P1 S0"},
+        {"{{bmcu_compensate_5}}", "M106 P1 S60\nG1 E{{compensate_5}} F240\nM106 P1 S0"},
+        {"{{bmcu_compensate_6}}", "M106 P1 S60\nG1 E{{compensate_6}} F240\nM106 P1 S0"}
+    };
+    for (const auto& [token, gcode] : replacements) {
+        const std::string key(token);
+        const std::string value(gcode);
+        size_t pos = 0;
+        while ((pos = macro.find(key, pos)) != std::string::npos) {
+            macro.replace(pos, key.size(), value);
+            pos += value.size();
+        }
+    }
+    return macro;
+}
+
 std::string bmcu_saved_macro(const std::string& serial, const std::string& model_id, int unit, bool load)
 {
     const auto* cfg = wxGetApp().app_config;
@@ -283,18 +310,24 @@ std::string bmcu_saved_macro(const std::string& serial, const std::string& model
             const bool a1 = model_id == "N2S";
             const bool corexy = bmcu_test_corexy(model_id);
             const bool old_load = (a1mini && (hash == "9b42ccbd9f5463f12c0056cae590d4b1b38ffb5d00f2c12839deeac542d1028a" ||
-                                                hash == "35e3a9ebd0e163b9adbb58215c0c7d46fdf38c9603e10fb1ecf852b74e9393b3")) ||
+                                                hash == "35e3a9ebd0e163b9adbb58215c0c7d46fdf38c9603e10fb1ecf852b74e9393b3" ||
+                                                hash == "f93a85479f8a37f13825aac89839ffb1efe7fbe9fc75fceb53622b353b8029b4")) ||
                                   (a1 && (hash == "c8019a1d082c2046a5094b1e6d42d891f4ea3e66b9334612a89bd2192ae9b79c" ||
-                                          hash == "993a36a57806c3cde391f5a20eb9dc43f3672c7428a18cb12d02c7b736da9c46")) ||
+                                          hash == "993a36a57806c3cde391f5a20eb9dc43f3672c7428a18cb12d02c7b736da9c46" ||
+                                          hash == "8ebc0972d9f8494b200aa95771e2eee41f176032ab1366200c13ec81f04814ca")) ||
                                   (corexy && (hash == "538aa5b78b62882fbbaed4d2d3686c4c044a5c7d0cfe80b00fa9cb3af32e463d" ||
-                                              hash == "678949c9e693bc1a4af2dd09bad8e7c72c1e6430fea45a414e57d9a1bfc7ad13"));
-            const bool old_unload = (a1mini && hash == "5b3239bc69f2e581436420c3ed6898243a10932081ed4da63e883f1fff018f18") ||
-                                    (a1 && hash == "54820cb79efc1581214285cb647e7de83b93c876c4b431026fd8fc200f95a029") ||
+                                              hash == "678949c9e693bc1a4af2dd09bad8e7c72c1e6430fea45a414e57d9a1bfc7ad13" ||
+                                              hash == "9c4748a496eef632b0fc970e31bb3439172bd4e3869c6680c35990a25f28c84d" ||
+                                              hash == "954ff6d61d4dfd543412d46d5a73a8df84dc4b9e01512b0968644d84d92a676c"));
+            const bool old_unload = (a1mini && hash == "5b3239bc69f2e581436420c3ed6898243a10932081ed4da63e883f1fff018f18" ||
+                                                hash == "c4359f61e9e886e47e01ed3b011cb5b91b34127fc9ebc536a03b0a950ced8947") ||
+                                    (a1 && hash == "54820cb79efc1581214285cb647e7de83b93c876c4b431026fd8fc200f95a029" ||
+                                          hash == "a9371dd69e342bc0a433956bd43d83788836006fc525d4c604a23f5130c30c2f") ||
                                     (corexy && (hash == "e79324de0c49e02c630ed462239576846bd8bc946ee305fa94a46d0ce59e05fe" ||
                                                 hash == "3b2f04764e83c77d9d15ee1641142d04d720cef386b59832018b85bd49a1667c"));
             if ((load && old_load) || (!load && old_unload))
                 return bmcu_default_macro(model_id, load);
-            return macro;
+            return bmcu_migrate_legacy_macro(macro);
         }
     }
     return bmcu_default_macro(model_id, load);
@@ -784,8 +817,8 @@ public:
                     !bmcu_macro_lines(bundled["load"]).empty() && !bmcu_macro_lines(bundled["unload"]).empty();
                 const auto& chosen = use_bundled ? bundled : profile;
                 const wxString name = wxString::FromUTF8(bmcu_json_string(m_online_model, "model"));
-                const wxString load_text = wxString::FromUTF8(bmcu_macro_lines(chosen["load"]));
-                const wxString unload_text = wxString::FromUTF8(bmcu_macro_lines(chosen["unload"]));
+                const wxString load_text = wxString::FromUTF8(bmcu_migrate_legacy_macro(bmcu_macro_lines(chosen["load"])));
+                const wxString unload_text = wxString::FromUTF8(bmcu_migrate_legacy_macro(bmcu_macro_lines(chosen["unload"])));
                 wxDialog preview(this, wxID_ANY,
                     (use_bundled ? _L("Newer bundled macros") : _L("GitHub macros")) + " - " + name,
                     wxDefaultPosition, FromDIP(wxSize(900, 690)), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);

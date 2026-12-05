@@ -33,6 +33,8 @@ inline std::string bmcu_expand_macro(const std::string& macro, int unit, int slo
                                      double purge_length = 0.0, double prime_length = 0.0)
 {
     std::string lines;
+    const double purge = purge_length > 0.0 ? purge_length : 30.0;
+    const double pulse = std::max(0.0, purge - 23.7);
     size_t cursor = 0;
     while (cursor < macro.size()) {
         const size_t start = macro.find("{{", cursor);
@@ -48,46 +50,28 @@ inline std::string bmcu_expand_macro(const std::string& macro, int unit, int slo
         }
         const std::string key = macro.substr(start + 2, end - start - 2);
         int opcode = 0;
-        if (key == "bmcu_keepalive") opcode = 6;
-        else if (key == "bmcu_load") opcode = 9;
+        if (key == "bmcu_load") opcode = 9;
         else if (key == "bmcu_on_use") opcode = 5;
         else if (key == "bmcu_before_pull_back") opcode = 12;
         else if (key == "bmcu_pull_back") opcode = 11;
         else if (key == "bmcu_stop") opcode = 15;
         if (opcode) lines += bmcu_encode_motion(unit, slot, opcode, ++sequence, opcode == 12 ? distance_mm : 0);
-        else if (key == "bmcu_purge") {
-            const double length = purge_length > 0.0 ? purge_length : 30.0;
-            double initial = std::min(length, 23.7);
-            lines += "M83\nM106 P1 S60\n";
-            while (initial > 0.001) {
-                const double amount = std::min(initial, 20.0);
-                lines += "G1 E" + float_to_string_decimal_point(amount, 3) + " F240\n";
-                initial -= amount;
-            }
-            const double pulse = std::max(0.0, length - 23.7);
-            for (int i = 0; i < 4 && pulse > 0.001; ++i) {
-                lines += "G1 E" + float_to_string_decimal_point(pulse * 0.02, 3) + " F50\n";
-                lines += "G1 E" + float_to_string_decimal_point(pulse * 0.23, 3) + " F240\n";
-            }
-            lines += "M106 P1 S0\n";
-        }
-        else if (key == "bmcu_prime") {
-            if (purge_length > 0.0 && prime_length > 0.0)
-                lines += "M83\nG1 E" + float_to_string_decimal_point(prime_length, 3) + " F240\n";
-        }
-        else if (key == "bmcu_prime_x1e") {
-            if (purge_length > 0.0 && prime_length > 0.0) {
-                lines += "M83\n";
-                if (prime_length > 2.0)
-                    lines += "G1 E" + float_to_string_decimal_point(prime_length - 2.0, 3) + " F200\nG1 E2 F20\n";
-                else
-                    lines += "G1 E" + float_to_string_decimal_point(prime_length, 3) + " F20\n";
-            }
-        }
-        else if (key == "bmcu_compensate_5" || key == "bmcu_compensate_6" || key == "bmcu_compensate_2") {
-            if (purge_length > 0.0)
-                lines += "M106 P1 S60\nG1 E" + key.substr(key.size() - 1) + " F240\nM106 P1 S0\n";
-        }
+        else if (key == "prime_length") lines += float_to_string_decimal_point(
+            purge_length > 0.0 ? prime_length : 0.0, 3);
+        else if (key == "prime_x1e_fast") lines += float_to_string_decimal_point(
+            purge_length > 0.0 ? std::max(0.0, prime_length - 2.0) : 0.0, 3);
+        else if (key == "prime_x1e_slow") lines += float_to_string_decimal_point(
+            purge_length > 0.0 ? std::min(prime_length, 2.0) : 0.0, 3);
+        else if (key == "purge_initial_1") lines += float_to_string_decimal_point(
+            std::min(purge, 20.0), 3);
+        else if (key == "purge_initial_2") lines += float_to_string_decimal_point(
+            std::min(std::max(0.0, purge - 20.0), 3.7), 3);
+        else if (key == "purge_pulse_slow") lines += float_to_string_decimal_point(
+            pulse * 0.02, 3);
+        else if (key == "purge_pulse_fast") lines += float_to_string_decimal_point(
+            pulse * 0.23, 3);
+        else if (key == "compensate_2" || key == "compensate_5" || key == "compensate_6")
+            lines += purge_length > 0.0 ? key.substr(key.size() - 1) : "0";
         else if (key == "temperature") lines += std::to_string(temperature);
         else if (key == "load_wait_s") lines += std::to_string(load_wait_seconds);
         else if (key == "retract_wait_s") lines += std::to_string(wait_seconds);
