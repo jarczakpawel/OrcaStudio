@@ -1624,7 +1624,7 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
         bmcu_saved_macro(serial, model_id, unit, true), bmcu_saved_macro(serial, model_id, unit, false));
     m_status->SetLabel(_L("Preparing and sending BMCU-EXT test to the printer..."));
     std::thread([weak, this, agent, serial, lan_mode, ip, password, folder, ssl_ftp, ssl_mqtt,
-                 gcode, model_id, nozzle_diameter, unit, stage] {
+                 gcode, model_id, nozzle_diameter, stage] {
         const wxString filename = wxFileName::CreateTempFileName("bmcu-ext-test");
         wxRemoveFile(filename);
         const wxString archive = filename + ".gcode.3mf";
