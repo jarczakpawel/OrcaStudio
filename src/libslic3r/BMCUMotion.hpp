@@ -29,7 +29,7 @@ inline std::string bmcu_encode_motion(int unit, int slot, int opcode, int sequen
 }
 
 inline std::string bmcu_expand_macro(const std::string& macro, int unit, int slot, int nozzle, int temperature,
-                                     int distance_mm, int wait_seconds, int load_wait_seconds, int& sequence,
+                                     int distance_mm, int wait_seconds, int& sequence,
                                      double purge_length = 0.0, double prime_length = 0.0)
 {
     std::string lines;
@@ -73,7 +73,6 @@ inline std::string bmcu_expand_macro(const std::string& macro, int unit, int slo
         else if (key == "compensate_2" || key == "compensate_5" || key == "compensate_6")
             lines += purge_length > 0.0 ? key.substr(key.size() - 1) : "0";
         else if (key == "temperature") lines += std::to_string(temperature);
-        else if (key == "load_wait_s") lines += std::to_string(load_wait_seconds);
         else if (key == "retract_wait_s") lines += std::to_string(wait_seconds);
         else if (key == "retract_mm") lines += std::to_string(distance_mm);
         else if (key == "unit") lines += std::to_string(unit);

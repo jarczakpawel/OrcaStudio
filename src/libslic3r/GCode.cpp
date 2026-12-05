@@ -8394,7 +8394,7 @@ std::string GCode::bmcu_command(int filament_id, bool load, int temperature, dou
     if (macro.empty() || (load && tool.profile.empty()))
         throw Slic3r::RuntimeError("BMCU-EXT: Missing saved LOAD/UNLOAD macro or channel profile for T" + std::to_string(filament_id));
     const std::string lines = bmcu_expand_macro(macro, tool.unit, tool.slot, tool.nozzle,
-        temperature, tool.distance, tool.wait, tool.load_wait, m_bmcu_sequence, purge_length, prime_length);
+        temperature, tool.distance, tool.wait, m_bmcu_sequence, purge_length, prime_length);
     if (load) m_bmcu_loaded_tool = filament_id;
     else m_bmcu_loaded_tool = -1;
     return load ? tool.profile + "\n" + lines : lines;
@@ -8457,7 +8457,6 @@ void GCode::apply_print_config(const PrintConfig &print_config)
             tool.nozzle = item.value("nozzle", 0);
             tool.distance = item.value("distance", 115);
             tool.wait = item.value("wait", 3);
-            tool.load_wait = item.value("load_wait", 3);
             tool.load = item.value("load", std::string());
             tool.unload = item.value("unload", std::string());
             tool.profile = item.value("profile", std::string());

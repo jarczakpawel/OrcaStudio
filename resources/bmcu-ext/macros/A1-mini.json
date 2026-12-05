@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "model_id": "N1",
-  "revision": 7,
+  "revision": 8,
   "load": [
     "G1 X-13.5 F18000",
     "M104 S{{temperature}}",
     "M109 S{{temperature}}",
     "{{bmcu_load}}",
-    "M400 S{{load_wait_s}}",
+    "M400 S15",
     "M83",
     "; PRIME - filament feed",
     "G1 E{{prime_length}} F240",

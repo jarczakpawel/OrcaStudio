@@ -269,10 +269,11 @@ std::string bmcu_default_macro(const std::string& model_id, bool load)
     return bmcu_macro_lines(profile[load ? "load" : "unload"]);
 }
 
-std::string bmcu_migrate_legacy_macro(std::string macro)
+std::string bmcu_migrate_legacy_macro(std::string macro, int load_wait_seconds)
 {
-    const std::pair<const char*, const char*> replacements[] = {
+    const std::pair<const char*, std::string> replacements[] = {
         {"{{bmcu_keepalive}}", ""},
+        {"{{load_wait_s}}", std::to_string(load_wait_seconds)},
         {"{{bmcu_prime}}", "M83\nG1 E{{prime_length}} F240"},
         {"{{bmcu_prime_x1e}}", "M83\nG1 E{{prime_x1e_fast}} F200\nG1 E{{prime_x1e_slow}} F20"},
         {"{{bmcu_purge}}", "M83\nM106 P1 S60\nG1 E{{purge_initial_1}} F240\nG1 E{{purge_initial_2}} F240\n"
@@ -284,9 +285,8 @@ std::string bmcu_migrate_legacy_macro(std::string macro)
         {"{{bmcu_compensate_5}}", "M106 P1 S60\nG1 E{{compensate_5}} F240\nM106 P1 S0"},
         {"{{bmcu_compensate_6}}", "M106 P1 S60\nG1 E{{compensate_6}} F240\nM106 P1 S0"}
     };
-    for (const auto& [token, gcode] : replacements) {
+    for (const auto& [token, value] : replacements) {
         const std::string key(token);
-        const std::string value(gcode);
         size_t pos = 0;
         while ((pos = macro.find(key, pos)) != std::string::npos) {
             macro.replace(pos, key.size(), value);
@@ -327,14 +327,21 @@ std::string bmcu_saved_macro(const std::string& serial, const std::string& model
                                                 hash == "3b2f04764e83c77d9d15ee1641142d04d720cef386b59832018b85bd49a1667c"));
             if ((load && old_load) || (!load && old_unload))
                 return bmcu_default_macro(model_id, load);
-            return bmcu_migrate_legacy_macro(macro);
+            int load_wait_seconds = bmcu_test_corexy(model_id) ? 45 : 15;
+            const std::string stored_wait = cfg->get("bmcu_" + serial, "load_wait_s_" + std::to_string(unit));
+            int parsed_wait = 0;
+            const auto parsed = std::from_chars(stored_wait.data(), stored_wait.data() + stored_wait.size(), parsed_wait);
+            if (parsed.ec == std::errc{} && parsed.ptr == stored_wait.data() + stored_wait.size() &&
+                parsed_wait >= 1 && parsed_wait <= 300)
+                load_wait_seconds = parsed_wait;
+            return bmcu_migrate_legacy_macro(macro, load_wait_seconds);
         }
     }
     return bmcu_default_macro(model_id, load);
 }
 
 std::string bmcu_test_gcode(const std::string& model_id, int unit, int nozzle, int first_slot, int second_slot,
-                            int distance_mm, int wait_seconds, int load_wait_seconds, int first_temp, int second_temp,
+                            int distance_mm, int wait_seconds, int first_temp, int second_temp,
                             const std::string& first_profile, const std::string& second_profile,
                             const std::string& load_macro, const std::string& unload_macro)
 {
@@ -346,13 +353,13 @@ std::string bmcu_test_gcode(const std::string& model_id, int unit, int nozzle, i
     if (!feeder_only) lines += "G90\nG28 X\n";
     lines += "M400 S2\n" + first_profile + "\n";
     lines += bmcu_expand_macro(load_macro, unit, first_slot, nozzle, first_temp,
-        distance_mm, wait_seconds, load_wait_seconds, sequence, 30.0, 5.0);
+        distance_mm, wait_seconds, sequence, 30.0, 5.0);
     lines += bmcu_expand_macro(unload_macro, unit, first_slot, nozzle, first_temp,
-        distance_mm, wait_seconds, load_wait_seconds, sequence);
+        distance_mm, wait_seconds, sequence);
     if (second_slot >= 0) {
         lines += second_profile + "\n";
         lines += bmcu_expand_macro(load_macro, unit, second_slot, nozzle, second_temp,
-            distance_mm, wait_seconds, load_wait_seconds, sequence, 30.0, 5.0);
+            distance_mm, wait_seconds, sequence, 30.0, 5.0);
     }
     lines += feeder_only ? "M400\nM73 P100 R0\n; EXECUTABLE_BLOCK_END\n"
               : corexy ? "M104 S0\nM82\nG1 X65 Y265 F12000\nM400\nM73 P100 R0\n; EXECUTABLE_BLOCK_END\n"
@@ -817,8 +824,8 @@ public:
                     !bmcu_macro_lines(bundled["load"]).empty() && !bmcu_macro_lines(bundled["unload"]).empty();
                 const auto& chosen = use_bundled ? bundled : profile;
                 const wxString name = wxString::FromUTF8(bmcu_json_string(m_online_model, "model"));
-                const wxString load_text = wxString::FromUTF8(bmcu_migrate_legacy_macro(bmcu_macro_lines(chosen["load"])));
-                const wxString unload_text = wxString::FromUTF8(bmcu_migrate_legacy_macro(bmcu_macro_lines(chosen["unload"])));
+                const wxString load_text = wxString::FromUTF8(bmcu_migrate_legacy_macro(bmcu_macro_lines(chosen["load"]), bmcu_test_corexy(m_requested_model) ? 45 : 15));
+                const wxString unload_text = wxString::FromUTF8(bmcu_migrate_legacy_macro(bmcu_macro_lines(chosen["unload"]), bmcu_test_corexy(m_requested_model) ? 45 : 15));
                 wxDialog preview(this, wxID_ANY,
                     (use_bundled ? _L("Newer bundled macros") : _L("GitHub macros")) + " - " + name,
                     wxDefaultPosition, FromDIP(wxSize(900, 690)), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
@@ -1027,16 +1034,12 @@ BMCUSettingsPanel::BMCUSettingsPanel(wxWindow* parent)
         m_retract_wait[unit] = new wxSpinCtrl(group, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(FromDIP(112), FromDIP(32)));
         m_retract_wait[unit]->SetRange(1, 3600);
         retract_row->Add(m_retract_wait[unit], 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(20));
-        m_load_wait[unit] = new wxSpinCtrl(group, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(FromDIP(110), FromDIP(32)));
-        m_load_wait[unit]->SetRange(1, 300);
-        m_load_wait[unit]->Hide();
         const auto save_retract = [this, unit](wxCommandEvent&) {
             if (m_loading || !m_supported || m_serial.empty()) return;
             if (auto* cfg = wxGetApp().app_config) {
                 const std::string section = "bmcu_" + m_serial;
                 cfg->set(section, "retract_mm_" + std::to_string(unit), std::to_string(m_retract_mm[unit]->GetValue()));
                 cfg->set(section, "retract_wait_s_" + std::to_string(unit), std::to_string(m_retract_wait[unit]->GetValue()));
-                cfg->set(section, "load_wait_s_" + std::to_string(unit), std::to_string(m_load_wait[unit]->GetValue()));
                 cfg->save();
             }
             m_status->SetLabel(_L("BMCU-EXT settings saved."));
@@ -1364,10 +1367,6 @@ void BMCUSettingsPanel::Load()
     m_loading = true;
     const auto* cfg = wxGetApp().app_config;
     const std::string section = "bmcu_" + m_serial;
-    auto* manager = wxGetApp().getDeviceManager();
-    const auto* device = manager ? manager->get_selected_machine() : nullptr;
-    const bool corexy = device && device->get_dev_id() == m_serial &&
-        bmcu_test_corexy(device->printer_type);
     for (int unit = 0; unit < 4; ++unit) {
         m_units[unit]->SetValue(cfg && !m_serial.empty() && cfg->get_bool(section, "enabled_" + std::to_string(unit)));
         m_split[unit]->SetValue(cfg && !m_serial.empty() && cfg->get_bool(section, "split_" + std::to_string(unit)));
@@ -1375,16 +1374,6 @@ void BMCUSettingsPanel::Load()
         const auto unload = GetUnloadSettings(m_serial, unit);
         m_retract_mm[unit]->SetValue(unload.distance_mm);
         m_retract_wait[unit]->SetValue(unload.wait_seconds);
-        int load_wait = corexy ? 45 : 15;
-        if (cfg && !m_serial.empty()) {
-            const std::string stored = cfg->get(section, "load_wait_s_" + std::to_string(unit));
-            int parsed_wait = 0;
-            const auto parsed = std::from_chars(stored.data(), stored.data() + stored.size(), parsed_wait);
-            if (parsed.ec == std::errc{} && parsed.ptr == stored.data() + stored.size() &&
-                parsed_wait >= 1 && parsed_wait <= 300)
-                load_wait = parsed_wait;
-        }
-        m_load_wait[unit]->SetValue(load_wait);
         for (int slot = 0; slot < 4; ++slot) {
             auto& profile = m_profiles[unit * 4 + slot];
             profile = Profile{};
@@ -1476,7 +1465,6 @@ void BMCUSettingsPanel::UpdateControls()
         m_retract_mm[unit]->Enable(!m_sending && active);
         m_unit_nozzle[unit]->Enable(!m_sending && active);
         m_retract_wait[unit]->Enable(!m_sending && active);
-        m_load_wait[unit]->Enable(!m_sending && active);
 
         for (int slot = 0; slot < 4; ++slot) {
             const int index = unit * 4 + slot;
@@ -1788,7 +1776,7 @@ void BMCUSettingsPanel::RunMotionTest(int stage)
     const std::string test_material = a.material;
     const std::string test_color = a.color;
     const auto gcode = bmcu_test_gcode(model_id, unit, nozzle, first, second, distance_mm, wait_seconds,
-        m_load_wait[unit]->GetValue(), temp_a, temp_b, profile_a, profile_b,
+        temp_a, temp_b, profile_a, profile_b,
         load_macro, unload_macro);
     if (gcode.empty()) {
         m_status->SetLabel(_L("BMCU-EXT test has invalid numeric formatting or unsupported macro placeholders."));
@@ -2032,9 +2020,7 @@ std::string BMCUSettingsPanel::PrintRuntime(const std::string& serial, const std
             {"profile", encode_bmcu_m1004(channel.unit, channel.slot, material, color, low, high)},
             {"material", material}, {"color", color}, {"min_temp", low}, {"max_temp", high},
             {"distance", settings(cfg->get(section, "retract_mm_" + suffix), 115, 1, 65535)},
-            {"wait", settings(cfg->get(section, "retract_wait_s_" + suffix), 3, 1, 3600)},
-            {"load_wait", settings(cfg->get(section, "load_wait_s_" + suffix),
-                bmcu_test_corexy(model_id) ? 45 : 15, 1, 300)}
+            {"wait", settings(cfg->get(section, "retract_wait_s_" + suffix), 3, 1, 3600)}
         };
     }
     if (tools.empty()) return {};

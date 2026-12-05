@@ -752,7 +752,6 @@ protected:
         int nozzle = 0;
         int distance = 115;
         int wait = 3;
-        int load_wait = 3;
         std::string load;
         std::string unload;
         std::string profile;
