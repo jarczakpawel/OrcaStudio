@@ -39415,3 +39415,306 @@ msgstr "Parancs elküldve a nyomtatónak; nincs BMCU-visszaigazolás."
 
 msgid "Could not send signed BMCU-EXT command."
 msgstr "Az aláírt BMCU-EXT parancs küldése sikertelen."
+
+msgid "BMCU macro help"
+msgstr "BMCU makrók súgója"
+
+msgid "BMCU control"
+msgstr "BMCU vezérlés"
+
+msgid "Starts feeding filament."
+msgstr "Elindítja a filament adagolását."
+
+msgid "ON_USE status - filament loaded, printing in this state."
+msgstr "Filament betöltve, nyomtatás közbeni állapot."
+
+msgid "First retraction stage - removes filament from the toolhead."
+msgstr "Visszahúzás első szakasza - a filament eltávolítása a nyomtatófejből."
+
+msgid "Retracts filament."
+msgstr "Visszahúzza a filamentet."
+
+msgid "Stops the feeder."
+msgstr "Leállítja az adagolót."
+
+msgid "Dynamic values"
+msgstr "Dinamikus értékek"
+
+msgid "Nozzle temperature (C)."
+msgstr "Fúvóka hőmérséklete (°C)."
+
+msgid "Wait after retraction (s) - set in this panel."
+msgstr "Várakozási idő visszahúzás után (s) - ezen a panelen állítható."
+
+msgid "Retraction distance (mm) - set in this panel."
+msgstr "Visszahúzási távolság (mm) - ezen a panelen állítható."
+
+msgid "BMCU unit number (0-3)."
+msgstr "BMCU egység száma (0-3)."
+
+msgid "Channel number (0-3)."
+msgstr "Csatorna száma (0-3)."
+
+msgid "Nozzle number."
+msgstr "Fúvóka száma."
+
+msgid "Extrusion and purging"
+msgstr "Extrudálás és tisztítás"
+
+msgid "Initial filament feed length (mm)."
+msgstr "Kezdeti filamentadagolás hossza (mm)."
+
+msgid "Faster initial filament feed on X1E (mm)."
+msgstr "Kezdeti adagolás gyorsabb szakasza az X1E-n (mm)."
+
+msgid "Slower final filament feed on X1E (mm)."
+msgstr "Adagolás lassabb záró szakasza az X1E-n (mm)."
+
+msgid "First nozzle purging segment (mm)."
+msgstr "Fúvókatisztítás első szakasza (mm)."
+
+msgid "Second nozzle purging segment (mm)."
+msgstr "Fúvókatisztítás második szakasza (mm)."
+
+msgid "Slow purging pulse length (mm)."
+msgstr "Lassú tisztítási impulzus (mm)."
+
+msgid "Fast purging pulse length (mm)."
+msgstr "Gyors tisztítási impulzus (mm)."
+
+msgid "Additional filament feed: 2 mm when purging is needed."
+msgstr "További 2 mm filament adagolása, ha tisztítás szükséges."
+
+msgid "Additional filament feed: 5 mm when purging is needed."
+msgstr "További 5 mm filament adagolása, ha tisztítás szükséges."
+
+msgid "Additional filament feed: 6 mm when purging is needed."
+msgstr "További 6 mm filament adagolása, ha tisztítás szükséges."
+
+msgid "LOAD -> UNLOAD -> LOAD -> UNLOAD"
+msgstr "LOAD -> UNLOAD -> LOAD -> UNLOAD"
+
+msgid "Loads and unloads the first channel, then loads and unloads the second channel."
+msgstr "Betölti és visszahúzza az első csatornát, majd a másodikat."
+
+msgid "\nSecond LOAD: %s, %d C (project filament)."
+msgstr "\nMásodik betöltés: %s, %d °C (projekt filamentje)."
+
+msgid "\nFirst LOAD: %s, %d C (project filament)."
+msgstr "\nElső betöltés: %s, %d °C (projekt filamentje)."
+
+msgid "Assign each tested channel to a project filament with a valid nozzle temperature."
+msgstr "Rendeljen minden tesztelt csatornához projektfilamentet érvényes fúvókahőmérséklettel."
+
+msgid "BMCU Bridge did not accept unit settings."
+msgstr "A BMCU Bridge nem fogadta el az egységek beállításait."
+
+msgid "BMCU Bridge printer identity mismatch; units saved locally only."
+msgstr "A BMCU Bridge nyomtatóazonosítója nem egyezik; az egységek csak helyben lettek mentve."
+
+msgid "BMCU Bridge refused unit configuration. Nothing sent."
+msgstr "A BMCU Bridge elutasította az egységek konfigurációját. Nincs elküldött adat."
+
+msgid "BMCU Bridge returned no confirmed MQTT publication."
+msgstr "A BMCU Bridge nem igazolta vissza az MQTT-közzétételt."
+
+msgid "BMCU Bridge selected printer differs or lacks serial guard. Nothing sent."
+msgstr "A BMCU Bridge-ben kiválasztott nyomtató eltér, vagy hiányzik a sorozatszám-ellenőrzés. Nincs elküldött adat."
+
+msgid "BMCU Bridge unit configuration failed."
+msgstr "Az egységek BMCU Bridge-en keresztüli konfigurálása sikertelen."
+
+msgid "BMCU transmission failed; the profile remains saved locally."
+msgstr "A BMCU-adatátvitel sikertelen; a profil helyben mentve marad."
+
+msgid "BMCU unit sync failed. Nothing sent."
+msgstr "A BMCU-egységek szinkronizálása sikertelen. Nincs elküldött adat."
+
+msgid "BMCU-EXT 3MF archive generation failed."
+msgstr "A BMCU-EXT teszt 3MF-archívumának létrehozása sikertelen."
+
+msgid "BMCU-EXT Split cannot be safely activated: M1004 S4 F0-F3 also controls extension fans. Disable Split until a separate verified control command and compatible firmware are available."
+msgstr "A BMCU-EXT Split nem kapcsolható be biztonságosan: az M1004 S4 F0-F3 a bővítőventilátorokat is vezérli. Tiltsa le a Split funkciót külön vezérlőparancs és kompatibilis firmware ellenőrzéséig."
+
+msgid "BMCU-EXT settings saved."
+msgstr "A BMCU-EXT beállításai mentve."
+
+msgid "BMCU-EXT test has invalid numeric formatting or unsupported macro placeholders."
+msgstr "A BMCU-EXT teszt érvénytelen számformátumot vagy nem támogatott makróhelyettesítőket tartalmaz."
+
+msgid "BMCU-EXT test paused: printer nozzle settings do not match the slicing file (0500-803C)."
+msgstr "A BMCU-EXT teszt szünetel: a fúvóka beállításai eltérnek a szeletelt fájltól (0500-803C)."
+
+msgid "BMCU-EXT test stopped by printer: "
+msgstr "A nyomtató leállította a BMCU-EXT tesztet: "
+
+msgid "BMCU-EXT test upload/start failed: "
+msgstr "A BMCU-EXT teszt feltöltése vagy indítása sikertelen: "
+
+msgid "BMCU-EXT units synchronized with Bridge."
+msgstr "A BMCU-EXT egységek szinkronizálva a Bridge-dzsel."
+
+msgid "BMCU-EXT: Configure and save the selected channel before printing."
+msgstr "BMCU-EXT: nyomtatás előtt állítsa be és mentse a kiválasztott csatornát."
+
+msgid "BMCU-EXT: Invalid selected channel profile."
+msgstr "BMCU-EXT: a kiválasztott csatorna profilja érvénytelen."
+
+msgid "BMCU-EXT: Invalid temperature range on the selected channel."
+msgstr "BMCU-EXT: a kiválasztott csatorna hőmérséklet-tartománya érvénytelen."
+
+msgid "BMCU-EXT: unsupported material, color or temperature for T"
+msgstr "BMCU-EXT: nem támogatott anyag, szín vagy hőmérséklet a T csatornához"
+
+msgid "Bambu Network did not accept M1004 and no BMCU Bridge is available. Saved locally."
+msgstr "A Bambu Network elutasította az M1004-et, a BMCU Bridge nem érhető el. Helyben mentve."
+
+msgid "Bundled revision %d is newer than GitHub revision %d."
+msgstr "A beépített %d változat újabb, mint a GitHub %d változata."
+
+msgid "Cannot create BMCU-EXT test directory or temporary file."
+msgstr "Nem hozható létre a BMCU-EXT tesztkönyvtár vagy ideiglenes fájl."
+
+msgid "Cannot read the installed nozzle diameter. Reconnect the printer before testing."
+msgstr "Nem olvasható ki a telepített fúvóka átmérője. Teszt előtt csatlakoztassa újra a nyomtatót."
+
+msgid "Change filament material and color in Prepare."
+msgstr "Módosítsa a filament anyagát és színét az Előkészítés lapon."
+
+msgid "Channels 1-4"
+msgstr "1-4. csatorna"
+
+msgid "Choose Use to insert both macros into the editor."
+msgstr "Válassza a Használat lehetőséget a két makró beillesztéséhez."
+
+msgid "Custom LOAD/UNLOAD macros are active."
+msgstr "Az egyéni LOAD/UNLOAD makrók aktívak."
+
+msgid "Download ready-made macros from GitHub"
+msgstr "Kész makrók letöltése a GitHubról"
+
+msgid "Enable unit"
+msgstr "Egység engedélyezése"
+
+msgid "Filament tests"
+msgstr "Filamenttesztek"
+
+msgid "GitHub macro catalog updated."
+msgstr "A GitHub makrókatalógusa frissült."
+
+msgid "GitHub revision %d."
+msgstr "GitHub-változat: %d."
+
+msgid "LOAD -> UNLOAD"
+msgstr "LOAD -> UNLOAD"
+
+msgid "LOAD / UNLOAD macros"
+msgstr "LOAD / UNLOAD makrók"
+
+msgid "Loads and retracts the selected filament. Check whether the saved retraction distance is correct."
+msgstr "Betölti és visszahúzza a kijelölt filamentet. Ellenőrizze a mentett visszahúzási távolságot."
+
+msgid "M1004 published to printer. MCU acknowledgement unavailable."
+msgstr "Az M1004 elküldve a nyomtatónak. MCU-visszaigazolás nem érhető el."
+
+msgid "Macros loaded into editor. Save macros to apply."
+msgstr "A makrók betöltve a szerkesztőbe. Alkalmazáshoz mentse őket."
+
+msgid "Missing BMCU-EXT configuration."
+msgstr "Hiányzik a BMCU-EXT konfigurációja."
+
+msgid "Newer BMCU-EXT profile is queued; outdated update skipped."
+msgstr "Újabb BMCU-EXT profil várakozik; az elavult frissítés kihagyva."
+
+msgid "Newer bundled macros"
+msgstr "Újabb beépített makrók"
+
+msgid "Nozzle temperature comes from the assigned project filament (initial layer)."
+msgstr "A fúvóka hőmérséklete a projekt hozzárendelt filamentjéből származik (első réteg)."
+
+msgid "Outdated macros were upgraded to the current bundled version."
+msgstr "Az elavult makrók a jelenlegi beépített verzióra frissültek."
+
+msgid "Printer did not confirm the BMCU-EXT test outcome within five minutes."
+msgstr "A nyomtató öt percen belül nem erősítette meg a BMCU-EXT teszt eredményét."
+
+msgid "Printer reports BMCU-EXT test finished. Check the filament position."
+msgstr "A nyomtató szerint a BMCU-EXT teszt befejeződött. Ellenőrizze a filament helyzetét."
+
+msgid "Profile submitted to printer; BMCU acknowledgement unavailable."
+msgstr "A profil elküldve a nyomtatónak; BMCU-visszaigazolás nem érhető el."
+
+msgid "Retraction settings will be saved when the test starts."
+msgstr "A visszahúzási beállítások a teszt indításakor mentésre kerülnek."
+
+msgid "Run test 1"
+msgstr "1. teszt indítása"
+
+msgid "Run test 2"
+msgstr "2. teszt indítása"
+
+msgid "Save LOAD and UNLOAD macros before running a test."
+msgstr "A teszt előtt mentse a LOAD és UNLOAD makrókat."
+
+msgid "Save settings"
+msgstr "Beállítások mentése"
+
+msgid "Select a printer preset matching the connected printer before testing."
+msgstr "Teszt előtt válassza a csatlakoztatott nyomtatónak megfelelő profilt."
+
+msgid "Sending BMCU-EXT print configuration..."
+msgstr "BMCU-EXT nyomtatási konfiguráció küldése..."
+
+msgid "Signed M1004 submitted through Bambu Network LAN. MCU confirmation unavailable."
+msgstr "Aláírt M1004 elküldve Bambu Network LAN-on. MCU-visszaigazolás nem érhető el."
+
+msgid "Signed M1004 submitted through Bambu Network cloud. MCU confirmation unavailable."
+msgstr "Aláírt M1004 elküldve Bambu Network felhőn. MCU-visszaigazolás nem érhető el."
+
+msgid "Starting BMCU-EXT test on printer..."
+msgstr "BMCU-EXT teszt indítása a nyomtatón..."
+
+msgid "T%d is already assigned to another BMCU-EXT channel."
+msgstr "A T%d már egy másik BMCU-EXT csatornához van rendelve."
+
+msgid "Test 1 - Retraction distance"
+msgstr "1. teszt - Visszahúzási távolság"
+
+msgid "Test 2 - Filament change"
+msgstr "2. teszt - Filamentcsere"
+
+msgid "Test 3MF uploaded. Printer acceptance and execution are not yet confirmed."
+msgstr "A teszt 3MF feltöltve. A nyomtató elfogadása és végrehajtása még nincs megerősítve."
+
+msgid "The installed nozzle diameter differs from the active printer preset."
+msgstr "A telepített fúvóka átmérője eltér az aktív nyomtatóprofiltól."
+
+msgid "The printer must be idle or finished before starting a BMCU-EXT test."
+msgstr "A BMCU-EXT teszt előtt a nyomtatónak tétlennek vagy befejezett állapotban kell lennie."
+
+msgid "The selected BMCU-EXT channel is no longer available."
+msgstr "A kiválasztott BMCU-EXT csatorna már nem elérhető."
+
+msgid "The test requires a supported Bambu printer and an enabled BMCU unit."
+msgstr "A teszthez támogatott Bambu nyomtató és engedélyezett BMCU egység szükséges."
+
+msgid "Unable to export the printer configuration for the BMCU-EXT test."
+msgstr "Nem exportálható a nyomtató konfigurációja a BMCU-EXT teszthez."
+
+msgid "Unable to read nozzle and extruder settings from the printer preset."
+msgstr "Nem olvashatók a fúvóka és az extruder beállításai a nyomtatóprofilból."
+
+msgid "Unit settings"
+msgstr "Egységbeállítások"
+
+msgid "Units saved locally. BMCU Bridge is unavailable."
+msgstr "Az egységek helyben mentve. A BMCU Bridge nem elérhető."
+
+msgid "Uploading BMCU-EXT test: %d%%"
+msgstr "BMCU-EXT teszt feltöltése: %d%%"
+
+msgid "Use LOAD and UNLOAD"
+msgstr "LOAD és UNLOAD használata"
+
+msgid "Waiting for printer communication..."
+msgstr "Várakozás a nyomtatóval való kommunikációra..."

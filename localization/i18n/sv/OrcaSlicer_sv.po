@@ -41659,3 +41659,306 @@ msgstr "Kommandot skickat till skrivaren; ingen bekräftelse från BMCU."
 
 msgid "Could not send signed BMCU-EXT command."
 msgstr "Det signerade BMCU-EXT-kommandot kunde inte skickas."
+
+msgid "BMCU macro help"
+msgstr "Hjälp för BMCU-makron"
+
+msgid "BMCU control"
+msgstr "BMCU-styrning"
+
+msgid "Starts feeding filament."
+msgstr "Startar matning av filament."
+
+msgid "ON_USE status - filament loaded, printing in this state."
+msgstr "Filament laddat, status under utskrift."
+
+msgid "First retraction stage - removes filament from the toolhead."
+msgstr "Första återdragningssteget - drar ut filamentet ur skrivhuvudet."
+
+msgid "Retracts filament."
+msgstr "Drar tillbaka filamentet."
+
+msgid "Stops the feeder."
+msgstr "Stoppar mataren."
+
+msgid "Dynamic values"
+msgstr "Dynamiska värden"
+
+msgid "Nozzle temperature (C)."
+msgstr "Munstyckstemperatur (°C)."
+
+msgid "Wait after retraction (s) - set in this panel."
+msgstr "Väntetid efter återdragning (s) - ställs in i denna panel."
+
+msgid "Retraction distance (mm) - set in this panel."
+msgstr "Återdragningsavstånd (mm) - ställs in i denna panel."
+
+msgid "BMCU unit number (0-3)."
+msgstr "BMCU-enhetsnummer (0-3)."
+
+msgid "Channel number (0-3)."
+msgstr "Kanalnummer (0-3)."
+
+msgid "Nozzle number."
+msgstr "Munstycksnummer."
+
+msgid "Extrusion and purging"
+msgstr "Extrudering och rensning"
+
+msgid "Initial filament feed length (mm)."
+msgstr "Längd för inledande filamentmatning (mm)."
+
+msgid "Faster initial filament feed on X1E (mm)."
+msgstr "Snabbare del av inledande matning på X1E (mm)."
+
+msgid "Slower final filament feed on X1E (mm)."
+msgstr "Långsammare avslutande del av matning på X1E (mm)."
+
+msgid "First nozzle purging segment (mm)."
+msgstr "Första delen av munstycksrensningen (mm)."
+
+msgid "Second nozzle purging segment (mm)."
+msgstr "Andra delen av munstycksrensningen (mm)."
+
+msgid "Slow purging pulse length (mm)."
+msgstr "Långsam rensningspuls (mm)."
+
+msgid "Fast purging pulse length (mm)."
+msgstr "Snabb rensningspuls (mm)."
+
+msgid "Additional filament feed: 2 mm when purging is needed."
+msgstr "Ytterligare 2 mm filament matas vid behov av rensning."
+
+msgid "Additional filament feed: 5 mm when purging is needed."
+msgstr "Ytterligare 5 mm filament matas vid behov av rensning."
+
+msgid "Additional filament feed: 6 mm when purging is needed."
+msgstr "Ytterligare 6 mm filament matas vid behov av rensning."
+
+msgid "LOAD -> UNLOAD -> LOAD -> UNLOAD"
+msgstr "LOAD -> UNLOAD -> LOAD -> UNLOAD"
+
+msgid "Loads and unloads the first channel, then loads and unloads the second channel."
+msgstr "Laddar och matar ut filament från första kanalen och sedan den andra."
+
+msgid "\nSecond LOAD: %s, %d C (project filament)."
+msgstr "\nAndra laddningen: %s, %d °C (projektfilament)."
+
+msgid "\nFirst LOAD: %s, %d C (project filament)."
+msgstr "\nFörsta LOAD: %s, %d °C (projektfilament)."
+
+msgid "Assign each tested channel to a project filament with a valid nozzle temperature."
+msgstr "Tilldela varje testad kanal ett projektfilament med giltig munstyckstemperatur."
+
+msgid "BMCU Bridge did not accept unit settings."
+msgstr "BMCU Bridge accepterade inte enhetsinställningarna."
+
+msgid "BMCU Bridge printer identity mismatch; units saved locally only."
+msgstr "Skrivaren i BMCU Bridge stämmer inte överens; enheterna sparades endast lokalt."
+
+msgid "BMCU Bridge refused unit configuration. Nothing sent."
+msgstr "BMCU Bridge avvisade enhetskonfigurationen. Inget skickades."
+
+msgid "BMCU Bridge returned no confirmed MQTT publication."
+msgstr "BMCU Bridge bekräftade inte MQTT-publiceringen."
+
+msgid "BMCU Bridge selected printer differs or lacks serial guard. Nothing sent."
+msgstr "Den valda skrivaren i BMCU Bridge är en annan eller saknar serienummerkontroll. Inget skickades."
+
+msgid "BMCU Bridge unit configuration failed."
+msgstr "Konfiguration av enheter via BMCU Bridge misslyckades."
+
+msgid "BMCU transmission failed; the profile remains saved locally."
+msgstr "BMCU-överföringen misslyckades; profilen finns kvar lokalt."
+
+msgid "BMCU unit sync failed. Nothing sent."
+msgstr "Synkronisering av BMCU-enheter misslyckades. Inget skickades."
+
+msgid "BMCU-EXT 3MF archive generation failed."
+msgstr "Kunde inte skapa 3MF-arkivet för BMCU-EXT-testet."
+
+msgid "BMCU-EXT Split cannot be safely activated: M1004 S4 F0-F3 also controls extension fans. Disable Split until a separate verified control command and compatible firmware are available."
+msgstr "BMCU-EXT Split kan inte aktiveras säkert: M1004 S4 F0-F3 styr även expansionsfläktar. Inaktivera Split tills ett separat kommando och kompatibel firmware har verifierats."
+
+msgid "BMCU-EXT settings saved."
+msgstr "BMCU-EXT-inställningar sparade."
+
+msgid "BMCU-EXT test has invalid numeric formatting or unsupported macro placeholders."
+msgstr "BMCU-EXT-testet har ogiltigt talformat eller makrovariabler som inte stöds."
+
+msgid "BMCU-EXT test paused: printer nozzle settings do not match the slicing file (0500-803C)."
+msgstr "BMCU-EXT-test pausat: munstycksinställningarna matchar inte den skivade filen (0500-803C)."
+
+msgid "BMCU-EXT test stopped by printer: "
+msgstr "BMCU-EXT-testet stoppades av skrivaren: "
+
+msgid "BMCU-EXT test upload/start failed: "
+msgstr "Misslyckades att ladda upp eller starta BMCU-EXT-testet: "
+
+msgid "BMCU-EXT units synchronized with Bridge."
+msgstr "BMCU-EXT-enheter synkroniserade med Bridge."
+
+msgid "BMCU-EXT: Configure and save the selected channel before printing."
+msgstr "BMCU-EXT: konfigurera och spara vald kanal före utskrift."
+
+msgid "BMCU-EXT: Invalid selected channel profile."
+msgstr "BMCU-EXT: ogiltig profil för vald kanal."
+
+msgid "BMCU-EXT: Invalid temperature range on the selected channel."
+msgstr "BMCU-EXT: ogiltigt temperaturområde för vald kanal."
+
+msgid "BMCU-EXT: unsupported material, color or temperature for T"
+msgstr "BMCU-EXT: material, färg eller temperatur stöds inte för T"
+
+msgid "Bambu Network did not accept M1004 and no BMCU Bridge is available. Saved locally."
+msgstr "Bambu Network accepterade inte M1004 och BMCU Bridge är inte tillgänglig. Sparat lokalt."
+
+msgid "Bundled revision %d is newer than GitHub revision %d."
+msgstr "Inbyggd revision %d är nyare än GitHub-revision %d."
+
+msgid "Cannot create BMCU-EXT test directory or temporary file."
+msgstr "Kunde inte skapa testmapp eller tillfällig fil för BMCU-EXT."
+
+msgid "Cannot read the installed nozzle diameter. Reconnect the printer before testing."
+msgstr "Kan inte läsa installerad munstycksdiameter. Anslut skrivaren igen före test."
+
+msgid "Change filament material and color in Prepare."
+msgstr "Ändra filamentmaterial och färg under Förbered."
+
+msgid "Channels 1-4"
+msgstr "Kanaler 1-4"
+
+msgid "Choose Use to insert both macros into the editor."
+msgstr "Välj Använd för att lägga in båda makrona i redigeraren."
+
+msgid "Custom LOAD/UNLOAD macros are active."
+msgstr "Anpassade LOAD/UNLOAD-makron är aktiva."
+
+msgid "Download ready-made macros from GitHub"
+msgstr "Hämta färdiga makron från GitHub"
+
+msgid "Enable unit"
+msgstr "Aktivera enhet"
+
+msgid "Filament tests"
+msgstr "Filamenttester"
+
+msgid "GitHub macro catalog updated."
+msgstr "GitHubs makrokatalog uppdaterad."
+
+msgid "GitHub revision %d."
+msgstr "GitHub-revision %d."
+
+msgid "LOAD -> UNLOAD"
+msgstr "LOAD -> UNLOAD"
+
+msgid "LOAD / UNLOAD macros"
+msgstr "LOAD-/UNLOAD-makron"
+
+msgid "Loads and retracts the selected filament. Check whether the saved retraction distance is correct."
+msgstr "Laddar och drar tillbaka valt filament. Kontrollera sparad återdragningslängd."
+
+msgid "M1004 published to printer. MCU acknowledgement unavailable."
+msgstr "M1004 skickat till skrivaren. MCU-bekräftelse saknas."
+
+msgid "Macros loaded into editor. Save macros to apply."
+msgstr "Makron inlästa i redigeraren. Spara dem för att använda dem."
+
+msgid "Missing BMCU-EXT configuration."
+msgstr "BMCU-EXT-konfiguration saknas."
+
+msgid "Newer BMCU-EXT profile is queued; outdated update skipped."
+msgstr "En nyare BMCU-EXT-profil väntar; inaktuell uppdatering hoppades över."
+
+msgid "Newer bundled macros"
+msgstr "Nyare inbyggda makron"
+
+msgid "Nozzle temperature comes from the assigned project filament (initial layer)."
+msgstr "Munstyckstemperaturen hämtas från tilldelat projektfilament (första lagret)."
+
+msgid "Outdated macros were upgraded to the current bundled version."
+msgstr "Föråldrade makron uppdaterades till den aktuella inbyggda versionen."
+
+msgid "Printer did not confirm the BMCU-EXT test outcome within five minutes."
+msgstr "Skrivaren bekräftade inte resultatet av BMCU-EXT-testet inom fem minuter."
+
+msgid "Printer reports BMCU-EXT test finished. Check the filament position."
+msgstr "Skrivaren rapporterar att BMCU-EXT-testet är klart. Kontrollera filamentets position."
+
+msgid "Profile submitted to printer; BMCU acknowledgement unavailable."
+msgstr "Profil skickad till skrivaren; BMCU-bekräftelse saknas."
+
+msgid "Retraction settings will be saved when the test starts."
+msgstr "Återdragningsinställningarna sparas när testet startar."
+
+msgid "Run test 1"
+msgstr "Starta test 1"
+
+msgid "Run test 2"
+msgstr "Starta test 2"
+
+msgid "Save LOAD and UNLOAD macros before running a test."
+msgstr "Spara LOAD- och UNLOAD-makron innan du startar ett test."
+
+msgid "Save settings"
+msgstr "Spara inställningar"
+
+msgid "Select a printer preset matching the connected printer before testing."
+msgstr "Välj en skrivarprofil som matchar den anslutna skrivaren före testet."
+
+msgid "Sending BMCU-EXT print configuration..."
+msgstr "Skickar BMCU-EXT-utskriftskonfiguration..."
+
+msgid "Signed M1004 submitted through Bambu Network LAN. MCU confirmation unavailable."
+msgstr "Signerat M1004 skickat via Bambu Network LAN. MCU-bekräftelse saknas."
+
+msgid "Signed M1004 submitted through Bambu Network cloud. MCU confirmation unavailable."
+msgstr "Signerat M1004 skickat via Bambu Network-molnet. MCU-bekräftelse saknas."
+
+msgid "Starting BMCU-EXT test on printer..."
+msgstr "Startar BMCU-EXT-test på skrivaren..."
+
+msgid "T%d is already assigned to another BMCU-EXT channel."
+msgstr "T%d är redan tilldelat en annan BMCU-EXT-kanal."
+
+msgid "Test 1 - Retraction distance"
+msgstr "Test 1 - Återdragningslängd"
+
+msgid "Test 2 - Filament change"
+msgstr "Test 2 - Filamentbyte"
+
+msgid "Test 3MF uploaded. Printer acceptance and execution are not yet confirmed."
+msgstr "Test-3MF uppladdad. Skrivarens godkännande och körning är ännu inte bekräftade."
+
+msgid "The installed nozzle diameter differs from the active printer preset."
+msgstr "Installerad munstycksdiameter skiljer sig från aktiv skrivarprofil."
+
+msgid "The printer must be idle or finished before starting a BMCU-EXT test."
+msgstr "Skrivaren måste vara inaktiv eller färdig innan BMCU-EXT-testet startas."
+
+msgid "The selected BMCU-EXT channel is no longer available."
+msgstr "Vald BMCU-EXT-kanal är inte längre tillgänglig."
+
+msgid "The test requires a supported Bambu printer and an enabled BMCU unit."
+msgstr "Testet kräver en kompatibel Bambu-skrivare och en aktiverad BMCU-enhet."
+
+msgid "Unable to export the printer configuration for the BMCU-EXT test."
+msgstr "Kunde inte exportera skrivarens konfiguration för BMCU-EXT-testet."
+
+msgid "Unable to read nozzle and extruder settings from the printer preset."
+msgstr "Kunde inte läsa munstycks- och extruderinställningarna från skrivarprofilen."
+
+msgid "Unit settings"
+msgstr "Enhetsinställningar"
+
+msgid "Units saved locally. BMCU Bridge is unavailable."
+msgstr "Enheter sparade lokalt. BMCU Bridge är inte tillgänglig."
+
+msgid "Uploading BMCU-EXT test: %d%%"
+msgstr "Laddar upp BMCU-EXT-test: %d%%"
+
+msgid "Use LOAD and UNLOAD"
+msgstr "Använd LOAD och UNLOAD"
+
+msgid "Waiting for printer communication..."
+msgstr "Väntar på kommunikation med skrivaren..."

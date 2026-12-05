@@ -39212,3 +39212,306 @@ msgstr "ส่งคำสั่งไปยังเครื่องพิม
 
 msgid "Could not send signed BMCU-EXT command."
 msgstr "ไม่สามารถส่งคำสั่ง BMCU-EXT ที่ลงนามแล้วได้"
+
+msgid "BMCU macro help"
+msgstr "วิธีใช้มาโคร BMCU"
+
+msgid "BMCU control"
+msgstr "การควบคุม BMCU"
+
+msgid "Starts feeding filament."
+msgstr "เริ่มป้อนเส้นพลาสติก"
+
+msgid "ON_USE status - filament loaded, printing in this state."
+msgstr "โหลดเส้นพลาสติกแล้ว เป็นสถานะที่ใช้ระหว่างการพิมพ์"
+
+msgid "First retraction stage - removes filament from the toolhead."
+msgstr "ขั้นตอนดึงกลับช่วงแรก - ดึงเส้นพลาสติกออกจากหัวพิมพ์"
+
+msgid "Retracts filament."
+msgstr "ดึงเส้นพลาสติกกลับ"
+
+msgid "Stops the feeder."
+msgstr "หยุดชุดป้อนเส้นพลาสติก"
+
+msgid "Dynamic values"
+msgstr "ค่าแบบไดนามิก"
+
+msgid "Nozzle temperature (C)."
+msgstr "อุณหภูมิหัวฉีด (°C)"
+
+msgid "Wait after retraction (s) - set in this panel."
+msgstr "เวลารอหลังดึงกลับ (วินาที) - ตั้งค่าในแผงนี้"
+
+msgid "Retraction distance (mm) - set in this panel."
+msgstr "ระยะดึงกลับ (มม.) - ตั้งค่าในแผงนี้"
+
+msgid "BMCU unit number (0-3)."
+msgstr "หมายเลขหน่วย BMCU (0-3)"
+
+msgid "Channel number (0-3)."
+msgstr "หมายเลขช่อง (0-3)"
+
+msgid "Nozzle number."
+msgstr "หมายเลขหัวฉีด"
+
+msgid "Extrusion and purging"
+msgstr "การอัดรีดและการล้างเส้น"
+
+msgid "Initial filament feed length (mm)."
+msgstr "ความยาวการป้อนเส้นพลาสติกเริ่มต้น (มม.)"
+
+msgid "Faster initial filament feed on X1E (mm)."
+msgstr "ส่วนที่ป้อนเร็วในช่วงเริ่มต้นของ X1E (มม.)"
+
+msgid "Slower final filament feed on X1E (mm)."
+msgstr "ส่วนที่ป้อนช้าในช่วงท้ายของ X1E (มม.)"
+
+msgid "First nozzle purging segment (mm)."
+msgstr "การล้างหัวฉีดส่วนแรก (มม.)"
+
+msgid "Second nozzle purging segment (mm)."
+msgstr "การล้างหัวฉีดส่วนที่สอง (มม.)"
+
+msgid "Slow purging pulse length (mm)."
+msgstr "จังหวะล้างแบบช้า (มม.)"
+
+msgid "Fast purging pulse length (mm)."
+msgstr "จังหวะล้างแบบเร็ว (มม.)"
+
+msgid "Additional filament feed: 2 mm when purging is needed."
+msgstr "ป้อนเส้นพลาสติกเพิ่ม 2 มม. เมื่อต้องล้างหัวฉีด"
+
+msgid "Additional filament feed: 5 mm when purging is needed."
+msgstr "ป้อนเส้นพลาสติกเพิ่ม 5 มม. เมื่อต้องล้างหัวฉีด"
+
+msgid "Additional filament feed: 6 mm when purging is needed."
+msgstr "ป้อนเส้นพลาสติกเพิ่ม 6 มม. เมื่อต้องล้างหัวฉีด"
+
+msgid "LOAD -> UNLOAD -> LOAD -> UNLOAD"
+msgstr "LOAD -> UNLOAD -> LOAD -> UNLOAD"
+
+msgid "Loads and unloads the first channel, then loads and unloads the second channel."
+msgstr "โหลดและถอนเส้นพลาสติกช่องแรก จากนั้นโหลดและถอนช่องที่สอง"
+
+msgid "\nSecond LOAD: %s, %d C (project filament)."
+msgstr "\nโหลดครั้งที่สอง: %s, %d °C (เส้นพลาสติกในโปรเจกต์)"
+
+msgid "\nFirst LOAD: %s, %d C (project filament)."
+msgstr "\nโหลดครั้งแรก: %s, %d °C (เส้นพลาสติกของโปรเจกต์)"
+
+msgid "Assign each tested channel to a project filament with a valid nozzle temperature."
+msgstr "กำหนดเส้นพลาสติกจากโปรเจกต์ที่มีอุณหภูมิหัวฉีดถูกต้องให้แต่ละช่องที่ทดสอบ"
+
+msgid "BMCU Bridge did not accept unit settings."
+msgstr "BMCU Bridge ไม่ยอมรับการตั้งค่าหน่วย"
+
+msgid "BMCU Bridge printer identity mismatch; units saved locally only."
+msgstr "เครื่องพิมพ์ใน BMCU Bridge ไม่ตรงกัน บันทึกหน่วยไว้เฉพาะในเครื่อง"
+
+msgid "BMCU Bridge refused unit configuration. Nothing sent."
+msgstr "BMCU Bridge ปฏิเสธการตั้งค่าหน่วย ไม่มีการส่งข้อมูล"
+
+msgid "BMCU Bridge returned no confirmed MQTT publication."
+msgstr "BMCU Bridge ไม่ยืนยันการส่งข้อมูล MQTT"
+
+msgid "BMCU Bridge selected printer differs or lacks serial guard. Nothing sent."
+msgstr "เครื่องพิมพ์ที่เลือกใน BMCU Bridge ไม่ตรงกันหรือไม่มีการตรวจสอบหมายเลขเครื่อง ไม่มีการส่งข้อมูล"
+
+msgid "BMCU Bridge unit configuration failed."
+msgstr "การตั้งค่าหน่วยผ่าน BMCU Bridge ล้มเหลว"
+
+msgid "BMCU transmission failed; the profile remains saved locally."
+msgstr "ส่งข้อมูล BMCU ไม่สำเร็จ โปรไฟล์ยังบันทึกอยู่ในเครื่อง"
+
+msgid "BMCU unit sync failed. Nothing sent."
+msgstr "การซิงค์หน่วย BMCU ล้มเหลว ไม่มีการส่งข้อมูล"
+
+msgid "BMCU-EXT 3MF archive generation failed."
+msgstr "ไม่สามารถสร้างไฟล์ 3MF สำหรับการทดสอบ BMCU-EXT"
+
+msgid "BMCU-EXT Split cannot be safely activated: M1004 S4 F0-F3 also controls extension fans. Disable Split until a separate verified control command and compatible firmware are available."
+msgstr "ไม่สามารถเปิด Split อย่างปลอดภัยได้ เนื่องจาก M1004 S4 F0-F3 ควบคุมพัดลมเสริมด้วย ให้ปิด Split จนกว่าจะตรวจสอบคำสั่งแยกและเฟิร์มแวร์ที่รองรับ"
+
+msgid "BMCU-EXT settings saved."
+msgstr "บันทึกการตั้งค่า BMCU-EXT แล้ว"
+
+msgid "BMCU-EXT test has invalid numeric formatting or unsupported macro placeholders."
+msgstr "การทดสอบ BMCU-EXT มีรูปแบบตัวเลขไม่ถูกต้องหรือตัวแปรมาโครที่ไม่รองรับ"
+
+msgid "BMCU-EXT test paused: printer nozzle settings do not match the slicing file (0500-803C)."
+msgstr "พักการทดสอบ BMCU-EXT: การตั้งค่าหัวฉีดไม่ตรงกับไฟล์ที่สไลซ์ (0500-803C)"
+
+msgid "BMCU-EXT test stopped by printer: "
+msgstr "เครื่องพิมพ์หยุดการทดสอบ BMCU-EXT: "
+
+msgid "BMCU-EXT test upload/start failed: "
+msgstr "อัปโหลดหรือเริ่มการทดสอบ BMCU-EXT ไม่สำเร็จ: "
+
+msgid "BMCU-EXT units synchronized with Bridge."
+msgstr "ซิงค์หน่วย BMCU-EXT กับ Bridge แล้ว"
+
+msgid "BMCU-EXT: Configure and save the selected channel before printing."
+msgstr "BMCU-EXT: ตั้งค่าและบันทึกช่องที่เลือกก่อนพิมพ์"
+
+msgid "BMCU-EXT: Invalid selected channel profile."
+msgstr "BMCU-EXT: โปรไฟล์ของช่องที่เลือกไม่ถูกต้อง"
+
+msgid "BMCU-EXT: Invalid temperature range on the selected channel."
+msgstr "BMCU-EXT: ช่วงอุณหภูมิของช่องที่เลือกไม่ถูกต้อง"
+
+msgid "BMCU-EXT: unsupported material, color or temperature for T"
+msgstr "BMCU-EXT: ไม่รองรับวัสดุ สี หรืออุณหภูมิสำหรับ T"
+
+msgid "Bambu Network did not accept M1004 and no BMCU Bridge is available. Saved locally."
+msgstr "Bambu Network ไม่ยอมรับ M1004 และ BMCU Bridge ใช้งานไม่ได้ บันทึกไว้ในเครื่องแล้ว"
+
+msgid "Bundled revision %d is newer than GitHub revision %d."
+msgstr "รุ่นที่ติดตั้ง %d ใหม่กว่ารุ่นบน GitHub %d"
+
+msgid "Cannot create BMCU-EXT test directory or temporary file."
+msgstr "ไม่สามารถสร้างโฟลเดอร์ทดสอบ BMCU-EXT หรือไฟล์ชั่วคราว"
+
+msgid "Cannot read the installed nozzle diameter. Reconnect the printer before testing."
+msgstr "ไม่สามารถอ่านเส้นผ่านศูนย์กลางหัวฉีดที่ติดตั้งได้ เชื่อมต่อเครื่องพิมพ์ใหม่ก่อนทดสอบ"
+
+msgid "Change filament material and color in Prepare."
+msgstr "เปลี่ยนวัสดุและสีของเส้นพลาสติกในหน้าเตรียมพิมพ์"
+
+msgid "Channels 1-4"
+msgstr "ช่อง 1-4"
+
+msgid "Choose Use to insert both macros into the editor."
+msgstr "เลือก ใช้ เพื่อใส่มาโครทั้งสองในตัวแก้ไข"
+
+msgid "Custom LOAD/UNLOAD macros are active."
+msgstr "เปิดใช้งานมาโคร LOAD/UNLOAD แบบกำหนดเองแล้ว"
+
+msgid "Download ready-made macros from GitHub"
+msgstr "ดาวน์โหลดมาโครพร้อมใช้จาก GitHub"
+
+msgid "Enable unit"
+msgstr "เปิดใช้งานหน่วย"
+
+msgid "Filament tests"
+msgstr "การทดสอบเส้นพลาสติก"
+
+msgid "GitHub macro catalog updated."
+msgstr "อัปเดตรายการมาโคร GitHub แล้ว"
+
+msgid "GitHub revision %d."
+msgstr "รุ่น GitHub %d"
+
+msgid "LOAD -> UNLOAD"
+msgstr "LOAD -> UNLOAD"
+
+msgid "LOAD / UNLOAD macros"
+msgstr "มาโคร LOAD / UNLOAD"
+
+msgid "Loads and retracts the selected filament. Check whether the saved retraction distance is correct."
+msgstr "โหลดและดึงเส้นพลาสติกที่เลือกกลับ ตรวจสอบระยะดึงกลับที่บันทึกไว้"
+
+msgid "M1004 published to printer. MCU acknowledgement unavailable."
+msgstr "ส่ง M1004 ไปยังเครื่องพิมพ์แล้ว ไม่มีการยืนยันจาก MCU"
+
+msgid "Macros loaded into editor. Save macros to apply."
+msgstr "โหลดมาโครลงในตัวแก้ไขแล้ว บันทึกเพื่อใช้งาน"
+
+msgid "Missing BMCU-EXT configuration."
+msgstr "ไม่มีการตั้งค่า BMCU-EXT"
+
+msgid "Newer BMCU-EXT profile is queued; outdated update skipped."
+msgstr "มีโปรไฟล์ BMCU-EXT ใหม่กว่าอยู่ในคิว ข้ามการอัปเดตที่ล้าสมัย"
+
+msgid "Newer bundled macros"
+msgstr "มาโครในโปรแกรมที่ใหม่กว่า"
+
+msgid "Nozzle temperature comes from the assigned project filament (initial layer)."
+msgstr "อุณหภูมิหัวฉีดใช้ค่าจากเส้นพลาสติกของโปรเจกต์ที่กำหนดไว้ (ชั้นแรก)"
+
+msgid "Outdated macros were upgraded to the current bundled version."
+msgstr "อัปเดตมาโครเก่าเป็นรุ่นล่าสุดที่ติดตั้งในโปรแกรมแล้ว"
+
+msgid "Printer did not confirm the BMCU-EXT test outcome within five minutes."
+msgstr "เครื่องพิมพ์ไม่ได้ยืนยันผลการทดสอบ BMCU-EXT ภายในห้านาที"
+
+msgid "Printer reports BMCU-EXT test finished. Check the filament position."
+msgstr "เครื่องพิมพ์แจ้งว่าการทดสอบ BMCU-EXT เสร็จแล้ว ตรวจสอบตำแหน่งเส้นพลาสติก"
+
+msgid "Profile submitted to printer; BMCU acknowledgement unavailable."
+msgstr "ส่งโปรไฟล์ไปยังเครื่องพิมพ์แล้ว ไม่มีการยืนยันจาก BMCU"
+
+msgid "Retraction settings will be saved when the test starts."
+msgstr "จะบันทึกการตั้งค่าดึงกลับเมื่อเริ่มการทดสอบ"
+
+msgid "Run test 1"
+msgstr "เริ่มทดสอบ 1"
+
+msgid "Run test 2"
+msgstr "เริ่มทดสอบ 2"
+
+msgid "Save LOAD and UNLOAD macros before running a test."
+msgstr "บันทึกมาโคร LOAD และ UNLOAD ก่อนเริ่มทดสอบ"
+
+msgid "Save settings"
+msgstr "บันทึกการตั้งค่า"
+
+msgid "Select a printer preset matching the connected printer before testing."
+msgstr "เลือกโปรไฟล์เครื่องพิมพ์ให้ตรงกับเครื่องที่เชื่อมต่อก่อนทดสอบ"
+
+msgid "Sending BMCU-EXT print configuration..."
+msgstr "กำลังส่งการตั้งค่าการพิมพ์ BMCU-EXT..."
+
+msgid "Signed M1004 submitted through Bambu Network LAN. MCU confirmation unavailable."
+msgstr "ส่ง M1004 ที่ลงลายเซ็นผ่าน Bambu Network LAN แล้ว ไม่มีการยืนยันจาก MCU"
+
+msgid "Signed M1004 submitted through Bambu Network cloud. MCU confirmation unavailable."
+msgstr "ส่ง M1004 ที่ลงลายเซ็นผ่านคลาวด์ Bambu Network แล้ว ไม่มีการยืนยันจาก MCU"
+
+msgid "Starting BMCU-EXT test on printer..."
+msgstr "กำลังเริ่มการทดสอบ BMCU-EXT บนเครื่องพิมพ์..."
+
+msgid "T%d is already assigned to another BMCU-EXT channel."
+msgstr "T%d ถูกกำหนดให้ช่อง BMCU-EXT อื่นแล้ว"
+
+msgid "Test 1 - Retraction distance"
+msgstr "ทดสอบ 1 - ระยะดึงกลับ"
+
+msgid "Test 2 - Filament change"
+msgstr "ทดสอบ 2 - เปลี่ยนเส้นพลาสติก"
+
+msgid "Test 3MF uploaded. Printer acceptance and execution are not yet confirmed."
+msgstr "อัปโหลดไฟล์ 3MF ทดสอบแล้ว ยังไม่มีการยืนยันว่าเครื่องพิมพ์รับและเริ่มทำงาน"
+
+msgid "The installed nozzle diameter differs from the active printer preset."
+msgstr "เส้นผ่านศูนย์กลางหัวฉีดที่ติดตั้งไม่ตรงกับโปรไฟล์เครื่องพิมพ์ที่ใช้"
+
+msgid "The printer must be idle or finished before starting a BMCU-EXT test."
+msgstr "เครื่องพิมพ์ต้องว่างหรือพิมพ์เสร็จก่อนเริ่มทดสอบ BMCU-EXT"
+
+msgid "The selected BMCU-EXT channel is no longer available."
+msgstr "ช่อง BMCU-EXT ที่เลือกไม่สามารถใช้งานได้อีก"
+
+msgid "The test requires a supported Bambu printer and an enabled BMCU unit."
+msgstr "การทดสอบต้องใช้เครื่องพิมพ์ Bambu ที่รองรับและหน่วย BMCU ที่เปิดใช้งาน"
+
+msgid "Unable to export the printer configuration for the BMCU-EXT test."
+msgstr "ไม่สามารถส่งออกการตั้งค่าเครื่องพิมพ์สำหรับการทดสอบ BMCU-EXT"
+
+msgid "Unable to read nozzle and extruder settings from the printer preset."
+msgstr "ไม่สามารถอ่านการตั้งค่าหัวฉีดและเอ็กซ์ทรูเดอร์จากโปรไฟล์เครื่องพิมพ์"
+
+msgid "Unit settings"
+msgstr "การตั้งค่าหน่วย"
+
+msgid "Units saved locally. BMCU Bridge is unavailable."
+msgstr "บันทึกหน่วยไว้ในเครื่องแล้ว BMCU Bridge ใช้งานไม่ได้"
+
+msgid "Uploading BMCU-EXT test: %d%%"
+msgstr "กำลังอัปโหลดการทดสอบ BMCU-EXT: %d%%"
+
+msgid "Use LOAD and UNLOAD"
+msgstr "ใช้ LOAD และ UNLOAD"
+
+msgid "Waiting for printer communication..."
+msgstr "กำลังรอการสื่อสารกับเครื่องพิมพ์..."

@@ -41436,3 +41436,306 @@ msgstr "Opdracht verzonden naar printer; geen bevestiging van BMCU."
 
 msgid "Could not send signed BMCU-EXT command."
 msgstr "Ondertekende BMCU-EXT-opdracht kon niet worden verzonden."
+
+msgid "BMCU macro help"
+msgstr "Hulp bij BMCU-macro's"
+
+msgid "BMCU control"
+msgstr "BMCU-besturing"
+
+msgid "Starts feeding filament."
+msgstr "Start het aanvoeren van filament."
+
+msgid "ON_USE status - filament loaded, printing in this state."
+msgstr "Filament geladen, status tijdens het afdrukken."
+
+msgid "First retraction stage - removes filament from the toolhead."
+msgstr "Eerste terugtrekfase - verwijdert filament uit de printkop."
+
+msgid "Retracts filament."
+msgstr "Trekt het filament terug."
+
+msgid "Stops the feeder."
+msgstr "Stopt de filamenttoevoer."
+
+msgid "Dynamic values"
+msgstr "Dynamische waarden"
+
+msgid "Nozzle temperature (C)."
+msgstr "Nozzletemperatuur (°C)."
+
+msgid "Wait after retraction (s) - set in this panel."
+msgstr "Wachttijd na terugtrekken (s) - instelbaar in dit paneel."
+
+msgid "Retraction distance (mm) - set in this panel."
+msgstr "Terugtrekafstand (mm) - instelbaar in dit paneel."
+
+msgid "BMCU unit number (0-3)."
+msgstr "BMCU-eenheidsnummer (0-3)."
+
+msgid "Channel number (0-3)."
+msgstr "Kanaalnummer (0-3)."
+
+msgid "Nozzle number."
+msgstr "Nozzlenummer."
+
+msgid "Extrusion and purging"
+msgstr "Extrusie en spoelen"
+
+msgid "Initial filament feed length (mm)."
+msgstr "Lengte van de eerste filamenttoevoer (mm)."
+
+msgid "Faster initial filament feed on X1E (mm)."
+msgstr "Snelle deel van de eerste filamenttoevoer op X1E (mm)."
+
+msgid "Slower final filament feed on X1E (mm)."
+msgstr "Langzame laatste deel van de toevoer op X1E (mm)."
+
+msgid "First nozzle purging segment (mm)."
+msgstr "Eerste deel van het reinigen van de nozzle (mm)."
+
+msgid "Second nozzle purging segment (mm)."
+msgstr "Tweede deel van het reinigen van de nozzle (mm)."
+
+msgid "Slow purging pulse length (mm)."
+msgstr "Langzame spoelpuls (mm)."
+
+msgid "Fast purging pulse length (mm)."
+msgstr "Snelle spoelpuls (mm)."
+
+msgid "Additional filament feed: 2 mm when purging is needed."
+msgstr "Extra aanvoer van 2 mm filament wanneer spoelen nodig is."
+
+msgid "Additional filament feed: 5 mm when purging is needed."
+msgstr "Extra aanvoer van 5 mm filament wanneer spoelen nodig is."
+
+msgid "Additional filament feed: 6 mm when purging is needed."
+msgstr "Extra aanvoer van 6 mm filament wanneer spoelen nodig is."
+
+msgid "LOAD -> UNLOAD -> LOAD -> UNLOAD"
+msgstr "LOAD -> UNLOAD -> LOAD -> UNLOAD"
+
+msgid "Loads and unloads the first channel, then loads and unloads the second channel."
+msgstr "Laadt en ontlaadt het eerste kanaal, daarna het tweede kanaal."
+
+msgid "\nSecond LOAD: %s, %d C (project filament)."
+msgstr "\nTweede LOAD: %s, %d °C (projectfilament)."
+
+msgid "\nFirst LOAD: %s, %d C (project filament)."
+msgstr "\nEerste LOAD: %s, %d °C (projectfilament)."
+
+msgid "Assign each tested channel to a project filament with a valid nozzle temperature."
+msgstr "Koppel elk testkanaal aan een projectfilament met een geldige nozzletemperatuur."
+
+msgid "BMCU Bridge did not accept unit settings."
+msgstr "BMCU Bridge heeft de eenheidsinstellingen niet geaccepteerd."
+
+msgid "BMCU Bridge printer identity mismatch; units saved locally only."
+msgstr "Printeridentiteit in BMCU Bridge komt niet overeen; eenheden alleen lokaal opgeslagen."
+
+msgid "BMCU Bridge refused unit configuration. Nothing sent."
+msgstr "BMCU Bridge heeft de eenheidsconfiguratie geweigerd. Niets verzonden."
+
+msgid "BMCU Bridge returned no confirmed MQTT publication."
+msgstr "BMCU Bridge gaf geen bevestigde MQTT-publicatie terug."
+
+msgid "BMCU Bridge selected printer differs or lacks serial guard. Nothing sent."
+msgstr "Geselecteerde printer in BMCU Bridge wijkt af of serienummercontrole ontbreekt. Niets verzonden."
+
+msgid "BMCU Bridge unit configuration failed."
+msgstr "Configureren van eenheden via BMCU Bridge mislukt."
+
+msgid "BMCU transmission failed; the profile remains saved locally."
+msgstr "BMCU-overdracht mislukt; het profiel blijft lokaal opgeslagen."
+
+msgid "BMCU unit sync failed. Nothing sent."
+msgstr "Synchronisatie van BMCU-eenheden mislukt. Niets verzonden."
+
+msgid "BMCU-EXT 3MF archive generation failed."
+msgstr "BMCU-EXT-testarchief (3MF) kon niet worden gemaakt."
+
+msgid "BMCU-EXT Split cannot be safely activated: M1004 S4 F0-F3 also controls extension fans. Disable Split until a separate verified control command and compatible firmware are available."
+msgstr "BMCU-EXT Split kan niet veilig worden geactiveerd: M1004 S4 F0-F3 bestuurt ook uitbreidingsventilatoren. Schakel Split uit totdat een afzonderlijk commando en compatibele firmware zijn geverifieerd."
+
+msgid "BMCU-EXT settings saved."
+msgstr "BMCU-EXT-instellingen opgeslagen."
+
+msgid "BMCU-EXT test has invalid numeric formatting or unsupported macro placeholders."
+msgstr "BMCU-EXT-test bevat ongeldige getalnotatie of niet-ondersteunde macrovariabelen."
+
+msgid "BMCU-EXT test paused: printer nozzle settings do not match the slicing file (0500-803C)."
+msgstr "BMCU-EXT-test gepauzeerd: nozzle-instellingen wijken af van het slice-bestand (0500-803C)."
+
+msgid "BMCU-EXT test stopped by printer: "
+msgstr "BMCU-EXT-test door printer gestopt: "
+
+msgid "BMCU-EXT test upload/start failed: "
+msgstr "Uploaden of starten van BMCU-EXT-test mislukt: "
+
+msgid "BMCU-EXT units synchronized with Bridge."
+msgstr "BMCU-EXT-eenheden met Bridge gesynchroniseerd."
+
+msgid "BMCU-EXT: Configure and save the selected channel before printing."
+msgstr "BMCU-EXT: configureer en sla het geselecteerde kanaal op vóór het afdrukken."
+
+msgid "BMCU-EXT: Invalid selected channel profile."
+msgstr "BMCU-EXT: ongeldig profiel voor het geselecteerde kanaal."
+
+msgid "BMCU-EXT: Invalid temperature range on the selected channel."
+msgstr "BMCU-EXT: ongeldig temperatuurbereik voor het geselecteerde kanaal."
+
+msgid "BMCU-EXT: unsupported material, color or temperature for T"
+msgstr "BMCU-EXT: materiaal, kleur of temperatuur niet ondersteund voor T"
+
+msgid "Bambu Network did not accept M1004 and no BMCU Bridge is available. Saved locally."
+msgstr "Bambu Network accepteerde M1004 niet en BMCU Bridge is niet beschikbaar. Lokaal opgeslagen."
+
+msgid "Bundled revision %d is newer than GitHub revision %d."
+msgstr "Ingebouwde revisie %d is nieuwer dan GitHub-revisie %d."
+
+msgid "Cannot create BMCU-EXT test directory or temporary file."
+msgstr "BMCU-EXT-testmap of tijdelijk bestand kon niet worden gemaakt."
+
+msgid "Cannot read the installed nozzle diameter. Reconnect the printer before testing."
+msgstr "Geïnstalleerde nozzlediameter kan niet worden gelezen. Verbind de printer opnieuw vóór de test."
+
+msgid "Change filament material and color in Prepare."
+msgstr "Wijzig filamentmateriaal en -kleur in Voorbereiden."
+
+msgid "Channels 1-4"
+msgstr "Kanalen 1-4"
+
+msgid "Choose Use to insert both macros into the editor."
+msgstr "Kies Gebruiken om beide macro's in de editor in te voegen."
+
+msgid "Custom LOAD/UNLOAD macros are active."
+msgstr "Aangepaste LOAD/UNLOAD-macro's zijn actief."
+
+msgid "Download ready-made macros from GitHub"
+msgstr "Kant-en-klare macro's downloaden van GitHub"
+
+msgid "Enable unit"
+msgstr "Eenheid inschakelen"
+
+msgid "Filament tests"
+msgstr "Filamenttests"
+
+msgid "GitHub macro catalog updated."
+msgstr "GitHub-macrocatalogus bijgewerkt."
+
+msgid "GitHub revision %d."
+msgstr "GitHub-revisie %d."
+
+msgid "LOAD -> UNLOAD"
+msgstr "LOAD -> UNLOAD"
+
+msgid "LOAD / UNLOAD macros"
+msgstr "LOAD-/UNLOAD-macro's"
+
+msgid "Loads and retracts the selected filament. Check whether the saved retraction distance is correct."
+msgstr "Laadt het gekozen filament en trekt het terug. Controleer de opgeslagen terugtrekafstand."
+
+msgid "M1004 published to printer. MCU acknowledgement unavailable."
+msgstr "M1004 naar printer verzonden. MCU-bevestiging niet beschikbaar."
+
+msgid "Macros loaded into editor. Save macros to apply."
+msgstr "Macro's geladen in de editor. Sla ze op om ze toe te passen."
+
+msgid "Missing BMCU-EXT configuration."
+msgstr "BMCU-EXT-configuratie ontbreekt."
+
+msgid "Newer BMCU-EXT profile is queued; outdated update skipped."
+msgstr "Nieuwer BMCU-EXT-profiel staat in de wachtrij; verouderde update overgeslagen."
+
+msgid "Newer bundled macros"
+msgstr "Nieuwere ingebouwde macro's"
+
+msgid "Nozzle temperature comes from the assigned project filament (initial layer)."
+msgstr "De nozzletemperatuur komt van het toegewezen projectfilament (eerste laag)."
+
+msgid "Outdated macros were upgraded to the current bundled version."
+msgstr "Verouderde macro's zijn bijgewerkt naar de huidige ingebouwde versie."
+
+msgid "Printer did not confirm the BMCU-EXT test outcome within five minutes."
+msgstr "Printer heeft het resultaat van de BMCU-EXT-test niet binnen vijf minuten bevestigd."
+
+msgid "Printer reports BMCU-EXT test finished. Check the filament position."
+msgstr "Printer meldt dat de BMCU-EXT-test is voltooid. Controleer de filamentpositie."
+
+msgid "Profile submitted to printer; BMCU acknowledgement unavailable."
+msgstr "Profiel naar printer verzonden; BMCU-bevestiging niet beschikbaar."
+
+msgid "Retraction settings will be saved when the test starts."
+msgstr "Terugtrekinstellingen worden opgeslagen bij het starten van de test."
+
+msgid "Run test 1"
+msgstr "Test 1 starten"
+
+msgid "Run test 2"
+msgstr "Test 2 starten"
+
+msgid "Save LOAD and UNLOAD macros before running a test."
+msgstr "Sla LOAD- en UNLOAD-macro's op voordat u een test start."
+
+msgid "Save settings"
+msgstr "Instellingen opslaan"
+
+msgid "Select a printer preset matching the connected printer before testing."
+msgstr "Selecteer vóór het testen een printerprofiel dat overeenkomt met de aangesloten printer."
+
+msgid "Sending BMCU-EXT print configuration..."
+msgstr "BMCU-EXT-afdrukconfiguratie verzenden..."
+
+msgid "Signed M1004 submitted through Bambu Network LAN. MCU confirmation unavailable."
+msgstr "Ondertekende M1004 verzonden via Bambu Network LAN. MCU-bevestiging niet beschikbaar."
+
+msgid "Signed M1004 submitted through Bambu Network cloud. MCU confirmation unavailable."
+msgstr "Ondertekende M1004 verzonden via Bambu Network cloud. MCU-bevestiging niet beschikbaar."
+
+msgid "Starting BMCU-EXT test on printer..."
+msgstr "BMCU-EXT-test starten op printer..."
+
+msgid "T%d is already assigned to another BMCU-EXT channel."
+msgstr "T%d is al aan een ander BMCU-EXT-kanaal toegewezen."
+
+msgid "Test 1 - Retraction distance"
+msgstr "Test 1 - Terugtrekafstand"
+
+msgid "Test 2 - Filament change"
+msgstr "Test 2 - Filamentwissel"
+
+msgid "Test 3MF uploaded. Printer acceptance and execution are not yet confirmed."
+msgstr "Test-3MF geüpload. Acceptatie en uitvoering door de printer zijn nog niet bevestigd."
+
+msgid "The installed nozzle diameter differs from the active printer preset."
+msgstr "Geïnstalleerde nozzlediameter wijkt af van het actieve printerprofiel."
+
+msgid "The printer must be idle or finished before starting a BMCU-EXT test."
+msgstr "Printer moet inactief of klaar zijn voordat de BMCU-EXT-test kan beginnen."
+
+msgid "The selected BMCU-EXT channel is no longer available."
+msgstr "Geselecteerd BMCU-EXT-kanaal is niet meer beschikbaar."
+
+msgid "The test requires a supported Bambu printer and an enabled BMCU unit."
+msgstr "Voor deze test zijn een ondersteunde Bambu-printer en een ingeschakelde BMCU-eenheid nodig."
+
+msgid "Unable to export the printer configuration for the BMCU-EXT test."
+msgstr "Printerconfiguratie voor de BMCU-EXT-test kon niet worden geëxporteerd."
+
+msgid "Unable to read nozzle and extruder settings from the printer preset."
+msgstr "Nozzle- en extruderinstellingen konden niet uit het printerprofiel worden gelezen."
+
+msgid "Unit settings"
+msgstr "Eenheidsinstellingen"
+
+msgid "Units saved locally. BMCU Bridge is unavailable."
+msgstr "Eenheden lokaal opgeslagen. BMCU Bridge niet beschikbaar."
+
+msgid "Uploading BMCU-EXT test: %d%%"
+msgstr "BMCU-EXT-test uploaden: %d%%"
+
+msgid "Use LOAD and UNLOAD"
+msgstr "LOAD en UNLOAD gebruiken"
+
+msgid "Waiting for printer communication..."
+msgstr "Wachten op communicatie met de printer..."

@@ -39546,3 +39546,306 @@ msgstr "Ordre enviada a la impressora; sense confirmació del BMCU."
 
 msgid "Could not send signed BMCU-EXT command."
 msgstr "No s'ha pogut enviar l'ordre BMCU-EXT signada."
+
+msgid "BMCU macro help"
+msgstr "Ajuda de macros BMCU"
+
+msgid "BMCU control"
+msgstr "Control BMCU"
+
+msgid "Starts feeding filament."
+msgstr "Inicia l'alimentació del filament."
+
+msgid "ON_USE status - filament loaded, printing in this state."
+msgstr "Filament carregat, estat durant la impressió."
+
+msgid "First retraction stage - removes filament from the toolhead."
+msgstr "Primera fase de retracció - treu el filament del capçal."
+
+msgid "Retracts filament."
+msgstr "Retrau el filament."
+
+msgid "Stops the feeder."
+msgstr "Atura l'alimentador."
+
+msgid "Dynamic values"
+msgstr "Valors dinàmics"
+
+msgid "Nozzle temperature (C)."
+msgstr "Temperatura del broquet (°C)."
+
+msgid "Wait after retraction (s) - set in this panel."
+msgstr "Espera després de la retracció (s) - configurada en aquest panell."
+
+msgid "Retraction distance (mm) - set in this panel."
+msgstr "Distància de retracció (mm) - configurada en aquest panell."
+
+msgid "BMCU unit number (0-3)."
+msgstr "Número d'unitat BMCU (0-3)."
+
+msgid "Channel number (0-3)."
+msgstr "Número de canal (0-3)."
+
+msgid "Nozzle number."
+msgstr "Número de broquet."
+
+msgid "Extrusion and purging"
+msgstr "Extrusió i purga"
+
+msgid "Initial filament feed length (mm)."
+msgstr "Longitud de l'alimentació inicial del filament (mm)."
+
+msgid "Faster initial filament feed on X1E (mm)."
+msgstr "Part ràpida de l'alimentació inicial a X1E (mm)."
+
+msgid "Slower final filament feed on X1E (mm)."
+msgstr "Part final lenta de l'alimentació a X1E (mm)."
+
+msgid "First nozzle purging segment (mm)."
+msgstr "Primera part de la purga del broquet (mm)."
+
+msgid "Second nozzle purging segment (mm)."
+msgstr "Segona part de la purga del broquet (mm)."
+
+msgid "Slow purging pulse length (mm)."
+msgstr "Pols de purga lent (mm)."
+
+msgid "Fast purging pulse length (mm)."
+msgstr "Pols de purga ràpid (mm)."
+
+msgid "Additional filament feed: 2 mm when purging is needed."
+msgstr "Alimentació addicional de 2 mm de filament quan cal fer una purga."
+
+msgid "Additional filament feed: 5 mm when purging is needed."
+msgstr "Alimentació addicional de 5 mm de filament quan cal fer una purga."
+
+msgid "Additional filament feed: 6 mm when purging is needed."
+msgstr "Alimentació addicional de 6 mm de filament quan cal fer una purga."
+
+msgid "LOAD -> UNLOAD -> LOAD -> UNLOAD"
+msgstr "LOAD -> UNLOAD -> LOAD -> UNLOAD"
+
+msgid "Loads and unloads the first channel, then loads and unloads the second channel."
+msgstr "Carrega i descarrega el primer canal, després carrega i descarrega el segon."
+
+msgid "\nSecond LOAD: %s, %d C (project filament)."
+msgstr "\nSegona càrrega: %s, %d °C (filament del projecte)."
+
+msgid "\nFirst LOAD: %s, %d C (project filament)."
+msgstr "\nPrimera càrrega: %s, %d °C (filament del projecte)."
+
+msgid "Assign each tested channel to a project filament with a valid nozzle temperature."
+msgstr "Assigna cada canal de prova a un filament del projecte amb una temperatura de broquet vàlida."
+
+msgid "BMCU Bridge did not accept unit settings."
+msgstr "BMCU Bridge no ha acceptat la configuració de les unitats."
+
+msgid "BMCU Bridge printer identity mismatch; units saved locally only."
+msgstr "La impressora de BMCU Bridge no coincideix; les unitats només s'han desat localment."
+
+msgid "BMCU Bridge refused unit configuration. Nothing sent."
+msgstr "BMCU Bridge ha rebutjat la configuració de les unitats. No s'ha enviat res."
+
+msgid "BMCU Bridge returned no confirmed MQTT publication."
+msgstr "BMCU Bridge no ha confirmat la publicació MQTT."
+
+msgid "BMCU Bridge selected printer differs or lacks serial guard. Nothing sent."
+msgstr "La impressora seleccionada a BMCU Bridge és diferent o manca la verificació del número de sèrie. No s'ha enviat res."
+
+msgid "BMCU Bridge unit configuration failed."
+msgstr "Ha fallat la configuració de les unitats de BMCU Bridge."
+
+msgid "BMCU transmission failed; the profile remains saved locally."
+msgstr "Ha fallat la transmissió BMCU; el perfil continua desat localment."
+
+msgid "BMCU unit sync failed. Nothing sent."
+msgstr "Ha fallat la sincronització de les unitats BMCU. No s'ha enviat res."
+
+msgid "BMCU-EXT 3MF archive generation failed."
+msgstr "No s'ha pogut generar l'arxiu 3MF de la prova BMCU-EXT."
+
+msgid "BMCU-EXT Split cannot be safely activated: M1004 S4 F0-F3 also controls extension fans. Disable Split until a separate verified control command and compatible firmware are available."
+msgstr "No és segur activar Split: M1004 S4 F0-F3 també controla els ventiladors d'expansió. Desactiva Split fins a verificar una ordre independent i un firmware compatible."
+
+msgid "BMCU-EXT settings saved."
+msgstr "Configuració BMCU-EXT desada."
+
+msgid "BMCU-EXT test has invalid numeric formatting or unsupported macro placeholders."
+msgstr "La prova BMCU-EXT té números no vàlids o variables de macro no admeses."
+
+msgid "BMCU-EXT test paused: printer nozzle settings do not match the slicing file (0500-803C)."
+msgstr "Prova BMCU-EXT pausada: la configuració del broquet no coincideix amb el fitxer laminat (0500-803C)."
+
+msgid "BMCU-EXT test stopped by printer: "
+msgstr "La impressora ha aturat la prova BMCU-EXT: "
+
+msgid "BMCU-EXT test upload/start failed: "
+msgstr "Ha fallat la càrrega o l'inici de la prova BMCU-EXT: "
+
+msgid "BMCU-EXT units synchronized with Bridge."
+msgstr "Unitats BMCU-EXT sincronitzades amb Bridge."
+
+msgid "BMCU-EXT: Configure and save the selected channel before printing."
+msgstr "BMCU-EXT: configura i desa el canal seleccionat abans d'imprimir."
+
+msgid "BMCU-EXT: Invalid selected channel profile."
+msgstr "BMCU-EXT: perfil no vàlid del canal seleccionat."
+
+msgid "BMCU-EXT: Invalid temperature range on the selected channel."
+msgstr "BMCU-EXT: interval de temperatura no vàlid al canal seleccionat."
+
+msgid "BMCU-EXT: unsupported material, color or temperature for T"
+msgstr "BMCU-EXT: material, color o temperatura no admesos per a T"
+
+msgid "Bambu Network did not accept M1004 and no BMCU Bridge is available. Saved locally."
+msgstr "Bambu Network no ha acceptat M1004 i BMCU Bridge no està disponible. Desat localment."
+
+msgid "Bundled revision %d is newer than GitHub revision %d."
+msgstr "La revisió integrada %d és més nova que la revisió %d de GitHub."
+
+msgid "Cannot create BMCU-EXT test directory or temporary file."
+msgstr "No s'ha pogut crear la carpeta de prova BMCU-EXT ni el fitxer temporal."
+
+msgid "Cannot read the installed nozzle diameter. Reconnect the printer before testing."
+msgstr "No es pot llegir el diàmetre del broquet instal·lat. Torna a connectar la impressora abans de la prova."
+
+msgid "Change filament material and color in Prepare."
+msgstr "Canvia el material i el color del filament a Preparar."
+
+msgid "Channels 1-4"
+msgstr "Canals 1-4"
+
+msgid "Choose Use to insert both macros into the editor."
+msgstr "Tria Utilitza per inserir les dues macros a l'editor."
+
+msgid "Custom LOAD/UNLOAD macros are active."
+msgstr "Les macros LOAD/UNLOAD personalitzades estan actives."
+
+msgid "Download ready-made macros from GitHub"
+msgstr "Baixa les macros preparades de GitHub"
+
+msgid "Enable unit"
+msgstr "Activa la unitat"
+
+msgid "Filament tests"
+msgstr "Proves de filament"
+
+msgid "GitHub macro catalog updated."
+msgstr "Catàleg de macros de GitHub actualitzat."
+
+msgid "GitHub revision %d."
+msgstr "Revisió de GitHub %d."
+
+msgid "LOAD -> UNLOAD"
+msgstr "LOAD -> UNLOAD"
+
+msgid "LOAD / UNLOAD macros"
+msgstr "Macros LOAD / UNLOAD"
+
+msgid "Loads and retracts the selected filament. Check whether the saved retraction distance is correct."
+msgstr "Carrega i retreu el filament seleccionat. Comprova la distància de retracció desada."
+
+msgid "M1004 published to printer. MCU acknowledgement unavailable."
+msgstr "M1004 enviat a la impressora. Confirmació de la MCU no disponible."
+
+msgid "Macros loaded into editor. Save macros to apply."
+msgstr "Macros carregades a l'editor. Desa-les per aplicar-les."
+
+msgid "Missing BMCU-EXT configuration."
+msgstr "Falta la configuració BMCU-EXT."
+
+msgid "Newer BMCU-EXT profile is queued; outdated update skipped."
+msgstr "Hi ha un perfil BMCU-EXT més nou a la cua; s'ha omès l'actualització antiga."
+
+msgid "Newer bundled macros"
+msgstr "Macros integrades més noves"
+
+msgid "Nozzle temperature comes from the assigned project filament (initial layer)."
+msgstr "La temperatura del broquet prové del filament assignat al projecte (primera capa)."
+
+msgid "Outdated macros were upgraded to the current bundled version."
+msgstr "S'han actualitzat les macros antigues a la versió integrada actual."
+
+msgid "Printer did not confirm the BMCU-EXT test outcome within five minutes."
+msgstr "La impressora no ha confirmat el resultat de la prova BMCU-EXT en cinc minuts."
+
+msgid "Printer reports BMCU-EXT test finished. Check the filament position."
+msgstr "La impressora indica que la prova BMCU-EXT ha acabat. Comprova la posició del filament."
+
+msgid "Profile submitted to printer; BMCU acknowledgement unavailable."
+msgstr "Perfil enviat a la impressora; confirmació BMCU no disponible."
+
+msgid "Retraction settings will be saved when the test starts."
+msgstr "La configuració de retracció es desarà en iniciar la prova."
+
+msgid "Run test 1"
+msgstr "Executa la prova 1"
+
+msgid "Run test 2"
+msgstr "Executa la prova 2"
+
+msgid "Save LOAD and UNLOAD macros before running a test."
+msgstr "Desa les macros LOAD i UNLOAD abans de fer una prova."
+
+msgid "Save settings"
+msgstr "Desa la configuració"
+
+msgid "Select a printer preset matching the connected printer before testing."
+msgstr "Selecciona un perfil que coincideixi amb la impressora connectada abans de provar."
+
+msgid "Sending BMCU-EXT print configuration..."
+msgstr "S'està enviant la configuració d'impressió BMCU-EXT..."
+
+msgid "Signed M1004 submitted through Bambu Network LAN. MCU confirmation unavailable."
+msgstr "M1004 signat enviat per Bambu Network LAN. Confirmació de la MCU no disponible."
+
+msgid "Signed M1004 submitted through Bambu Network cloud. MCU confirmation unavailable."
+msgstr "M1004 signat enviat pel núvol de Bambu Network. Confirmació de la MCU no disponible."
+
+msgid "Starting BMCU-EXT test on printer..."
+msgstr "S'està iniciant la prova BMCU-EXT a la impressora..."
+
+msgid "T%d is already assigned to another BMCU-EXT channel."
+msgstr "T%d ja està assignat a un altre canal BMCU-EXT."
+
+msgid "Test 1 - Retraction distance"
+msgstr "Prova 1 - Distància de retracció"
+
+msgid "Test 2 - Filament change"
+msgstr "Prova 2 - Canvi de filament"
+
+msgid "Test 3MF uploaded. Printer acceptance and execution are not yet confirmed."
+msgstr "3MF de prova carregat. L'acceptació i l'execució per la impressora encara no s'han confirmat."
+
+msgid "The installed nozzle diameter differs from the active printer preset."
+msgstr "El diàmetre del broquet instal·lat és diferent del perfil actiu de la impressora."
+
+msgid "The printer must be idle or finished before starting a BMCU-EXT test."
+msgstr "La impressora ha d'estar inactiva o haver acabat abans de començar la prova BMCU-EXT."
+
+msgid "The selected BMCU-EXT channel is no longer available."
+msgstr "El canal BMCU-EXT seleccionat ja no està disponible."
+
+msgid "The test requires a supported Bambu printer and an enabled BMCU unit."
+msgstr "La prova necessita una impressora Bambu compatible i una unitat BMCU activada."
+
+msgid "Unable to export the printer configuration for the BMCU-EXT test."
+msgstr "No es pot exportar la configuració de la impressora per a la prova BMCU-EXT."
+
+msgid "Unable to read nozzle and extruder settings from the printer preset."
+msgstr "No es poden llegir els ajustos del broquet i l'extrusor del perfil de la impressora."
+
+msgid "Unit settings"
+msgstr "Configuració de les unitats"
+
+msgid "Units saved locally. BMCU Bridge is unavailable."
+msgstr "Unitats desades localment. BMCU Bridge no està disponible."
+
+msgid "Uploading BMCU-EXT test: %d%%"
+msgstr "S'està carregant la prova BMCU-EXT: %d%%"
+
+msgid "Use LOAD and UNLOAD"
+msgstr "Utilitza LOAD i UNLOAD"
+
+msgid "Waiting for printer communication..."
+msgstr "Esperant comunicació amb la impressora..."

@@ -39691,3 +39691,306 @@ msgstr "Příkaz odeslán tiskárně; bez potvrzení z BMCU."
 
 msgid "Could not send signed BMCU-EXT command."
 msgstr "Nepodařilo se odeslat podepsaný příkaz BMCU-EXT."
+
+msgid "BMCU macro help"
+msgstr "Nápověda k makrům BMCU"
+
+msgid "BMCU control"
+msgstr "Ovládání BMCU"
+
+msgid "Starts feeding filament."
+msgstr "Spustí podávání filamentu."
+
+msgid "ON_USE status - filament loaded, printing in this state."
+msgstr "Filament zaveden, stav během tisku."
+
+msgid "First retraction stage - removes filament from the toolhead."
+msgstr "První fáze zatažení - vytažení filamentu z tiskové hlavy."
+
+msgid "Retracts filament."
+msgstr "Zatáhne filament."
+
+msgid "Stops the feeder."
+msgstr "Zastaví podavač."
+
+msgid "Dynamic values"
+msgstr "Dynamické hodnoty"
+
+msgid "Nozzle temperature (C)."
+msgstr "Teplota trysky (°C)."
+
+msgid "Wait after retraction (s) - set in this panel."
+msgstr "Doba čekání po zatažení (s) - nastavuje se v tomto panelu."
+
+msgid "Retraction distance (mm) - set in this panel."
+msgstr "Délka zatažení (mm) - nastavuje se v tomto panelu."
+
+msgid "BMCU unit number (0-3)."
+msgstr "Číslo jednotky BMCU (0-3)."
+
+msgid "Channel number (0-3)."
+msgstr "Číslo kanálu (0-3)."
+
+msgid "Nozzle number."
+msgstr "Číslo trysky."
+
+msgid "Extrusion and purging"
+msgstr "Extruze a čištění"
+
+msgid "Initial filament feed length (mm)."
+msgstr "Délka počátečního podání filamentu (mm)."
+
+msgid "Faster initial filament feed on X1E (mm)."
+msgstr "Rychlejší část počátečního podání u X1E (mm)."
+
+msgid "Slower final filament feed on X1E (mm)."
+msgstr "Pomalejší závěrečná část podání u X1E (mm)."
+
+msgid "First nozzle purging segment (mm)."
+msgstr "První část pročištění trysky (mm)."
+
+msgid "Second nozzle purging segment (mm)."
+msgstr "Druhá část pročištění trysky (mm)."
+
+msgid "Slow purging pulse length (mm)."
+msgstr "Pomalý čisticí pulz (mm)."
+
+msgid "Fast purging pulse length (mm)."
+msgstr "Rychlý čisticí pulz (mm)."
+
+msgid "Additional filament feed: 2 mm when purging is needed."
+msgstr "Dodatečné podání 2 mm filamentu, pokud je nutné čištění."
+
+msgid "Additional filament feed: 5 mm when purging is needed."
+msgstr "Dodatečné podání 5 mm filamentu, pokud je nutné čištění."
+
+msgid "Additional filament feed: 6 mm when purging is needed."
+msgstr "Dodatečné podání 6 mm filamentu, pokud je nutné čištění."
+
+msgid "LOAD -> UNLOAD -> LOAD -> UNLOAD"
+msgstr "LOAD -> UNLOAD -> LOAD -> UNLOAD"
+
+msgid "Loads and unloads the first channel, then loads and unloads the second channel."
+msgstr "Zavede a vytáhne filament z prvního kanálu, poté z druhého."
+
+msgid "\nSecond LOAD: %s, %d C (project filament)."
+msgstr "\nDruhé zavedení: %s, %d °C (filament projektu)."
+
+msgid "\nFirst LOAD: %s, %d C (project filament)."
+msgstr "\nPrvní zavedení: %s, %d °C (filament projektu)."
+
+msgid "Assign each tested channel to a project filament with a valid nozzle temperature."
+msgstr "Přiřaďte ke každému testovanému kanálu filament projektu s platnou teplotou trysky."
+
+msgid "BMCU Bridge did not accept unit settings."
+msgstr "BMCU Bridge nepřijal nastavení jednotek."
+
+msgid "BMCU Bridge printer identity mismatch; units saved locally only."
+msgstr "Tiskárna v BMCU Bridge se neshoduje; jednotky byly uloženy pouze místně."
+
+msgid "BMCU Bridge refused unit configuration. Nothing sent."
+msgstr "BMCU Bridge odmítl konfiguraci jednotek. Nic nebylo odesláno."
+
+msgid "BMCU Bridge returned no confirmed MQTT publication."
+msgstr "BMCU Bridge nepotvrdil zveřejnění přes MQTT."
+
+msgid "BMCU Bridge selected printer differs or lacks serial guard. Nothing sent."
+msgstr "Tiskárna vybraná v BMCU Bridge je jiná nebo chybí kontrola sériového čísla. Nic nebylo odesláno."
+
+msgid "BMCU Bridge unit configuration failed."
+msgstr "Konfigurace jednotek přes BMCU Bridge selhala."
+
+msgid "BMCU transmission failed; the profile remains saved locally."
+msgstr "Přenos BMCU selhal; profil zůstává uložen místně."
+
+msgid "BMCU unit sync failed. Nothing sent."
+msgstr "Synchronizace jednotek BMCU selhala. Nic nebylo odesláno."
+
+msgid "BMCU-EXT 3MF archive generation failed."
+msgstr "Nepodařilo se vytvořit archiv 3MF pro test BMCU-EXT."
+
+msgid "BMCU-EXT Split cannot be safely activated: M1004 S4 F0-F3 also controls extension fans. Disable Split until a separate verified control command and compatible firmware are available."
+msgstr "Split v BMCU-EXT nelze bezpečně zapnout: M1004 S4 F0-F3 ovládá také rozšiřující ventilátory. Split vypněte, dokud nebude ověřen samostatný příkaz a kompatibilní firmware."
+
+msgid "BMCU-EXT settings saved."
+msgstr "Nastavení BMCU-EXT uloženo."
+
+msgid "BMCU-EXT test has invalid numeric formatting or unsupported macro placeholders."
+msgstr "Test BMCU-EXT obsahuje neplatný formát čísel nebo nepodporované proměnné maker."
+
+msgid "BMCU-EXT test paused: printer nozzle settings do not match the slicing file (0500-803C)."
+msgstr "Test BMCU-EXT pozastaven: nastavení trysky nesouhlasí s připraveným souborem (0500-803C)."
+
+msgid "BMCU-EXT test stopped by printer: "
+msgstr "Test BMCU-EXT zastaven tiskárnou: "
+
+msgid "BMCU-EXT test upload/start failed: "
+msgstr "Nahrání nebo spuštění testu BMCU-EXT selhalo: "
+
+msgid "BMCU-EXT units synchronized with Bridge."
+msgstr "Jednotky BMCU-EXT synchronizovány s Bridge."
+
+msgid "BMCU-EXT: Configure and save the selected channel before printing."
+msgstr "BMCU-EXT: před tiskem nakonfigurujte a uložte vybraný kanál."
+
+msgid "BMCU-EXT: Invalid selected channel profile."
+msgstr "BMCU-EXT: neplatný profil vybraného kanálu."
+
+msgid "BMCU-EXT: Invalid temperature range on the selected channel."
+msgstr "BMCU-EXT: neplatný teplotní rozsah vybraného kanálu."
+
+msgid "BMCU-EXT: unsupported material, color or temperature for T"
+msgstr "BMCU-EXT: nepodporovaný materiál, barva nebo teplota pro T"
+
+msgid "Bambu Network did not accept M1004 and no BMCU Bridge is available. Saved locally."
+msgstr "Bambu Network nepřijala M1004 a BMCU Bridge není dostupný. Uloženo místně."
+
+msgid "Bundled revision %d is newer than GitHub revision %d."
+msgstr "Vestavěná revize %d je novější než revize GitHub %d."
+
+msgid "Cannot create BMCU-EXT test directory or temporary file."
+msgstr "Nelze vytvořit složku pro test BMCU-EXT nebo dočasný soubor."
+
+msgid "Cannot read the installed nozzle diameter. Reconnect the printer before testing."
+msgstr "Nelze načíst průměr nainstalované trysky. Před testem znovu připojte tiskárnu."
+
+msgid "Change filament material and color in Prepare."
+msgstr "Změňte materiál a barvu filamentu na kartě Příprava."
+
+msgid "Channels 1-4"
+msgstr "Kanály 1-4"
+
+msgid "Choose Use to insert both macros into the editor."
+msgstr "Zvolte Použít pro vložení obou maker do editoru."
+
+msgid "Custom LOAD/UNLOAD macros are active."
+msgstr "Vlastní makra LOAD/UNLOAD jsou aktivní."
+
+msgid "Download ready-made macros from GitHub"
+msgstr "Stáhnout připravená makra z GitHubu"
+
+msgid "Enable unit"
+msgstr "Povolit jednotku"
+
+msgid "Filament tests"
+msgstr "Testy filamentu"
+
+msgid "GitHub macro catalog updated."
+msgstr "Katalog maker GitHub aktualizován."
+
+msgid "GitHub revision %d."
+msgstr "Revize GitHub %d."
+
+msgid "LOAD -> UNLOAD"
+msgstr "LOAD -> UNLOAD"
+
+msgid "LOAD / UNLOAD macros"
+msgstr "Makra LOAD / UNLOAD"
+
+msgid "Loads and retracts the selected filament. Check whether the saved retraction distance is correct."
+msgstr "Zavede a zatáhne vybraný filament. Zkontrolujte uloženou délku zatažení."
+
+msgid "M1004 published to printer. MCU acknowledgement unavailable."
+msgstr "M1004 odesláno tiskárně. Potvrzení MCU není dostupné."
+
+msgid "Macros loaded into editor. Save macros to apply."
+msgstr "Makra načtena do editoru. Pro použití je uložte."
+
+msgid "Missing BMCU-EXT configuration."
+msgstr "Chybí konfigurace BMCU-EXT."
+
+msgid "Newer BMCU-EXT profile is queued; outdated update skipped."
+msgstr "Novější profil BMCU-EXT čeká ve frontě; zastaralá aktualizace byla přeskočena."
+
+msgid "Newer bundled macros"
+msgstr "Novější vestavěná makra"
+
+msgid "Nozzle temperature comes from the assigned project filament (initial layer)."
+msgstr "Teplota trysky pochází z přiřazeného filamentu projektu (první vrstva)."
+
+msgid "Outdated macros were upgraded to the current bundled version."
+msgstr "Zastaralá makra byla aktualizována na současnou vestavěnou verzi."
+
+msgid "Printer did not confirm the BMCU-EXT test outcome within five minutes."
+msgstr "Tiskárna do pěti minut nepotvrdila výsledek testu BMCU-EXT."
+
+msgid "Printer reports BMCU-EXT test finished. Check the filament position."
+msgstr "Tiskárna hlásí dokončení testu BMCU-EXT. Zkontrolujte polohu filamentu."
+
+msgid "Profile submitted to printer; BMCU acknowledgement unavailable."
+msgstr "Profil odeslán tiskárně; potvrzení BMCU není dostupné."
+
+msgid "Retraction settings will be saved when the test starts."
+msgstr "Nastavení zatažení se uloží při spuštění testu."
+
+msgid "Run test 1"
+msgstr "Spustit test 1"
+
+msgid "Run test 2"
+msgstr "Spustit test 2"
+
+msgid "Save LOAD and UNLOAD macros before running a test."
+msgstr "Před spuštěním testu uložte makra LOAD a UNLOAD."
+
+msgid "Save settings"
+msgstr "Uložit nastavení"
+
+msgid "Select a printer preset matching the connected printer before testing."
+msgstr "Před testem vyberte profil odpovídající připojené tiskárně."
+
+msgid "Sending BMCU-EXT print configuration..."
+msgstr "Odesílá se tisková konfigurace BMCU-EXT..."
+
+msgid "Signed M1004 submitted through Bambu Network LAN. MCU confirmation unavailable."
+msgstr "Podepsané M1004 odesláno přes Bambu Network LAN. Potvrzení MCU není dostupné."
+
+msgid "Signed M1004 submitted through Bambu Network cloud. MCU confirmation unavailable."
+msgstr "Podepsané M1004 odesláno přes cloud Bambu Network. Potvrzení MCU není dostupné."
+
+msgid "Starting BMCU-EXT test on printer..."
+msgstr "Spouští se test BMCU-EXT na tiskárně..."
+
+msgid "T%d is already assigned to another BMCU-EXT channel."
+msgstr "T%d je již přiřazeno jinému kanálu BMCU-EXT."
+
+msgid "Test 1 - Retraction distance"
+msgstr "Test 1 - Délka zatažení"
+
+msgid "Test 2 - Filament change"
+msgstr "Test 2 - Změna filamentu"
+
+msgid "Test 3MF uploaded. Printer acceptance and execution are not yet confirmed."
+msgstr "Testovací 3MF nahráno. Přijetí ani spuštění tiskárnou zatím není potvrzeno."
+
+msgid "The installed nozzle diameter differs from the active printer preset."
+msgstr "Průměr nainstalované trysky se liší od aktivního profilu tiskárny."
+
+msgid "The printer must be idle or finished before starting a BMCU-EXT test."
+msgstr "Tiskárna musí být nečinná nebo mít dokončený tisk před testem BMCU-EXT."
+
+msgid "The selected BMCU-EXT channel is no longer available."
+msgstr "Vybraný kanál BMCU-EXT již není dostupný."
+
+msgid "The test requires a supported Bambu printer and an enabled BMCU unit."
+msgstr "Test vyžaduje podporovanou tiskárnu Bambu a zapnutou jednotku BMCU."
+
+msgid "Unable to export the printer configuration for the BMCU-EXT test."
+msgstr "Nelze exportovat konfiguraci tiskárny pro test BMCU-EXT."
+
+msgid "Unable to read nozzle and extruder settings from the printer preset."
+msgstr "Nelze načíst nastavení trysky a extruderu z profilu tiskárny."
+
+msgid "Unit settings"
+msgstr "Nastavení jednotek"
+
+msgid "Units saved locally. BMCU Bridge is unavailable."
+msgstr "Jednotky uloženy místně. BMCU Bridge není dostupný."
+
+msgid "Uploading BMCU-EXT test: %d%%"
+msgstr "Nahrávání testu BMCU-EXT: %d%%"
+
+msgid "Use LOAD and UNLOAD"
+msgstr "Použít LOAD a UNLOAD"
+
+msgid "Waiting for printer communication..."
+msgstr "Čekání na komunikaci s tiskárnou..."
