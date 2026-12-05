@@ -927,8 +927,9 @@ void PresetUpdater::priv::sync_plugins(std::string http_url, std::string plugin_
         BOOST_LOG_TRIVIAL(info) << "non need to sync plugins for there is no plugins currently.";
         return;
     }
-    std::string curr_version = GUI::wxGetApp().use_legacy_network_plugin() ? BAMBU_NETWORK_AGENT_VERSION_LEGACY : get_latest_network_version();
-    std::string using_version = curr_version.substr(0, 9) + "00";
+    const bool legacy = GUI::wxGetApp().use_legacy_network_plugin();
+    const std::string curr_version = legacy ? BAMBU_NETWORK_AGENT_VERSION_LEGACY : get_latest_network_version();
+    const std::string using_version = legacy ? curr_version.substr(0, 9) + "00" : network_plugin_series(curr_version) + ".00";
     auto cache_plugin_folder = cache_path / "plugins";
 
     // Orca: drop leftovers from the old flat ota/ cache layout (pre ota/plugins) so the
