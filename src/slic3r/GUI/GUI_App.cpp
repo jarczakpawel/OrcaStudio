@@ -83,6 +83,7 @@
 #include "slic3r/GUI/Printer/PrinterFileSystem.h"
 #include <miniz.h>
 #include "slic3r/GUI/Monitor.hpp"
+#include "slic3r/GUI/BMCUSettingsPanel.hpp"
 #include "slic3r/GUI/OpenGLManager.hpp"
 #include "slic3r/GUI/DeviceCore/DevDefs.h"
 #include <optional>
@@ -3972,6 +3973,18 @@ bool GUI_App::on_init_inner()
             this->post_init();
 
             update_publish_status();
+        }
+
+        if (m_post_initialized && m_agent && preset_bundle && app_config) {
+            static auto last_bmcu_sync = std::chrono::steady_clock::time_point{};
+            const auto now = std::chrono::steady_clock::now();
+            if (now - last_bmcu_sync >= std::chrono::seconds(30)) {
+                last_bmcu_sync = now;
+                if (BMCUSettingsPanel::HasEnabledUnit())
+                    for (const auto& channel : BMCUSettingsPanel::AvailableChannels())
+                        if (channel.tool >= 0)
+                            BMCUSettingsPanel::SyncProjectFilament(channel.tool);
+            }
         }
 
         if (m_post_initialized && app_config->dirty() && app_config->save_due())
